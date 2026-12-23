@@ -148,11 +148,20 @@ body{--c:#0648ff;background:white}header,footer{background:#030508;color:white;p
 @media(max-width:980px){.serviceGrid,#locate{grid-template-columns:1fr 1fr;gap:14px}#locate{padding:16px}.owned .garageLinks{grid-template-columns:1fr}.benz{padding-bottom:9vw}.benz .actions{gap:8px}#nav.open{background:black;color:white}.benz .btn{padding:0 11px}}
 @media(max-width:680px){.benz{background-size:150% auto;background-position:right bottom;padding:26px 5% 59vw}.benz h1{font-size:8.6vw}.benz h1 br:nth-child(3){display:none}.benz h1:after{margin:15px 0}.benz .actions{position:relative}.benz{background-image:linear-gradient(#030508,transparent 21%),url(/mercedes.webp);background-size:100% 60vw,150% auto}#locate{margin-top:-6vw;width:94%;gap:10px;padding:12px}#locate label{font-size:12px}#locate input,#locate select,#locate button{font-size:14px;padding:6px}#directory,#featured{padding-block:30px}.serviceGrid{grid-template-columns:1fr}.servicePic{aspect-ratio:1.25}.tools>a:first-child{display:none}#account{font-size:12px}header .mark{width:125px}.tools .list{font-size:12px;padding:7px}.tools .list svg{display:none}}
 @media(max-width:380px){header .mark{width:100px}.tools{gap:6px}.tools .list{font-size:11px}}
+.access{padding:clamp(20px,4vw,36px);box-shadow:0 16px 50px #0b214510;gap:16px;border-radius:18px}
+.access h2{font-size:clamp(26px,4vw,34px)}.authTag{color:var(--c);font-size:11px;letter-spacing:.13em;font-weight:800;text-transform:uppercase}
+.access p,.access small{color:#506178;font-size:14px}.access input:focus{outline:2px solid var(--c)}
+.access input{height:48px;border-radius:8px}.access .accent{font-size:14px}.access .btn{height:48px}
+.secret{display:block;position:relative}.secret input{padding-right:66px}
+.secret button{position:absolute;right:0;top:0;height:100%;padding:0 14px;font-size:13px;color:var(--c)}
+.authStatus{padding:12px;background:#edf5ff;color:#123b75;font-size:14px;border-radius:8px}.authStatus.bad{background:#fff0ef;color:#922}.authStatus:empty{display:none}
+.access button:disabled{opacity:.65;cursor:wait}.access input[readonly]{background:#f4f6fa}
+@media(max-width:680px){section:has(.access){padding:12px}.access{margin:12px auto}dialog:has(.access){padding:32px 6px 4px}}
 </style></head><body>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="#home" class="brand"><img class="mark" src="/logo.png?v=blue" alt="MarvelDrive Automart"></a>
 <nav id="nav"></nav><div class="tools">
 <a href="#search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="m16 16 7 7"/></svg></a>
-<a href="#orders" id="account">Sign up</a>
+<a href="#orders" id="account">Sign in</a>
 <a href="#sell" class="list" aria-label="List a vehicle, part or service"><svg aria-hidden="true" class="lucide lucide-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="M12 5v14" /> </svg>List a vehicle</a>
 <button id="menu" aria-label="Menu">☰</button></div></header>
 <main id="main"></main>
@@ -300,17 +309,66 @@ function setupMotion(){
  }
  if(!pauseMotion)v.play().catch(sync)
 }
-function loginPanel(login=false){
- return `<form class="panel access" data-action="${login?'login':'signup'}"><h2>${login?'Sign in':'Create an account'}</h2>
- <p>${route==='sell'?'Continue to your listing.':'Manage your listings, bookings and service records.'}</p>
- <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
- <label>Password<input type="password" name="password" autocomplete="${login?'current':'new'}-password" minlength="10" maxlength="128" required placeholder="At least 10 characters"></label>
- <button class="btn">${login?'Sign in':'Create account'}</button>
- <button type="button" class="accent" data-act="${login?'signup':'login'}">${login?'New here? Create an account':'Already registered? Sign in'}</button></form>`
+function broadcastAuth(){
+ try{localStorage.setItem('md-auth',String(Date.now()))}catch{}
+}
+let verification=false
+function loginPanel(mode='login',email='',message=''){
+ if(mode==='forgot'&&!verification)return `<form class="panel access" data-action="forgot"><h2>Forgot password?</h2><p>Reset emails are temporarily unavailable. For account help, contact MarvelDrive. Never share a password or verification code.</p><a class="btn" href="mailto:info@marveldriveautomart.com?subject=Account%20help">Contact support</a><input type="hidden" name="email" value="${e(email)}"><button type="button" data-act="login" class="accent">Back to sign in</button></form>`
+ const login=mode==='login',signup=mode==='signup',forgot=mode==='forgot'
+ const code=mode==='reset'||mode==='register'
+ const password=!forgot&&!(signup&&verification)
+ const titles={login:'Sign in',signup:'Create an account',forgot:'Forgot password?',reset:'Reset password',register:'Verify your email'}
+ const submit={login:'Sign in',signup:verification?'Send verification code':'Create account',forgot:'Send reset code',reset:'Save new password',register:'Create account'}
+ const hint=code?'Enter the latest code from your email within 10 minutes. Check your spam folder too.':forgot?'Enter your account email to request a one-time code.':route==='sell'?'Continue to your vehicle listing.':'Manage your listings, bookings and service records.'
+ const pass=(name,title)=>`<label>${title}<span class="secret"><input name="${name}" type="password" autocomplete="${login?'current':'new'}-password" minlength="10" maxlength="128" required><button type="button" data-act="reveal" aria-label="Show ${title.toLowerCase()}">Show</button></span></label>`
+ const change=(action,title)=>`<button type="button" class="accent" data-act="${action}">${title}</button>`
+ return `<form class="panel access" data-action="${mode}">
+ <div class="authTag">MarvelDrive Automart</div><h2>${titles[mode]}</h2><p>${hint}</p>
+ <label>Email<input type="email" name="email" autocomplete="username" autocapitalize="none" required maxlength="254" value="${e(email)}" ${code?'readonly':''}></label>
+ ${code?'<label>8-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required></label>':''}
+ ${password?pass('password',login?'Password':'New password')+(login?'':'<small>Use 10–128 characters.</small>'+pass('confirm','Confirm password')):''}
+ ${login?change('forgot','Forgot password?'):''}
+ <div role="status" class="authStatus">${e(message)}</div>
+ <button class="btn">${submit[mode]}</button>
+ ${code?change(mode==='reset'?'forgot':'signup','Request another code or change email'):''}
+ ${login?change('signup','New here? Create an account'):change('login','Back to sign in')}
+ </form>`
+}
+async function authenticate(f,b){
+ if(pending)return
+ const status=f.querySelector('.authStatus')
+ const fail=msg=>{status.textContent=msg;status.classList.add('bad')}
+ if(b.confirm!==undefined&&b.password!==b.confirm)return fail('Passwords do not match.')
+ delete b.confirm
+ pending=true
+ const button=f.querySelector('.btn'),label=button.textContent
+ button.textContent='Please wait…'
+ f.querySelectorAll('button').forEach(x=>x.disabled=true)
+ try{
+ const action=f.dataset.action
+ const next=await api({...b,action})
+ if(next){f.outerHTML=loginPanel(next,b.email);return}
+ if(action==='reset'){
+ f.outerHTML=loginPanel('login',b.email,'Password saved. Sign in with your new password.')
+ broadcastAuth()
+ return
+ }
+ modal.close()
+ $('#notice').textContent=''
+ render();scrollTo(0,0)
+ broadcastAuth()
+ }catch(err){
+ if(err.status===409)f.outerHTML=loginPanel('login',b.email,err.message)
+ else fail(err.message)
+ }finally{
+ pending=false;button.textContent=label
+ f.querySelectorAll('button').forEach(x=>x.disabled=false)
+ }
 }
 function render(){
 route=location.hash.slice(1)||'home'
-$('#account').textContent=ready&&!db.guest?'Orders':'Sign up'
+$('#account').textContent=ready&&!db.guest?'Orders':'Sign in'
 $('#nav').className=''
 $('#nav').innerHTML=[['home','Home'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i])).join('')+link('help','Emergency')+'</div></details><a href="#contact" onclick="event.preventDefault();document.querySelector(&quot;footer&quot;).scrollIntoView()">Contact us</a>'
 if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
@@ -380,7 +438,9 @@ ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
 async function api(body){
 const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
 const data=await response.json()
-if(!response.ok)throw Error(data.error)
+verification=response.headers.get('X-Email-Verification')==='yes'
+if(!response.ok)throw Object.assign(Error(data.error),{status:response.status})
+if(data.next)return data.next
 db=data;ready=true
 }
 function report(err){(modal.open?$('.error'):$('#notice')).textContent=err.message}
@@ -389,11 +449,21 @@ async function send(b){
 if(pending)return
 pending=true
 try{await api(b);modal.close();$('#notice').textContent=''
+if(b?.action==='logout'){
+ location.hash='home'
+ broadcastAuth()
+ $('#notice').textContent='Signed out'
+ setTimeout(()=>{if($('#notice').textContent==='Signed out')$('#notice').textContent=''},3000)
+}
 if(['order','payment','quote'].includes(b?.action))location.hash='orders'
 render();scrollTo(0,0)
 if(b?.action==='list'){$('#notice').textContent='Listing published';$('.grid').scrollIntoView()}
-}catch(err){report(err)}finally{pending=false}}
+}catch(err){
+ if(err.status===401){modal.close();await api();render()}
+ report(err)
+}finally{pending=false}}
 document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
+if(f.classList.contains('access'))return authenticate(f,b)
 if(f.id==='locate'){area=b.area.trim();preferred=b.when;location.hash=b.service;return}
 if(b.photo?.size){
  try{
@@ -411,7 +481,18 @@ document.onclick=ev=>{
 const el=ev.target.closest('[data-act]');if(!el)return
 const {act,id}=el.dataset
 if(act==='logout')return send({action:'logout'})
-if(act==='login'||act==='signup')return $('.access').outerHTML=loginPanel(act==='login')
+if(act==='reveal'){
+ const input=el.previousElementSibling
+ input.type=input.type==='password'?'text':'password'
+ el.textContent=input.type==='text'?'Hide':'Show'
+ el.setAttribute('aria-label',el.textContent+' '+input.closest('label').firstChild.textContent)
+ return
+}
+if(['login','signup','forgot'].includes(act)){
+ const f=el.closest('form')
+ f.outerHTML=loginPanel(act,f.elements.email.value)
+ return
+}
 if(act==='directory')return $('#directory').scrollIntoView()
 if(act==='slide'){slide=(slide+(el.dataset.step==='back'?2:1))%3;$('#slides').innerHTML=cover();if(slide===1)setupMotion();return}
 if(act==='details'){const x=db.items.find(x=>x.id===id);return popup(e(x.name),'<p class="sub">'+e(x.info)+'</p><h3>'+cash(x.price)+'</h3><p class="sub">Sample listing · for demonstration only</p>'+link(0,'Browse vehicles','btn'))}
@@ -432,5 +513,7 @@ $('#menu').onclick=()=>$('#nav').classList.toggle('open')
 $('.close').onclick=()=>modal.close()
 $('#notice').onclick=()=>$('#notice').textContent=''
 onhashchange=()=>{modal.close();render();scrollTo(0,0)}
+window.addEventListener('storage',ev=>{if(ev.key==='md-auth')location.reload()})
+window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 render();api().then(render).catch(report)
 </script></body></html>

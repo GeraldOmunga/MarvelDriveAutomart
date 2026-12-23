@@ -1,3 +1,4 @@
+import {challenges,mailReady} from './codes.mjs'
 import sharp from 'sharp'
 import http from 'node:http'
 import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
@@ -12,6 +13,7 @@ db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,salt TEXT,hash BLOB);
 CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid TEXT,expires INTEGER);
 CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);`)
+const codes=challenges(db)
 const digest=t=>createHash('sha256').update(t).digest('hex')
 const random=()=>randomBytes(32).toString('hex')
 const derive=promisify(scrypt)
@@ -42,6 +44,7 @@ http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  if(api){
  res.setHeader('Cache-Control','private, no-store')
+ res.setHeader('X-Email-Verification',mailReady?'yes':'no')
  const token=digest(req.headers.cookie?.match(/(?:^|; )md_session=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
  let uid=db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.uid
  if(post){
@@ -56,27 +59,56 @@ http.createServer(async(req,res)=>{
  let b
  try{b=JSON.parse(Buffer.concat(chunks))}catch{return error(400,'Invalid input')}
  if(!b||typeof b.action!=='string')return error(400,'Choose an action')
- if(['signup','login','logout'].includes(b.action)){
+ if(['signup','login','logout','forgot','reset','register'].includes(b.action)){
  let session=''
  if(b.action!=='logout'){
  const email=String(b.email||'').trim().toLowerCase()
- if(email.length>254||!/^\S+@[^@\s]+\.\S+$/.test(email)||typeof b.password!=='string'||b.password.length<10||b.password.length>128)return error(400,'Enter an email and a password of 10–128 characters.')
+ if(email.length>254||!/^[-a-z0-9.!#$%&'*+/=?^_`{|}~]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/.test(email))return error(400,'Enter a valid email address.')
  const ip=production?req.headers['x-forwarded-for']?.split(',').at(-1).trim():req.socket.remoteAddress
- if(limited('ip:'+ip,40)||limited('email:'+email,10))return error(429,'Too many attempts. Try again in 10 minutes.')
+ if(limited('ip:'+ip,50))return error(429,'Too many attempts. Try again in 10 minutes.')
  const user=db.prepare('SELECT * FROM users WHERE email=?').get(email)
- const salt=user?.salt||random()
+ const signup=b.action==='signup'||b.action==='register'
+ if(signup&&user)return error(409,'This email is already registered. Sign in or reset your password.')
+ if(b.action==='forgot'||(b.action==='signup'&&mailReady)){
+ if(!mailReady)return error(503,'Reset emails are temporarily unavailable. Contact info@marveldriveautomart.com for help.')
+ if(limited('mail:'+ip,12)||limited('send:'+email,3))return error(429,'Please wait 10 minutes before requesting another code.')
+ // Send the same response for all recovery requests, including unknown addresses.
+ try{await codes.issue(email,signup?'register':'reset')}
+ catch{return error(503,'Could not send your code. Please try again later.')}
+ return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({next:signup?'register':'reset'}))
+ }
+ const reset=b.action==='reset'
+ if(typeof b.password!=='string'||b.password.trim().length===0||b.password.length<10||b.password.length>128)return error(400,'Use a password of 10–128 characters.')
+ if(limited('attempt:'+b.action+email,10))return error(429,'Too many attempts. Try again in 10 minutes.')
  if(hashing>=3)return error(429,'Please retry in a few seconds.')
+ if((reset||b.action==='register')&&(!codes.consume(email,b.action,b.code)||reset&&!user))return error(400,'Invalid or expired code. Check the email address or request a new code.')
+
+ const salt=b.action==='login'&&user?user.salt:random()
  hashing++
  const hash=await derive(b.password,salt,64,{N:32768,maxmem:67108864}).finally(()=>hashing--)
- if(b.action==='signup'){
+ if(signup){
  uid=random()
- if(!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(uid,email,salt,hash).changes)return error(409,'Email unavailable. Try signing in.')
+ if(!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(uid,email,salt,hash).changes)return error(409,'This email is already registered. Sign in or reset your password.')
+ db.prepare('DELETE FROM challenges WHERE email=?').run(email)
+ }else if(reset){
+ db.exec('BEGIN IMMEDIATE')
+ try{
+ db.prepare('UPDATE users SET salt=?,hash=? WHERE id=?').run(salt,hash,user.id)
+ db.prepare('DELETE FROM sessions WHERE uid=?').run(user.id)
+ db.prepare('DELETE FROM challenges WHERE email=?').run(email)
+ db.exec('COMMIT')
+ }catch(err){db.exec('ROLLBACK');throw err}
+ attempts.delete('attempt:login'+email)
+ uid=null
  }else{
- if(!user||!timingSafeEqual(hash,user.hash))return error(401,'Incorrect email or password.')
+ if(!user||!timingSafeEqual(hash,user.hash)||!db.prepare('SELECT 1 FROM users WHERE id=? AND salt=?').get(user.id,salt))return error(401,'Incorrect email or password. Try again or reset your password.')
  uid=user.id
+ attempts.delete('attempt:login'+email)
  }
+ if(uid){
  session=random()
  db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(session),uid,Date.now()+604800000)
+ }
  }else uid=null
  db.prepare('DELETE FROM sessions WHERE token=? OR expires<=?').run(token,Date.now())
  res.setHeader('Set-Cookie','md_session='+session+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+(session?604800:0)+(production?'; Secure':''))
