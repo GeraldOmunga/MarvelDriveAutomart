@@ -3,7 +3,19 @@ import {randomInt,randomBytes,createHash} from 'node:crypto'
 
 const mailbox='info@marveldriveautomart.com'
 const test=!process.env.RENDER && process.env.NODE_ENV==='test' && process.env.TEST_SMTP_PORT
-const transport=test ? nodemailer.createTransport({host:'127.0.0.1',port:Number(test),ignoreTLS:true})
+const key=test?'':process.env.RESEND_API_KEY?.trim()
+const sender='security@auth.marveldriveautomart.com'
+async function resend({to,subject,text,html}){
+ const result=await fetch('https://api.resend.com/emails',{
+  method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
+  headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+  body:JSON.stringify({from:'MarvelDrive Automart <'+sender+'>',reply_to:mailbox,to:[to.address],subject,text,html})
+ })
+ if(!result.ok||!(await result.json()).id){
+  throw Object.assign(Error('Resend delivery failed'),{code:'RESEND',responseCode:result.status})
+ }
+}
+const transport=key?{sendMail:resend}:test ? nodemailer.createTransport({host:'127.0.0.1',port:Number(test),ignoreTLS:true})
  : process.env.SMTP_PASS && nodemailer.createTransport({
  host:'mail.privateemail.com',port:465,secure:true,
  auth:{user:mailbox,pass:process.env.SMTP_PASS},
@@ -12,10 +24,10 @@ const transport=test ? nodemailer.createTransport({host:'127.0.0.1',port:Number(
 export const mailReady=!!transport
 // Keep addresses, credentials and server response text out of logs.
 function mailFailure(stage,err){
- const category=['EAUTH','ETIMEDOUT','ESOCKET','ECONNECTION','EENVELOPE','EMESSAGE','EDNS'].includes(err.code)?err.code:'OTHER'
+ const category=['RESEND','EAUTH','ETIMEDOUT','ESOCKET','ECONNECTION','EENVELOPE','EMESSAGE','EDNS'].includes(err.code)?err.code:'OTHER'
  console.warn('Mail '+stage+' failed',category,Number(err.responseCode)||0)
 }
-if(process.env.RENDER && mailReady){
+if(process.env.RENDER && mailReady && !key){
  transport.verify().then(()=>console.info('Mail connection verified'),err=>mailFailure('connection',err))
 }
 const pepper=randomBytes(32)
@@ -32,6 +44,7 @@ export function challenges(db){
   db.prepare('INSERT OR REPLACE INTO challenges VALUES(?,?,?,?,5)').run(email,purpose,hash,Date.now()+600000)
   try{
    await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:email,name:''},subject:title+' | MarvelDrive Automart',
+    html:`<div style="font-family:Arial,sans-serif;max-width:500px;margin:auto;padding:28px;color:#101828"><strong style="color:#0648ff">MARVELDRIVE AUTOMART</strong><h1 style="font-size:24px">${title}</h1><p>Enter this code on MarvelDrive Automart within 10 minutes.</p><p style="background:#eef3ff;padding:18px;font:bold 28px monospace;letter-spacing:4px;text-align:center">${code}</p><p>Never share this code. If you didn’t request it, ignore this email.</p></div>`,
     text:title+' with this MarvelDrive Automart code: '+code+'\n\nIt expires in 10 minutes. Never share this code. If you did not request it, ignore this email.'})
   }catch(err){
    mailFailure("delivery",err)
