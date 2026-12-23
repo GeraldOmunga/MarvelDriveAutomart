@@ -10,6 +10,14 @@ const transport=test ? nodemailer.createTransport({host:'127.0.0.1',port:Number(
  connectionTimeout:10000,greetingTimeout:10000,socketTimeout:15000
 })
 export const mailReady=!!transport
+// Keep addresses, credentials and server response text out of logs.
+function mailFailure(stage,err){
+ const category=['EAUTH','ETIMEDOUT','ESOCKET','ECONNECTION','EENVELOPE','EMESSAGE','EDNS'].includes(err.code)?err.code:'OTHER'
+ console.warn('Mail '+stage+' failed',category,Number(err.responseCode)||0)
+}
+if(process.env.RENDER && mailReady){
+ transport.verify().then(()=>console.info('Mail connection verified'),err=>mailFailure('connection',err))
+}
 const pepper=randomBytes(32)
 const fingerprint=(email,purpose,code)=>createHash('sha256').update(pepper).update(JSON.stringify([email,purpose,code])).digest('hex')
 
@@ -25,7 +33,8 @@ export function challenges(db){
   try{
    await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:email,name:''},subject:title+' | MarvelDrive Automart',
     text:title+' with this MarvelDrive Automart code: '+code+'\n\nIt expires in 10 minutes. Never share this code. If you did not request it, ignore this email.'})
-  }catch{
+  }catch(err){
+   mailFailure("delivery",err)
    db.prepare('DELETE FROM challenges WHERE hash=?').run(hash)
    throw Error('Email delivery failed')
   }

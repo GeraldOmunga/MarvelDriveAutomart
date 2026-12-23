@@ -320,7 +320,7 @@ function loginPanel(mode='login',email='',message=''){
  const password=!forgot&&!(signup&&verification)
  const titles={login:'Sign in',signup:'Create an account',forgot:'Forgot password?',reset:'Reset password',register:'Verify your email'}
  const submit={login:'Sign in',signup:verification?'Send verification code':'Create account',forgot:'Send reset code',reset:'Save new password',register:'Create account'}
- const hint=code?'Enter the latest code from your email within 10 minutes. Check your spam folder too.':forgot?'Enter your account email to request a one-time code.':route==='sell'?'Continue to your vehicle listing.':'Manage your listings, bookings and service records.'
+ const hint=code?'Check your inbox and spam folder for an 8-digit code from info@marveldriveautomart.com. Only the latest code works. It expires in 10 minutes.':forgot?'Enter your account email. We’ll send an 8-digit code to reset your password.':route==='sell'?'Continue to your vehicle listing.':'Manage your listings, bookings and service records.'
  const pass=(name,title)=>`<label>${title}<span class="secret"><input name="${name}" type="password" autocomplete="${login?'current':'new'}-password" minlength="10" maxlength="128" required><button type="button" data-act="reveal" aria-label="Show ${title.toLowerCase()}">Show</button></span></label>`
  const change=(action,title)=>`<button type="button" class="accent" data-act="${action}">${title}</button>`
  return `<form class="panel access" data-action="${mode}">
