@@ -1,25 +1,102 @@
+import sharp from 'sharp'
 import http from 'node:http'
-import { DB } from './db.mjs'
+import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
+import {promisify} from 'node:util'
+import {existsSync} from 'node:fs'
 import worker from './dist/server/index.js'
-const live='https://marveldrive-automart.praiseworthychart128.chatgpt.site/'
+const production=!!process.env.RENDER
+const persistent=!production||existsSync('/var/data')
+process.env.DB_PATH=production?(persistent?'/var/data/market.sqlite':':memory:'):(process.env.DB_PATH||'market.sqlite')
+const {db,DB}=await import('./db.mjs')
+db.exec(`PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,salt TEXT,hash BLOB);
+CREATE TABLE IF NOT EXISTS sessions(token TEXT PRIMARY KEY,uid TEXT,expires INTEGER);
+CREATE INDEX IF NOT EXISTS expiry ON sessions(expires);`)
+const digest=t=>createHash('sha256').update(t).digest('hex')
+const random=()=>randomBytes(32).toString('hex')
+const derive=promisify(scrypt)
+const attempts=new Map()
+let hashing=0
+setInterval(()=>attempts.clear(),600000).unref()
+function limited(key,max){
+ const count=(attempts.get(key)||0)+1
+ attempts.set(key,count)
+ return count>max
+}
 http.createServer(async(req,res)=>{
- try {
- if(!['GET','HEAD'].includes(req.method)) return res.writeHead(405).end()
+ const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
+ try{
  const path=new URL(req.url,'http://localhost').pathname
  if(path==='/health')return res.writeHead(200).end('ok')
- if(path==='/signin-with-chatgpt')return res.writeHead(302,{location:live}).end()
- const r=await worker.fetch(new Request('http://localhost'+path),{DB})
- let body=Buffer.from(await r.arrayBuffer())
- if(r.headers.get('content-type')?.includes('text/html')){
- const html=body.toString()
- const start=html.indexOf('function loginPanel(){')
- const end=html.indexOf('function render(){',start)
- if(start<0||end<0)throw Error('Missing preview panel')
- body=Buffer.from(html.slice(0,start)+`function loginPanel(){
- return '<div class="panel">This preview is for browsing. <a class="accent" href="${live}'+encodeURI(location.hash).replaceAll('"','%22')+'">Continue on MarvelDrive to sign in →</a></div>'
+ if(/^\/photo\/[a-f0-9-]{36}$/.test(path)){
+ const photo=db.prepare("SELECT json_extract(data,'$.photo') AS image FROM listings WHERE id=? AND active=1").get(path.slice(7))
+ if(!photo?.image)return error(404,'Missing image')
+ return res.writeHead(200,{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff'}).end(Buffer.from(photo.image,'base64'))
  }
- `+html.slice(end))
+ const api=path==='/api'
+ const post=req.method==='POST'
+ if(!['HEAD','GET'].includes(req.method)&&!(api&&post))return error(405,'Method not allowed')
+ const origin=(production?'https://':'http://')+req.headers.host
+ const headers={}
+ let body
+ res.setHeader('X-Content-Type-Options','nosniff')
+ if(api){
+ res.setHeader('Cache-Control','private, no-store')
+ const token=digest(req.headers.cookie?.match(/(?:^|; )md_session=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
+ let uid=db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.uid
+ if(post){
+ if(!persistent)return error(503,'Account storage is awaiting activation.')
+ if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return error(403,'Invalid request')
+ const chunks=[]
+ let size=0
+ for await(const chunk of req){
+ if((size+=chunk.length)>600000)return error(413,'File too large')
+ chunks.push(chunk)
  }
- res.writeHead(r.status,Object.fromEntries(r.headers));res.end(body)
- }catch{res.writeHead(500).end('Server error')}
+ let b
+ try{b=JSON.parse(Buffer.concat(chunks))}catch{return error(400,'Invalid input')}
+ if(!b||typeof b.action!=='string')return error(400,'Choose an action')
+ if(['signup','login','logout'].includes(b.action)){
+ let session=''
+ if(b.action!=='logout'){
+ const email=String(b.email||'').trim().toLowerCase()
+ if(email.length>254||!/^\S+@[^@\s]+\.\S+$/.test(email)||typeof b.password!=='string'||b.password.length<10||b.password.length>128)return error(400,'Enter an email and a password of 10–128 characters.')
+ const ip=production?req.headers['x-forwarded-for']?.split(',').at(-1).trim():req.socket.remoteAddress
+ if(limited('ip:'+ip,40)||limited('email:'+email,10))return error(429,'Too many attempts. Try again in 10 minutes.')
+ const user=db.prepare('SELECT * FROM users WHERE email=?').get(email)
+ const salt=user?.salt||random()
+ if(hashing>=3)return error(429,'Please retry in a few seconds.')
+ hashing++
+ const hash=await derive(b.password,salt,64,{N:32768,maxmem:67108864}).finally(()=>hashing--)
+ if(b.action==='signup'){
+ uid=random()
+ if(!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(uid,email,salt,hash).changes)return error(409,'Email unavailable. Try signing in.')
+ }else{
+ if(!user||!timingSafeEqual(hash,user.hash))return error(401,'Incorrect email or password.')
+ uid=user.id
+ }
+ session=random()
+ db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(session),uid,Date.now()+604800000)
+ }else uid=null
+ db.prepare('DELETE FROM sessions WHERE token=? OR expires<=?').run(token,Date.now())
+ res.setHeader('Set-Cookie','md_session='+session+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+(session?604800:0)+(production?'; Secure':''))
+ }else{
+ headers.origin=origin
+ headers['content-type']='application/json'
+ if(uid&&b.action==='list'&&limited('list:'+uid,20))return error(429,'Please wait before posting again.')
+ if(uid&&b.action==='list'&&b.photo){
+ if(typeof b.photo!=='string')return error(400,'Invalid photo')
+ try{
+ b.photo=(await sharp(Buffer.from(b.photo,'base64'),{limitInputPixels:2000000}).resize({width:1000,withoutEnlargement:true}).webp().toBuffer()).toString('base64')
+ }catch{return error(400,'Choose a smaller photo.')}
+ }
+ body=JSON.stringify(b)
+ }
+ }
+ if(uid)headers['oai-authenticated-user-id']=uid
+ }
+ const result=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers,body}),{DB})
+ res.writeHead(result.status,Object.fromEntries(result.headers))
+ res.end(Buffer.from(await result.arrayBuffer()))
+ }catch(err){console.error(err.name);error(500,'Unable to complete request. Please try again.')}
 }).listen(Number(process.env.PORT||4173),'0.0.0.0')

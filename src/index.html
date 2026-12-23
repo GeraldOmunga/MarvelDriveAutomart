@@ -13,7 +13,7 @@ section,footer{padding:32px 3.2%}section+section,footer{border-top:1px solid var
 .sub{color:#b9c9df;font-size:15px;margin:10px 0 20px}.tabs{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}.tabs a{padding:10px 16px;border:1px solid #39516d}.tabs a.active{background:var(--c);color:#00142a}
 article,dialog,.panel{padding:24px;border:1px solid var(--line);background:#0a1930;color:white}article{display:flex;flex-direction:column;gap:12px}article .sub{margin:0;flex:1}article .tilepic{aspect-ratio:1.54;margin:-10px -10px 0}h3{font-size:22px;line-height:1.2}small{font-size:13px;color:#b9c9df}.price{font-size:20px;font-weight:bold}.form{grid-template-columns:1fr 1fr;margin:20px 0}.wide{grid-column:1/-1}
 input,select,textarea{width:100%;min-width:0;padding:13px;color:white;background:#051127;border:1px solid #516581;font:16px Arial;color-scheme:dark}label{display:grid;gap:6px;font-weight:bold;font-size:14px;min-width:0}textarea{min-height:92px}
-dialog{width:min(600px,94vw);max-height:92dvh;padding:30px}dialog::backdrop{background:#000b}dialog h2{font-size:36px;padding-right:30px}.close{position:absolute;right:18px;top:14px;font-size:30px}.error{color:#ffbba8;margin:10px 0}.panel p,article p{white-space:pre-line}footer{color:#acc0d7}footer a{color:white}.receipt{background:white;color:#03132d;padding:6%;max-width:800px;margin:auto;position:relative;isolation:isolate}.receipt .water{position:absolute;inset:25% 15%;width:70%;height:50%;opacity:.09;z-index:-1}.receipt .row{border-bottom:1px solid #aaa;padding:14px 0}.receipt h2{margin:30px 0}.receipt .brand{white-space:normal}.receipt small{color:#425574}#notice{background:#411814;color:white;position:fixed;bottom:20px;left:4%;padding:12px;max-width:92%}#notice:empty{display:none}
+dialog{width:min(600px,94vw);max-height:92dvh;padding:30px}dialog::backdrop{background:#000b}dialog h2{font-size:36px;padding-right:30px}.close{position:absolute;right:18px;top:14px;font-size:30px}.error{color:#ffbba8;margin:10px 0}.panel p,article p{white-space:pre-line}footer{color:#acc0d7}footer a{color:white}.receipt{background:white;color:#03132d;padding:6%;max-width:800px;margin:auto;position:relative;isolation:isolate}.receipt .water{position:absolute;inset:25% 15%;width:70%;height:50%;opacity:.09;z-index:-1}.receipt .row{border-bottom:1px solid #aaa;padding:14px 0}.receipt h2{margin:30px 0}.receipt .brand{white-space:normal}.receipt small{color:#425574}#notice{background:#102a56;color:white;position:fixed;bottom:20px;left:4%;padding:12px;max-width:92%}#notice:empty{display:none}
 @media(max-width:1340px){#menu{display:block}header{flex-wrap:wrap;padding-block:15px;min-height:60px}nav{display:none;order:5;width:100%;flex-wrap:wrap;gap:20px}nav.open{display:flex}.grid{grid-template-columns:1fr 1fr}.tools{gap:12px}.hero .btn{font-size:15px}.hero p{font-size:16px;max-width:45vw}.hero{padding:3vw 4%}.photo{height:35vw;top:auto;bottom:0}}
 @media(max-width:760px){.hero{padding:30px 5% 58vw;background:var(--n)}.photo{width:100%;height:60vw;background-size:175% auto;mask-image:linear-gradient(transparent,black 17%)}h1{font-size:13vw}.hero p{max-width:100%;margin:16px 0}.hero .eyebrow:after{margin:10px 0 20px}.hero .btn{padding:12px;font-size:14px}.tiles{grid-template-columns:1fr 1fr;gap:18px 12px}.categories h2{margin:15px 0 20px;font-size:8vw}.grid,.form{grid-template-columns:1fr}.brand{font-size:19px;gap:5px}.tools{gap:10px}.tools svg{width:20px}header{gap:8px}section,footer{padding:24px 5%}.actions{gap:10px}.tabs{gap:7px}.tabs a{padding:10px;font-size:14px}dialog{padding:22px}.btn{padding:13px 16px}}
 @media print{header,footer,.noPrint,#notice{display:none!important}body{background:white}section{padding:0}.receipt{print-color-adjust:exact}}
@@ -134,11 +134,25 @@ header{min-height:68px;gap:4px}header .mark{width:138px}.tools .list{height:38px
 @media(max-width:490px){.tools .list{font-size:0;gap:0;padding:9px}.tools .list svg{width:20px}.tools{gap:9px}}
 @media(max-width:365px){.pitch .actions svg{display:none}.pitch .actions .see,.pitch .actions a:not(.see){font-size:12px;padding:0 8px}}
 @media print{.receipt .mark{width:200px}}
+body{--c:#0648ff;background:white}header,footer{background:#030508;color:white;padding-inline:4%}#nav details div{color:#111}.btn,.tools .list,.tabs a.active{background:var(--c);color:white;text-transform:none;border-radius:6px}.btn:hover,.tools .list:hover{background:#002ec4;color:white}
+.benz{background:#030508 url(/mercedes.webp) center/100% 100% no-repeat;padding:4.2vw 4% 8vw;color:white}
+.benz h1,#directory h2,#featured h2,.serviceGrid h3{font:900 4.35vw/.98 Arial,sans-serif;text-transform:uppercase;letter-spacing:-.045em;-webkit-text-stroke:.025em}
+.benz h1:after,#directory h2:before,#featured h2:before{content:'';display:block;background:var(--c);height:5px;width:70px;margin:1.6vw 0}
+.benz .rescue{background:#0008;border:1px solid white}.benz .btn{font-size:clamp(13px,1.15vw,20px);height:clamp(42px,3.8vw,66px)}
+#locate{position:relative;margin:-3.6vw auto 0;background:white;width:89%;padding:1.6vw;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:2vw;border-radius:14px;box-shadow:0 8px 28px #05163830}
+#locate input,#locate select{height:46px;padding:8px;background:white;color:#101520}
+#directory,#featured{padding:3vw 4%}#directory h2,#featured h2{font-size:clamp(27px,3vw,56px)}#directory h2:before,#featured h2:before{margin:0 0 10px}
+.serviceGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3vw}.serviceGrid article{padding:0 0 18px;overflow:hidden;gap:8px}.serviceGrid article>*:not(.servicePic){margin-inline:16px}.servicePic{background:url(/services.webp) 0 0/200% 200%;aspect-ratio:1.25;margin-bottom:10px}.serviceGrid h3{font-size:clamp(18px,1.7vw,32px)}
+.owned{background:black;padding:2vw 4%}.owned .garageLinks{margin:0}.owned .panel{background:none;color:white;border:none;padding:12px}.owned .sub{color:#cbd5df}.owned svg{stroke:#469aff;float:left;margin-right:18px;width:48px;height:70px}
+#featured details{margin:16px 0}#featured #finder{margin:0 auto}.access{max-width:480px;margin:24px auto;display:grid;gap:18px}.studio{object-fit:cover}#account{font-size:14px}
+@media(max-width:980px){.serviceGrid,#locate{grid-template-columns:1fr 1fr;gap:14px}#locate{padding:16px}.owned .garageLinks{grid-template-columns:1fr}.benz{padding-bottom:9vw}.benz .actions{gap:8px}#nav.open{background:black;color:white}.benz .btn{padding:0 11px}}
+@media(max-width:680px){.benz{background-size:150% auto;background-position:right bottom;padding:26px 5% 59vw}.benz h1{font-size:8.6vw}.benz h1 br:nth-child(3){display:none}.benz h1:after{margin:15px 0}.benz .actions{position:relative}.benz{background-image:linear-gradient(#030508,transparent 21%),url(/mercedes.webp);background-size:100% 60vw,150% auto}#locate{margin-top:-6vw;width:94%;gap:10px;padding:12px}#locate label{font-size:12px}#locate input,#locate select,#locate button{font-size:14px;padding:6px}#directory,#featured{padding-block:30px}.serviceGrid{grid-template-columns:1fr}.servicePic{aspect-ratio:1.25}.tools>a:first-child{display:none}#account{font-size:12px}header .mark{width:125px}.tools .list{font-size:12px;padding:7px}.tools .list svg{display:none}}
+@media(max-width:380px){header .mark{width:100px}.tools{gap:6px}.tools .list{font-size:11px}}
 </style></head><body>
-<div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="#home" class="brand"><img class="mark" src="/logo.png" alt="MarvelDrive Automart"></a>
+<div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="#home" class="brand"><img class="mark" src="/logo.png?v=blue" alt="MarvelDrive Automart"></a>
 <nav id="nav"></nav><div class="tools">
 <a href="#search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="m16 16 7 7"/></svg></a>
-<a href="#orders" aria-label="My orders and invoices"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="5"/><path d="M2 23Q2 14 12 14T22 23"/></svg></a>
+<a href="#orders" id="account">Sign up</a>
 <a href="#sell" class="list" aria-label="List a vehicle, part or service"><svg aria-hidden="true" class="lucide lucide-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="M12 5v14" /> </svg>List a vehicle</a>
 <button id="menu" aria-label="Menu">☰</button></div></header>
 <main id="main"></main>
@@ -149,7 +163,7 @@ header{min-height:68px;gap:4px}header .mark{width:138px}.tools .list{height:38px
 <a href="https://www.facebook.com/share/1FNHdjDsX4/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
 <a href="https://www.instagram.com/marveldriveautomart/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
 <a href="https://wa.me/254717446017" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
-</div><a href="/logo.png" download="MarvelDrive-Automart.png">↓ Download logo</a></div></footer>
+</div></div></footer>
 <dialog id="modal"><button class="close" aria-label="Close">×</button><div id="inside"></div><div role="alert" class="error"></div></dialog><div id="notice" role="alert"></div>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),e=escapeHTML
@@ -191,7 +205,7 @@ function finder(){
  <div class="budget"><label for="limit">Max price <output id="cost">Any price</output></label><input id="limit" type="range" min="0" max="100" value="100">
  <button type="reset" class="clear">Reset</button><button class="see">Search vehicles <i>›</i></button></div></form>`
 }
-const featured=()=>vehicles().filter(x=>x.demo&&['mustang','camaro','m4'].includes(gallery[x.name]))
+const featured=()=>vehicles().filter(x=>!x.demo||['mustang','camaro','m4'].includes(gallery[x.name])).slice(0,3)
 function bindSearch(){
  const price=()=>$('#limit').value==='100'?Infinity:Math.round(1000*25000**(+$('#limit').value/99))
  $('#make').onchange=()=>$('#model').innerHTML=options(vehicles().filter(x=>!$('#make').value||makes(x)===$('#make').value).map(model),'Any model')
@@ -210,18 +224,18 @@ function bindSearch(){
  show(list,'Search results ('+list.length+')');$('#featured').scrollIntoView()
  }
 }
-const home=()=>`<div id="slides">${cover()}</div><div class="quick">${[4,5,3,6,8,10].map((i,k)=>link(i,['<svg aria-hidden="true" class="lucide lucide-wrench"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" /> </svg>','<svg aria-hidden="true" class="lucide lucide-smartphone"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />   <path d="M12 18h.01" /> </svg>','<svg aria-hidden="true" class="lucide lucide-settings"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />   <circle cx="12" cy="12" r="3" /> </svg>','<svg aria-hidden="true" class="lucide lucide-truck"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />   <path d="M15 18H9" />   <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />   <circle cx="17" cy="18" r="2" />   <circle cx="7" cy="18" r="2" /> </svg>','<svg aria-hidden="true" class="lucide lucide-car-front"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8" />   <path d="M7 14h.01" />   <path d="M17 14h.01" />   <rect width="18" height="8" x="3" y="10" rx="2" />   <path d="M5 18v2" />   <path d="M19 18v2" /> </svg>','<svg aria-hidden="true" class="lucide lucide-clipboard-list"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />   <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />   <path d="M12 11h4" />   <path d="M12 16h4" />   <path d="M8 11h.01" />   <path d="M8 16h.01" /> </svg>'][k]+categories[i])).join('')}</div><section id="directory" class="categories"><h2>Explore by category</h2><div class="tiles">${[0,1,2,3,4].map(i=>link(i,pic(i)+(i===4?'Mechanics':categories[i]),'tile')).join('')}</div>${garageLinks()}</section>
-<section><div class="row">${heading('Service directory')}${link('sell','List a vehicle, part or service →','accent')}</div><div class="tabs">${[4,5,6,7].map(i=>link(i,categories[i])).join('')}${link('help','Emergency calls','accent')}</div>
-<div class="grid">${[[5,'At your doorstep','Mobile repairs, tinting, paint protection film and installations.'],[6,'Recovery & towing','Arrange a flatbed, jump start or breakdown recovery.'],[4,'Find a mechanic','Compare locations, specialities and diagnostic fees.']].map(([g,t,d])=>'<article><h3>'+t+'</h3><p class="sub">'+d+'</p>'+link(g,categories[g]+' →','accent')+'</article>').join('')}</div></section><section class="vehicleSearch"><h2>Find a car to buy or hire</h2></section>${finder()}
+let preferred='',area=''
+const home=()=>`<div class="benz"><h1>Every auto<br>service.<br>One <br>destination.</h1><div class="actions"><button class="btn" data-act="directory">Explore services →</button><a class="btn rescue" href="#6">Roadside help</a></div></div>
+<form id="locate"><label>Service<select required name="service"><option value="">Select a service</option>${categories.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')}</select></label><label>Location<input name="area" list="cities" placeholder="All Kenya"><datalist id="cities">${options(db.items.map(x=>x.city),'')}</datalist></label><label>Preferred date<input name="when" min="${today()}" type="date"></label><button class="btn">Find services →</button></form>
+<section id="directory"><h2>Our services</h2><p class="sub">Find a mechanic, order parts or get roadside support in Kenya.</p><div class="serviceGrid">${[[4,'Mechanics','Diagnostics, servicing and repairs.','Find a mechanic'],[5,'Mobile services','Tinting, PPF, repairs and accessories at your location.','Request service'],[3,'Spare parts','Source parts locally or request an import quote.','Browse parts'],[6,'Towing','Arrange a flatbed or breakdown recovery.','Find towing']].map(([id,title,desc,cta],i)=>`<article><div class="servicePic" style="background-position:${i%2*100}% ${i>1?100:0}%"></div><h3>${title}</h3><p class="sub">${desc}</p>${link(id,cta+' →','btn')}</article>`).join('')}</div></section>
+<div class="owned">${garageLinks()}</div>
 <section id="featured"><div class="row"><h2 id="foundTitle">Featured vehicles</h2>${link(0,'All vehicles →','accent')}</div>
-<div class="grid" id="found">${featured().map(card).join('')}</div></section>
-<section class="welcome"><img src="/logo.png" alt="MarvelDrive Automart"><div><p>Buy, hire or import a vehicle in Kenya. Find parts, book a mechanic and keep your maintenance history in one place.</p><h2>Drive the <em>future</em> today</h2></div></section>
-
-`
+<details><summary>Filter vehicles by make, year or budget</summary>${finder()}</details>
+<div class="grid" id="found">${featured().map(card).join('')}</div></section>`
 function card(x){
 const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
 const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
-return `<article>${x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${e(x.name)}</h3>${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):sold?'Reserved':btn('order',x.id,!x.price?'Request quote':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
+return `<article>${x.hasPhoto?'<img class="studio" alt="" src="/photo/'+x.id+'">':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${e(x.name)}</h3>${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):sold?'Reserved':btn('order',x.id,!x.price?'Request quote':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
 }
 function results(){
 let list=db.items.filter(x=>(route==='search'||x.g==route)&&[x.name,x.city,x.info,categories[x.g]].join(' ').toLowerCase().includes(query.toLowerCase())&&(!$('#max').value||x.price&&x.price<=+$('#max').value))
@@ -286,14 +300,21 @@ function setupMotion(){
  }
  if(!pauseMotion)v.play().catch(sync)
 }
-function loginPanel(){
- return '<div class="panel"><p class="sub">Sign in to make requests, manage listings and view your private records.</p><a class="btn" target="_top" href="/signin-with-chatgpt?returnTo='+encodeURIComponent('/'+location.hash)+'">Sign in with ChatGPT</a></div>'
+function loginPanel(login=false){
+ return `<form class="panel access" data-action="${login?'login':'signup'}"><h2>${login?'Sign in':'Create an account'}</h2>
+ <p>${route==='sell'?'Continue to your listing.':'Manage your listings, bookings and service records.'}</p>
+ <label>Email<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+ <label>Password<input type="password" name="password" autocomplete="${login?'current':'new'}-password" minlength="10" maxlength="128" required placeholder="At least 10 characters"></label>
+ <button class="btn">${login?'Sign in':'Create account'}</button>
+ <button type="button" class="accent" data-act="${login?'signup':'login'}">${login?'New here? Create an account':'Already registered? Sign in'}</button></form>`
 }
 function render(){
 route=location.hash.slice(1)||'home'
+$('#account').textContent=ready&&!db.guest?'Orders':'Sign up'
 $('#nav').className=''
 $('#nav').innerHTML=[['home','Home'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i])).join('')+link('help','Emergency')+'</div></details><a href="#contact" onclick="event.preventDefault();document.querySelector(&quot;footer&quot;).scrollIntoView()">Contact us</a>'
-if(route==='home'){main.innerHTML=home();bindSearch();if(slide===1)setupMotion();return}
+if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
+if(route==='home'){main.innerHTML=home();bindSearch();return}
 if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub">For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
 if(db.guest&&(['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
@@ -303,13 +324,14 @@ if(route.startsWith('doc/')){documentView();return}
 query=''
 main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${garage()}${route==='6'?'<p>Scheduled service only. For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialities and locations. Check qualifications before booking. Providers are self-listed.</p>':''}
 <div class="form"><input id="q" aria-label="Search" placeholder="Search make, service, specialty or city"><div class="form" style="margin:0"><input type="number" min="0" id="max" aria-label="Maximum price" placeholder="Max KSh"><select id="sort" aria-label="Sort"><option>Newest first</option><option value="price">Lowest price</option><option value="rating">Highest rated</option></select></div></div>${intro}<div id="results" class="grid"></div></section>`
+$('#q').value=query=area;area=''
 $('#q').oninput=()=>{query=$('#q').value.trim();results()};$('#max').oninput=results;$('#sort').onchange=results;results()
 }
 const field=(label,name,extra='')=>'<label>'+label+'<input required name="'+name+'" '+extra+'></label>'
 const notes=t=>'<label class="wide">'+t+'<textarea required name="notes" maxlength="400"></textarea></label>'
 function seller(){
-main.innerHTML=`<section>${heading('Seller centre')}<p class="sub">Publish an offer to signed-in members. Keep personal contact details out of public descriptions. Manage incoming orders in ${link('orders','Orders & invoices','accent')}.</p>
-<form class="form panel" data-action="list"><label>Listing category<select name="g">${categories.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select></label>${field('Vehicle, part or business name','name','maxlength="65"')}${field('Business phone or email (shared on confirmation)','contact','maxlength="80"')}${field('City or service area','city','maxlength="60"')}${field('KSh per item, day or service','price','type="number" min="0" max="1000000000"')}<small class="wide">For services and imports enter 0 to quote individually. Vehicle and parts listings require a price. Publish one listing per vehicle.</small><label class="wide">Specifications, expertise or terms<textarea name="info" required maxlength="400"></textarea></label><button class="btn">Publish listing</button></form>
+main.innerHTML=`<section>${heading('Seller centre')}<p class="sub">Listings are public. Keep personal contact details out of public descriptions. Manage incoming orders in ${link('orders','Orders & invoices','accent')}.</p>
+<form class="form panel" data-action="list"><label>Listing category<select name="g">${categories.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select></label>${field('Vehicle, part or business name','name','maxlength="65"')}${field('Business phone or email (shared on confirmation)','contact','maxlength="80"')}${field('City or service area','city','maxlength="60"')}${field('KSh per item, day or service','price','type="number" min="0" max="1000000000"')}<small class="wide">For services and imports enter 0 to quote individually. Vehicle and parts listings require a price. Publish one listing per vehicle.</small><label class="wide">Specifications, expertise or terms<textarea name="info" required maxlength="400"></textarea></label><label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Publish listing</button></form>
 ${heading('My listings')}<div class="grid" style="margin-top:20px">${db.items.filter(x=>x.mine).map(card).join('')||'No active listings.'}</div></section>`
 }
 function popup(title,body){
@@ -324,7 +346,7 @@ ${rental||x.g>=4?field(rental?'Pickup date':'Preferred date','start','type="date
 ${rental?field('Return date','end','type="date"'):''}${x.g===3?field('Quantity','qty','type="number" min="1" max="100" value="1"'):''}
 ${notes(['Viewing location and purchase details','Pickup location and time','Model, year, part number or vehicle specifications and destination','Fitment and delivery details','Vehicle, issue and preferred time','Vehicle, address and preferred time','Pickup, destination and vehicle details','Vehicle and service details','Fleet size, vehicle types and service area','Vehicle type and tracking requirements','Vehicle model and service history needs'][x.g])}
 <strong class="wide" id="total"></strong><button class="btn wide">${x.price?'Submit request':'Request quote'}</button></form>`)
-const f=$('dialog form')
+const f=$('dialog form');if(f.start&&preferred)f.start.value=preferred
 f.oninput=()=>{let q=+(f.qty?.value||1)
 if(rental){if(f.start.value)f.end.min=new Date(f.start.valueAsNumber+86400000).toISOString().slice(0,10);q=(f.end.valueAsNumber-f.start.valueAsNumber)/86400000}
 $('#total').textContent=q>0?(rental?q+' day(s) · ':'')+cash(q*x.price):'Select a later return date'}
@@ -349,7 +371,7 @@ function documentView(){
 const [,id,paid]=route.split('/'),o=db.orders.find(x=>x.id===id)
 if(!o||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
-main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
+main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png?v=blue" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
 ${heading((o.item.demo?'DEMO · ':'')+(paid?'Payment receipt':'Invoice'))}<small>${paid?'RCT':'INV'}-${id}</small>
 ${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
 ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
@@ -367,15 +389,29 @@ async function send(b){
 if(pending)return
 pending=true
 try{await api(b);modal.close();$('#notice').textContent=''
-if(['order','payment','quote'].includes(b.action))location.hash='orders'
+if(['order','payment','quote'].includes(b?.action))location.hash='orders'
 render();scrollTo(0,0)
+if(b?.action==='list'){$('#notice').textContent='Listing published';$('.grid').scrollIntoView()}
 }catch(err){report(err)}finally{pending=false}}
-document.onsubmit=ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
+document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
+if(f.id==='locate'){area=b.area.trim();preferred=b.when;location.hash=b.service;return}
+if(b.photo?.size){
+ try{
+ const img=await createImageBitmap(b.photo)
+ const canvas=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height))
+ canvas.width=img.width*scale;canvas.height=img.height*scale
+ canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
+ img.close()
+ b.photo=canvas.toDataURL('image/jpeg',.78).split(',')[1]
+ }catch{return report(Error('Select a valid photo.'))}
+}else delete b.photo
 for(let k of ['qty','g','price','total','stars','km','cost'])if(k in b)b[k]=Number(b[k])
 send({...b,action:f.dataset.action,id:f.dataset.id})}
 document.onclick=ev=>{
 const el=ev.target.closest('[data-act]');if(!el)return
 const {act,id}=el.dataset
+if(act==='logout')return send({action:'logout'})
+if(act==='login'||act==='signup')return $('.access').outerHTML=loginPanel(act==='login')
 if(act==='directory')return $('#directory').scrollIntoView()
 if(act==='slide'){slide=(slide+(el.dataset.step==='back'?2:1))%3;$('#slides').innerHTML=cover();if(slide===1)setupMotion();return}
 if(act==='details'){const x=db.items.find(x=>x.id===id);return popup(e(x.name),'<p class="sub">'+e(x.info)+'</p><h3>'+cash(x.price)+'</h3><p class="sub">Sample listing · for demonstration only</p>'+link(0,'Browse vehicles','btn'))}
