@@ -392,7 +392,7 @@ if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
 if(route==='home'){main.innerHTML=home();bindSearch();return}
 if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub">For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
-if(db.guest&&(route.startsWith('admin')||['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
+if(db.guest&&(['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
 if(route.startsWith('admin'))return adminView()
 if(route==='sell'){seller();return}
 if(route.startsWith('listing/')){
@@ -484,14 +484,17 @@ if(pending)return
 pending=true
 try{await api(b);modal.close();$('#notice').textContent=''
 if(b?.action==='logout'){
- location.hash='home'
+ location.hash=route.startsWith('admin')?'admin':'home'
  broadcastAuth()
  $('#notice').textContent='Signed out'
  setTimeout(()=>{if($('#notice').textContent==='Signed out')$('#notice').textContent=''},3000)
 }
 if(['order','payment','quote'].includes(b?.action))location.hash='orders'
-const previousY=scrollY
-render();scrollTo(0,b?.action==='admin'?previousY:0)
+const keep=route.startsWith('admin')&&b?.action!=='logout'
+const filter=keep?$('#portalSearch')?.value:'',previousY=scrollY
+render()
+if(filter&&$('#portalSearch')){$('#portalSearch').value=filter;$('#portalSearch').oninput()}
+scrollTo(0,keep?previousY:0)
 if(b?.action==='admin')$('#notice').textContent='Dashboard updated'
 if(b?.action==='list'){$('#notice').textContent='Listing published';$('#myListings').scrollIntoView()}
 }catch(err){

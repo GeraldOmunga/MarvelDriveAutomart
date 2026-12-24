@@ -98,13 +98,14 @@ export function administration(db,adminEmail){
    const o=owners.get(x.id)
    return o?{...x,verified:!!o.post,verifiedPhotos:o.photos||0,accountVerified:!!o.verified,role:o.role}:x
   })
+  data.adminConfigured=!!owner
   if(!user)return
   data.profile={role:user.role,verified:!!user.verified,admin:user.admin}
   const requests=all("SELECT * FROM landing_requests WHERE ? OR (kind='booking' AND lower(json_extract(payload,'$.email'))=?) ORDER BY rowid DESC",Number(user.admin),user.email).map(r=>({...JSON.parse(r.payload),reference:r.reference,created:r.created}))
   for(const r of requests.filter(r=>['confirmed','paid'].includes(r.status))){
    data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
   }
-  if(user.admin)data.admin={
+  if(user.admin)data.admin={self:user.id,
    users:all('SELECT id,email,role,verified,blocked FROM users JOIN profiles ON id=uid ORDER BY users.rowid DESC'),
    listings:all("SELECT l.id,l.active,u.email,json_remove(l.data,'$.photo') detail,m.verified,m.photos,m.removed FROM listings l JOIN users u ON u.id=l.owner LEFT JOIN moderation m ON m.id=l.id ORDER BY l.rowid DESC").map(({detail,...rest})=>({...JSON.parse(detail),...rest})),
    orders:all("SELECT id,state,total,json_extract(data,'$.item.name') name FROM orders WHERE buyer<>seller ORDER BY rowid DESC"),

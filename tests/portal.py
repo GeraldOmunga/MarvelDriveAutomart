@@ -44,11 +44,21 @@ try:
   act('recordPayment',booking,ref='TEST')
   assert len(call(admin)['admin']['mail'])==8
   assert not call(guest)['orders']
+  denied=seller.new_page()
+  denied.goto(url+'/admin')
+  denied.get_by_text('Administrator access required').wait_for(timeout=9000)
+  denied.get_by_text('Switch account').click()
+  denied.get_by_text('Administrator sign-in').wait_for(timeout=9000)
+  denied.close()
   page=admin.new_page()
   page.set_default_timeout(9000)
   page.goto(url+'/marketplace#admin')
   page.wait_for_selector('.console')
-  page.screenshot(path='/tmp/overview.png')
+  page.evaluate('document.fonts.ready')
+  page.locator('.console').screenshot(path='/workspace/Admin-mobile.png')
+  page.set_viewport_size({'width':1440,'height':1150})
+  page.locator('.console').screenshot(path='/workspace/Admin-desktop.png')
+  page.set_viewport_size({'width':390,'height':850})
   for tab in ['Accounts','Listings','Bookings','Email','Activity']:
    page.click('a[href="#admin/'+tab+'"]')
    page.wait_for_selector('.reviewRow')

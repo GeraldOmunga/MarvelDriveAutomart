@@ -29,9 +29,16 @@ function control(action,id,label,enable=true,index=-1){
 }
 function adminView(){
  const a=db.admin
- if(!a){main.innerHTML='<section>'+heading('Administrator access required')+'</section>';return}
+ if(!a){
+  const configured=db.adminConfigured
+  const title=!configured?'Administrator setup pending':db.guest?'Administrator sign-in':'Administrator access required'
+  const message=!configured?'The site owner has not assigned an administrator yet. Creating a marketplace account does not grant access.':db.guest?'Use the account assigned by the site owner.':'Your current account has no administrative permissions. Sign out to use the administrator account.'
+  main.innerHTML=`<section class="portalLogin"><div class="panel"><small class="authTag">MARVELDRIVE / ADMINISTRATION</small><h2>${title}</h2><p class="sub">${message}</p>
+  ${configured&&!db.guest?btn('logout','','Switch account'):''} ${link('home','Return to marketplace','accent')}</div>${configured&&db.guest?loginPanel():''}</section>`
+  return
+ }
  const pages=['Overview','Accounts','Listings','Bookings','Enquiries','Orders','Email','Activity']
- const tab=route.split('/')[1]||'Overview'
+ const tab=pages.includes(route.split('/')[1])?route.split('/')[1]:'Overview'
  const bookings=a.requests.filter(r=>r.reference.startsWith('MD-BK-'))
  const enquiries=a.requests.filter(r=>r.reference.startsWith('MD-IN-'))
  const active=a.listings.filter(x=>x.active)
@@ -46,8 +53,8 @@ function adminView(){
   r.status==='paid'?link('doc/'+r.reference+'/paid','Receipt','btn'):r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
  if(tab==='Overview'){
-  rows=[['Listings',active.filter(x=>!x.verified).length+' unverified posts','Review photos and descriptions separately.'],['Accounts',a.users.length+' registered accounts','Review account types and manage access.'],['Bookings',bookings.length+' booking requests','Confirm availability and issue documents.'],['Enquiries',enquiries.filter(x=>x.status==='new').length+' open enquiries','Follow up with customers.'],['Email',a.mail.filter(x=>!x.sent).length+' pending messages','Monitor invoice and receipt deliveries.']].map(([page,title,body])=>row(page,title,body,link('admin/'+page,'Open '+page.toLowerCase()+' →','accent')))
- }else if(tab==='Accounts')rows=a.users.map(u=>row(u.role+' · '+(u.blocked?'Suspended':'Active'),u.email,u.verified?badge('account')+' Verified':'Unverified',control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified)+control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked)))
+  rows=[['Listings',active.filter(x=>!x.verified).length+' unverified posts','Review photos and descriptions separately.'],['Accounts',a.users.length+' registered accounts','Review account types and manage access.'],['Bookings',bookings.length+' booking requests','Confirm availability and issue documents.'],['Enquiries',enquiries.filter(x=>x.status==='new').length+' open enquiries','Follow up with customers.'],['Email',a.mail.filter(x=>!x.sent).length+' pending messages','Monitor invoice and receipt deliveries.']].map(([page,title,body])=>row(page,title.startsWith('1 ')?title.replace(/enquiries$/,'enquiry').replace(/s$/,''):title,body,link('admin/'+page,'Open '+page.toLowerCase()+' →','accent')))
+ }else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,u.verified?badge('account')+' Verified':'Unverified',control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified)+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
  else if(tab==='Listings')rows=a.listings.map(x=>row(categories[x.g]+' · '+(x.active?'Live':x.removed?'Removed':'Withdrawn'),x.name,
   e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
@@ -61,6 +68,6 @@ function adminView(){
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
  main.innerHTML=`<section class="console"><div class="desk"><div><small>MARVELDRIVE &nbsp; / &nbsp; ADMINISTRATION</small><h2>${e(tab)}</h2></div><div>${btn('refresh','','Refresh','btn outline')} ${link('sell','+ New listing','btn')}</div></div>
  ${summary}<div class="tabs">${pages.map(name=>link('admin/'+name,name,tab===name?'active':'')).join('')}</div>
- <input aria-label="Filter results" placeholder="Search this tab…" oninput="for(const item of document.querySelectorAll('.reviewRow'))item.hidden=!item.textContent.toLowerCase().includes(this.value.toLowerCase())">
+ <input id="portalSearch" aria-label="Filter results" placeholder="Search this tab…" oninput="for(const item of document.querySelectorAll('.reviewRow'))item.hidden=!item.textContent.toLowerCase().includes(this.value.toLowerCase())">
  <div class="reviewGrid">${rows.join('')||'<p class="sub">No entries yet.</p>'}</div></section>`
 }
