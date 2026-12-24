@@ -33,20 +33,31 @@ http.createServer(async(req,res)=>{
  const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
  try{
  const path=new URL(req.url,'http://localhost').pathname
- if(path==='/admin')return res.writeHead(302,{Location:'/marketplace#admin'}).end()
+ if(path==='/admin/')return res.writeHead(302,{Location:'/admin'}).end()
+ const adminPortal=path==='/admin/api'||path.startsWith('/admin/photo/')
+ const api=path==='/api'||path==='/admin/api'
+ const cookieName=adminPortal?'md_admin':'md_session'
+ // Bind session tokens to their issuing portal even if a cookie is renamed.
+ const sessionKey=value=>digest(adminPortal?'admin:'+value:value)
+ if(path==='/admin'||adminPortal){
+  res.setHeader('Cache-Control','private, no-store')
+  res.setHeader('X-Frame-Options','DENY')
+  res.setHeader('X-Robots-Tag','noindex')
+ }
  if(path==='/health')return res.writeHead(200).end('ok')
  if(await landing(req,res,path))return
- const match=path.match(/^\/photo\/([a-f0-9-]{36})(?:\/([0-9]|1[0-9]))?$/)
- const token=digest(req.headers.cookie?.match(/(?:^|; )md_session=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
- let uid=(path==='/api'||match)?db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.uid:undefined
+ const match=(adminPortal?path.slice(6):path).match(/^\/photo\/([a-f0-9-]{36})(?:\/([0-9]|1[0-9]))?$/)
+ const cookie=req.headers.cookie?.split(/; */).find(v=>v.startsWith(cookieName+'='))
+ const token=sessionKey(cookie?.slice(cookieName.length+1)||'')
+ let uid=(api||match)?db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.uid:undefined
+ if(adminPortal&&!staff.account(uid)?.admin)uid=null
  if(match){
  res.setHeader('Cache-Control','private, no-store')
 
- const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND ((active=1 AND owner NOT IN (SELECT uid FROM profiles WHERE blocked=1)) OR ?)").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1],Number(!!staff.account(uid)?.admin))
+ const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND ((active=1 AND owner NOT IN (SELECT uid FROM profiles WHERE blocked=1)) OR ?)").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1],Number(adminPortal&&!!uid))
  if(!photo?.image)return error(404,'Missing image')
  return res.writeHead(200,{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff'}).end(Buffer.from(photo.image,'base64'))
  }
- const api=path==='/api'
  const post=req.method==='POST'
  if(!['HEAD','GET'].includes(req.method)&&!(api&&post))return error(405,'Method not allowed')
  const origin=(production?'https://':'http://')+req.headers.host
@@ -77,6 +88,7 @@ http.createServer(async(req,res)=>{
  const ip=production?req.headers['x-forwarded-for']?.split(',').at(-1).trim():req.socket.remoteAddress
  if(limited('ip:'+ip,50))return error(429,'Too many attempts. Try again in 10 minutes.')
  const user=db.prepare('SELECT * FROM users WHERE email=?').get(email)
+ if(adminPortal&&email!==process.env.MARVELDRIVE_ADMIN_EMAIL?.trim().toLowerCase())return error(403,'Use the assigned administrator account.')
  const signup=b.action==='signup'||b.action==='register'
  if(signup&&production&&!mailReady)return error(503,'Email verification is temporarily unavailable. Please try again later.')
  if(signup&&user)return error(409,'This email is already registered. Sign in or reset your password.')
@@ -120,14 +132,14 @@ http.createServer(async(req,res)=>{
  }
  if(uid){
  session=random()
- db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(session),uid,Date.now()+604800000)
+ db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(sessionKey(session),uid,Date.now()+604800000)
  }
  }else uid=null
  db.prepare('DELETE FROM sessions WHERE token=? OR expires<=?').run(token,Date.now())
- res.setHeader('Set-Cookie','md_session='+session+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+(session?604800:0)+(production?'; Secure':''))
+ res.setHeader('Set-Cookie',cookieName+'='+session+'; HttpOnly; SameSite=Lax; Path='+(adminPortal?'/admin':'/')+'; Max-Age='+(session?604800:0)+(production?'; Secure':''))
  }else if(b.action==='admin'){
  const user=staff.account(uid)
- if(!user?.admin)return error(403,'Administrator access required.')
+ if(!adminPortal||!user?.admin)return error(403,'Administrator access required.')
  if(!staff.act(user,b))return error(400,'Action unavailable. Check status, dates or payment reference.')
  }else if(b.action==='profile'){
  if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
@@ -157,10 +169,11 @@ http.createServer(async(req,res)=>{
  if(uid&&staff.account(uid)?.blocked)return error(403,'Account suspended.')
  if(uid)headers['oai-authenticated-user-id']=uid
  }
- const result=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers,body}),{DB,notifyOrder:staff.notify})
+ const result=await worker.fetch(new Request(origin+(api?'/api':path),{method:body?'POST':'GET',headers,body}),{DB,notifyOrder:staff.notify})
  if(api&&result.ok){
  const data=await result.json()
- staff.enrich(data,staff.account(uid))
+ const account=staff.account(uid)
+ staff.enrich(data,account&&{...account,admin:adminPortal&&account.admin})
  return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
  }
  res.writeHead(result.status,Object.fromEntries(result.headers))

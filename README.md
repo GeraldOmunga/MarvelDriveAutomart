@@ -44,7 +44,7 @@ Other alerts remain best-effort.
 ## Administration
 Set MARVELDRIVE_ADMIN_EMAIL on the service to the authorised account email.
 An unset value disables admin access. Account types do not grant privileges.
-The owner signs in at /marketplace#admin. Approval of a listing, its
+The owner signs in at /admin with the assigned account. The dashboard uses /admin/api and a separate session from the marketplace. Approval of a listing, its
 individual photos and the seller account are separate decisions. A change
 of account type clears that account's verification. Suspending a user ends
 their sessions and hides their listings until access is restored.

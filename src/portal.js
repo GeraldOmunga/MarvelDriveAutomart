@@ -8,7 +8,7 @@ function profileSettings(){
  const u=db.profile
  if(!u)return ''
  return `<div class="panel profileCard"><div><small>ACCOUNT TYPE</small><h3>${e(u.role)} ${u.verified?badge('account'):''}</h3><p class="sub">${u.verified?'Verified by MarvelDrive':'Awaiting admin verification'}</p></div>
- <div>${u.admin?link('admin','Admin dashboard','btn'):''}<button class="btn outline" onclick="changeRole()">Change account type</button></div></div>`
+ <div><button class="btn outline" onclick="changeRole()">Change account type</button></div></div>`
 }
 function roleMenu(role){
  return '<label>Account type<select name="role">'+['Client','Dealer','Hirer','Service provider'].map(r=>'<option '+(r===role?'selected':'')+'>'+r+'</option>').join('')+'</select></label>'
@@ -30,11 +30,7 @@ function control(action,id,label,enable=true,index=-1){
 function adminView(){
  const a=db.admin
  if(!a){
-  const configured=db.adminConfigured
-  const title=!configured?'Administrator setup pending':db.guest?'Administrator sign-in':'Administrator access required'
-  const message=!configured?'The site owner has not assigned an administrator yet. Creating a marketplace account does not grant access.':db.guest?'Use the account assigned by the site owner.':'Your current account has no administrative permissions. Sign out to use the administrator account.'
-  main.innerHTML=`<section class="portalLogin"><div class="panel"><small class="authTag">MARVELDRIVE / ADMINISTRATION</small><h2>${title}</h2><p class="sub">${message}</p>
-  ${configured&&!db.guest?btn('logout','','Switch account'):''} ${link('home','Return to marketplace','accent')}</div>${configured&&db.guest?loginPanel():''}</section>`
+  main.innerHTML='<section class="adminEntry">'+(db.adminConfigured?loginPanel():'<h2>Administrator setup pending</h2>')+'</section>'
   return
  }
  const pages=['Overview','Accounts','Listings','Bookings','Enquiries','Orders','Email','Activity']
@@ -59,7 +55,7 @@ function adminView(){
   e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
    const ok=x.photos&(1<<i)
-   return `<div><a href="/photo/${x.id}/${i}" target="_blank" rel="noopener"><img loading="lazy" alt="Photo ${i+1}" src="/photo/${x.id}/${i}"></a>${ok?badge('photo'):''}${control('verifyPhoto',x.id,ok?'Revoke':'Verify photo',!ok,i)}</div>`
+   return `<div><a href="/admin/photo/${x.id}/${i}" target="_blank" rel="noopener"><img loading="lazy" alt="Photo ${i+1}" src="/admin/photo/${x.id}/${i}"></a>${ok?badge('photo'):''}${control('verifyPhoto',x.id,ok?'Revoke':'Verify photo',!ok,i)}</div>`
   }).join('')+'</div>',control('verifyPost',x.id,x.verified?'Revoke post badge':'Verify post',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
  else if(tab==='Bookings')rows=bookings.map(requests)
  else if(tab==='Enquiries')rows=enquiries.map(requests)

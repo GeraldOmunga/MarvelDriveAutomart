@@ -15,7 +15,15 @@ try:
    return r.json()
   def register(c,name,role):
    return call(c,dict(action='signup',email=name+'@example.test',password='Example-test-123',role=role))
-  assert register(admin,'owner','Client')['profile']['admin']
+  assert not register(admin,'owner','Client')['profile']['admin']
+  assert 'admin' not in call(admin)
+  call(admin,dict(action='admin'),403)
+  assert call(admin,path='/admin/api')['guest']
+  login=dict(action='login',email='owner@example.test',password='Example-test-123')
+  assert call(admin,login,path='/admin/api')['admin']
+  call(admin,dict(action='logout'),path='/admin/api')
+  assert call(admin)['profile'] and call(admin,path='/admin/api')['guest']
+  assert call(admin,login,path='/admin/api')['admin']
   assert not register(seller,'seller','Dealer')['profile']['admin']
   register(buyer,'buyer','Hirer')
   img=base64.b64encode(Path('src/prado.webp').read_bytes()).decode()
@@ -25,7 +33,7 @@ try:
   lid=item['id']
   assert guest.request.get(url+'/photo/'+lid+'/19').ok
   def act(command,id=lid,enable=True,**fields):
-   return call(admin,dict(action='admin',command=command,id=id,enable=enable,**fields))
+   return call(admin,dict(action='admin',command=command,id=id,enable=enable,**fields),path='/admin/api')
   call(seller,dict(action='admin',command='verifyPost',id=lid,enable=True),403)
   accounts=act('verifyPost')['admin']['users']
   uid=next(x['id'] for x in accounts if x['role']=='Dealer')
@@ -42,13 +50,21 @@ try:
   booking=call(guest,dict(name='Test',email='buyer@example.test',phone='0712345678',payment='mpesa',kind='hire',id='v8',start='2090-01-04',end='2090-01-07'),201,'/api/landing/bookings')['reference']
   act('confirmBooking',booking)
   act('recordPayment',booking,ref='TEST')
-  assert len(call(admin)['admin']['mail'])==8
+  assert len(call(admin,path='/admin/api')['admin']['mail'])==8
   assert not call(guest)['orders']
   denied=seller.new_page()
   denied.goto(url+'/admin')
-  denied.get_by_text('Administrator access required').wait_for(timeout=9000)
-  denied.get_by_text('Switch account').click()
+  call(seller,dict(login,email='seller@example.test'),403,'/admin/api')
+  assert call(seller)['profile']
   denied.get_by_text('Administrator sign-in').wait_for(timeout=9000)
+  denied.screenshot(path='/workspace/admin-login.png')
+  denied.fill("input[name=email]",login["email"])
+  denied.fill("input[name=password]",login["password"])
+  denied.click("form.access button.btn")
+  denied.wait_for_selector(".console",timeout=5000)
+  denied.click("#nav [data-act=logout]")
+  denied.wait_for_selector("form.access",timeout=5000)
+  assert call(seller)["profile"]["role"]=="Dealer"
   denied.close()
   page=admin.new_page()
   page.set_default_timeout(9000)

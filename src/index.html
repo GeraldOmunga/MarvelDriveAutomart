@@ -189,6 +189,11 @@ dialog .access{box-shadow:none;margin:0 auto;border:0;background:none;padding:12
 </div></div></div><div class="footer-bottom"><span>© 2026 MarvelDrive Automart. All rights reserved.</span><a href="#orders">Your account</a></div></footer>
 <dialog id="modal"><button class="close" aria-label="Close">×</button><div id="inside"></div><div role="alert" class="error"></div></dialog><div id="notice" role="alert"></div>
 <script>
+const adminPortal=location.pathname==='/admin'
+if(adminPortal){
+ document.title='Administration | MarvelDrive Automart'
+ document.body.classList.add('adminPortal')
+}
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),e=escapeHTML
 const cash=v=>v?'KSh '+v.toLocaleString('en-KE'):'Request a quote',today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10)
 const categories=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records','Other products','Upgrades','Repairs']
@@ -325,7 +330,7 @@ function setupMotion(){
  if(!pauseMotion)v.play().catch(sync)
 }
 function broadcastAuth(){
- try{localStorage.setItem('md-auth',String(Date.now()))}catch{}
+ try{localStorage.setItem((adminPortal?'md-admin-auth':'md-auth'),String(Date.now()))}catch{}
 }
 let verification=false
 function loginPanel(mode='login',email='',message=''){
@@ -335,20 +340,20 @@ function loginPanel(mode='login',email='',message=''){
  const password=!forgot&&!(signup&&verification)
  const titles={login:'Sign in',signup:'Create an account',forgot:'Forgot password?',reset:'Reset password',register:'Verify your email'}
  const submit={login:'Sign in',signup:verification?'Send verification code':'Create account',forgot:'Send reset code',reset:'Save new password',register:'Create account'}
- const hint=code?'Check your inbox and spam folder for an 8-digit code from MarvelDrive Automart. Only the latest code works. It expires in 10 minutes.':forgot?'Enter your account email. We’ll send an 8-digit code to reset your password.':route==='sell'?'Continue to your vehicle listing.':'Manage your listings, bookings and service records.'
+ const hint=code?'Check your inbox and spam folder for an 8-digit code from MarvelDrive Automart. Only the latest code works. It expires in 10 minutes.':forgot?'Enter your account email. We’ll send an 8-digit code to reset your password.':adminPortal?'Use your assigned administrator email.':route==='sell'?'Continue to your vehicle listing.':'Manage your listings, bookings and service records.'
  const pass=(name,title)=>`<label>${title}<span class="secret"><input name="${name}" type="password" autocomplete="${login?'current':'new'}-password" minlength="10" maxlength="128" required><button type="button" data-act="reveal" aria-label="Show ${title.toLowerCase()}">Show</button></span></label>`
  const change=(action,title)=>`<button type="button" class="accent" data-act="${action}">${title}</button>`
  return `<form class="panel access" data-action="${mode}">
- <div class="authTag">MarvelDrive Automart</div><h2>${titles[mode]}</h2><p>${hint}</p>
+ <div class="authTag">${adminPortal?'Private access':'MarvelDrive Automart'}</div><h2>${adminPortal&&login?'Administrator sign-in':titles[mode]}</h2><p>${hint}</p>
  <label>Email<input type="email" name="email" autocomplete="username" autocapitalize="none" required maxlength="254" value="${e(email)}" ${code?'readonly':''}></label>
- ${mode==='register'||signup&&!verification?roleMenu('Client'):''}
+ ${!adminPortal&&(mode==='register'||signup&&!verification)?roleMenu('Client'):''}
  ${code?'<label>8-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required></label>':''}
  ${password?pass('password',login?'Password':'New password')+(login?'':'<small>Use 10–128 characters.</small>'+pass('confirm','Confirm password')):''}
  ${login?change('forgot','Forgot password?'):''}
  <div role="status" class="authStatus">${e(message)}</div>
  <button class="btn">${submit[mode]}</button>
  ${code?change(mode==='reset'?'forgot':'signup','Request another code or change email'):''}
- ${login?change('signup','New here? Create an account'):change('login','Back to sign in')}
+ ${login?change('signup',adminPortal?'First time? Activate administrator account':'New here? Create an account'):change('login','Back to sign in')}
  </form>`
 }
 async function authenticate(f,b){
@@ -384,16 +389,29 @@ async function authenticate(f,b){
 }
 function render(){
 route=location.hash.slice(1)||'home'
+if(!adminPortal&&route.startsWith('admin'))return location.replace('/admin#'+route)
+if(adminPortal){
+ const signedIn=!!db.admin
+ document.body.classList.toggle('adminGuest',!signedIn)
+ $('#nav').innerHTML=signedIn?link('admin','Dashboard')+btn('logout','','Sign out','btn outline'):'<a href="/">Back to website</a>'
+ if(!ready){main.innerHTML='<section>Loading administration…</section>';return}
+ if(!signedIn||route!=='sell'){
+  if(!route.startsWith('admin'))route='admin'
+  return adminView()
+ }
+}
+if(!adminPortal){
 $('#account').textContent=ready&&!db.guest?'Orders':'Sign in'
 $('#nav').className=''
 $('#nav').innerHTML='<a href="/">Home</a>'+[['home','Marketplace'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i],i==route?'active':'')).join('')+link('help','Emergency')+'</div></details><a href="/contact">Contact us</a>'
-if(db.admin)$('#nav').innerHTML+=link('admin','Admin','accent')
+
 if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
+}
 if(route==='home'){main.innerHTML=home();bindSearch();return}
 if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub">For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
 if(db.guest&&(['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
-if(route.startsWith('admin'))return adminView()
+
 if(route==='sell'){seller();return}
 if(route.startsWith('listing/')){
  const item=db.items.find(x=>x.id===route.slice(8))
@@ -470,7 +488,7 @@ ${line('Hirer signature & date','__________________________')}
 <p style="margin-top:18px">${o.item.demo?'SAMPLE ONLY · No funds transferred.':o.paid?'Payment recorded by the provider.':'Awaiting payment to seller.'}</p><small>Marketplace record · Not a KRA tax invoice</small></div></section>`
 }
 async function api(body){
-const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json',...(body.action==='list'?{'X-Listing-Media':'gallery'}:{})},body:JSON.stringify(body)}:{})
+const response=await fetch(adminPortal?'/admin/api':'/api',body?{method:'POST',headers:{'Content-Type':'application/json',...(body.action==='list'?{'X-Listing-Media':'gallery'}:{})},body:JSON.stringify(body)}:{})
 const data=await response.json()
 verification=response.headers.get('X-Email-Verification')==='yes'
 if(!response.ok)throw Object.assign(Error(data.error),{status:response.status})
@@ -563,7 +581,7 @@ $('#menu').onclick=()=>$('#nav').classList.toggle('open')
 $('.close').onclick=()=>modal.close()
 $('#notice').onclick=()=>$('#notice').textContent=''
 onhashchange=()=>{modal.close();render();scrollTo(0,0)}
-window.addEventListener('storage',ev=>{if(ev.key==='md-auth')location.reload()})
+window.addEventListener('storage',ev=>{if(ev.key===(adminPortal?'md-admin-auth':'md-auth'))location.reload()})
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 render();api().then(render).catch(report)
 </script></body></html>
