@@ -33,8 +33,9 @@ http.createServer(async(req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname
  if(path==='/health')return res.writeHead(200).end('ok')
  if(await landing(req,res,path))return
- if(/^\/photo\/[a-f0-9-]{36}$/.test(path)){
- const photo=db.prepare("SELECT json_extract(data,'$.photo') AS image FROM listings WHERE id=? AND active=1").get(path.slice(7))
+ const match=path.match(/^\/photo\/([a-f0-9-]{36})(?:\/([0-7]))?$/)
+ if(match){
+ const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND active=1").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1])
  if(!photo?.image)return error(404,'Missing image')
  return res.writeHead(200,{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff'}).end(Buffer.from(photo.image,'base64'))
  }
@@ -56,7 +57,7 @@ http.createServer(async(req,res)=>{
  const chunks=[]
  let size=0
  for await(const chunk of req){
- if((size+=chunk.length)>600000)return error(413,'File too large')
+ if((size+=chunk.length)>(uid&&req.headers['x-listing-media']==='gallery'?4600000:600000))return error(413,'File too large')
  chunks.push(chunk)
  }
  let b
@@ -122,10 +123,17 @@ http.createServer(async(req,res)=>{
  if(uid&&b.action==='order'&&limited('order:'+uid,5))return error(429,'Please wait before submitting another order.')
  if(uid&&b.action==='list'&&limited('list:'+uid,20))return error(429,'Please wait before posting again.')
  if(uid&&b.action==='list'&&b.photo){
- if(typeof b.photo!=='string')return error(400,'Invalid photo')
+ const files=Array.isArray(b.photo)?b.photo:[b.photo]
+ if(!files.length||files.length>8||files.some(x=>typeof x!=='string'||x.length>580000))return error(400,'Choose up to 8 valid photos.')
+ const photos=[]
  try{
- b.photo=(await sharp(Buffer.from(b.photo,'base64'),{limitInputPixels:2000000}).resize({width:1000,withoutEnlargement:true}).webp().toBuffer()).toString('base64')
- }catch{return error(400,'Choose a smaller photo.')}
+ for(const file of files){
+ const image=sharp(Buffer.from(file,'base64'),{limitInputPixels:2000000})
+ if(!['jpeg','png','webp'].includes((await image.metadata()).format))return error(400,'Unsupported photo format.')
+ photos.push((await image.rotate().resize({width:1000,height:1000,fit:'inside',withoutEnlargement:true}).webp().toBuffer()).toString('base64'))
+ }
+ b.photo=photos
+ }catch{return error(400,'Could not process one of the photos.')}
  }
  body=JSON.stringify(b)
  }

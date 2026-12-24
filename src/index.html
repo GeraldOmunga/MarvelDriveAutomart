@@ -1,5 +1,33 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarvelDrive Automart | Your All-in-One Automotive Marketplace</title>
 <style>
+.editor,.singleListing{max-width:760px;margin:20px auto;scroll-margin-top:112px}
+.editor [hidden]{display:none!important}
+.editor h2{margin:8px 0 20px;font-size:clamp(22px,4vw,34px)}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choices button,.photoStrip button,.upload{color:inherit;background:#101b28;border:1px solid #314050;border-radius:12px;padding:12px;display:grid;justify-items:center;gap:8px;cursor:pointer;font:inherit}
+.choices button{min-height:92px;align-content:center;font-weight:700}
+.choices svg,.listingLinks a,.listingLinks button,.photoStrip button:hover{color:#00d4f5}
+.choices button:hover,.choices button:focus,.upload{background:#06252f;border:1px solid #00d4f5}
+.editor .row,.listingLinks,.photoStrip{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0}
+.editor .row .btn:last-child{flex:1}
+.editor label{min-width:0}
+.editor input,.editor select,.editor textarea{max-width:100%;min-width:0;width:100%}
+.editor textarea{min-height:90px}
+.editor .upload{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;color:#00d4f5;padding:20px}
+.editor .upload:focus-within{outline:2px solid white}
+.editor .upload input{position:absolute;inset:0;opacity:0;cursor:pointer;height:100%;margin:0}
+.photoStrip button{min-height:40px}
+.editor .photoStrip>div{display:grid;gap:5px}
+.editor .photoStrip button:last-child{border:0;background:transparent}
+#buyer .photoStrip img{width:62px;height:48px;margin:0;object-fit:cover}
+#buyer>img{display:block;width:100%}
+.photoStrip button,.listingLinks button{font-size:13px;padding:6px}
+.listingLinks button{border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.photoStrip img{width:72px;height:56px;object-fit:cover;border-radius:7px}
+#buyer{padding:16px;background:#09111b;border-radius:14px;overflow-wrap:anywhere}
+#buyer img,.singleListing article img.studio{width:100%;height:auto;max-height:420px;object-fit:contain;margin:12px auto;border-radius:10px}
+.singleListing article{margin-top:16px;overflow-wrap:anywhere}
+#myListings{scroll-margin-top:100px}
 /* MarvelDrive's shared charcoal / cyan brand palette. */
 :root{--obsidian:#0a0c12;--background:#0b0e14;--carbon:#131720;--border:#252b35;--signal:#00d4f5;--text:#e8eaf0;--muted:#aab8c6;--radius:16px;--c:var(--signal);--line:var(--border);--n:var(--background);--gutter:max(5%,calc((100% - 1280px)/2))}
 @font-face{font-family:Manrope;src:url(/manrope.woff2);font-weight:200 800;font-display:swap}
@@ -163,7 +191,7 @@ dialog .access{box-shadow:none;margin:0 auto;border:0;background:none;padding:12
 <script>
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),e=escapeHTML
 const cash=v=>v?'KSh '+v.toLocaleString('en-KE'):'Request a quote',today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10)
-const categories=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records']
+const categories=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records','Other products','Upgrades','Repairs']
 const link=(id,t,c='')=>'<a href="#'+id+'" class="'+c+'">'+t+'</a>'
 const btn=(act,id,t,c='btn')=>'<button class="'+c+'" data-act="'+act+'" data-id="'+id+'">'+t+'</button>'
 let db={items:[],orders:[],busy:[]},ready=false,route='',query=''
@@ -230,7 +258,7 @@ const home=()=>`<div class="benz"><h1>Every auto<br>service.<br>One <br>destinat
 function card(x){
 const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
 const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
-return `<article>${x.hasPhoto?'<img class="studio" alt="" src="/photo/'+x.id+'">':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${e(x.name)}</h3>${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):sold?'Reserved':btn('order',x.id,!x.price?'Request quote':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
+return `<article>${x.hasPhoto?'<img class="studio" alt="" src="/photo/'+x.id+'">':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))}</h3>${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
 }
 function results(){
 let list=db.items.filter(x=>(route==='search'||x.g==route)&&[x.name,x.city,x.info,categories[x.g]].join(' ').toLowerCase().includes(query.toLowerCase())&&(!$('#max').value||x.price&&x.price<=+$('#max').value))
@@ -363,6 +391,11 @@ if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya'
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
 if(db.guest&&(['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
 if(route==='sell'){seller();return}
+if(route.startsWith('listing/')){
+ const item=db.items.find(x=>x.id===route.slice(8))
+ main.innerHTML='<section class="singleListing">'+link(item?.g??'search','← Browse listings','accent')+(item?card(item):heading('Listing unavailable'))+'</section>'
+ return
+}
 if(route==='orders'){orders();return}
 if(route.startsWith('doc/')){documentView();return}
 query=''
@@ -373,11 +406,7 @@ $('#q').oninput=()=>{query=$('#q').value.trim();results()};$('#max').oninput=res
 }
 const field=(label,name,extra='')=>'<label>'+label+'<input required name="'+name+'" '+extra+'></label>'
 const notes=t=>'<label class="wide">'+t+'<textarea required name="notes" maxlength="400"></textarea></label>'
-function seller(){
-main.innerHTML=`<section>${heading('Seller centre')}<p class="sub">Listings are public. Keep personal contact details out of public descriptions. Manage incoming orders in ${link('orders','Orders & invoices','accent')}.</p>
-<form class="form panel" data-action="list"><label>Listing category<select name="g">${categories.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select></label>${field('Vehicle, part or business name','name','maxlength="65"')}${field('Business phone or email (shared on confirmation)','contact','maxlength="80"')}${field('City or service area','city','maxlength="60"')}${field('KSh per item, day or service','price','type="number" min="0" max="1000000000"')}<small class="wide">For services and imports enter 0 to quote individually. Vehicle and parts listings require a price. Publish one listing per vehicle.</small><label class="wide">Specifications, expertise or terms<textarea name="info" required maxlength="400"></textarea></label><label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small data-photo-status role="status">JPEG, PNG or WebP. Large photos are resized automatically.</small><img hidden alt="Listing photo preview" style="max-width:100%;max-height:180px;object-fit:contain"></label><button class="btn">Publish listing</button></form>
-${heading('My listings')}<div class="grid" style="margin-top:20px">${db.items.filter(x=>x.mine).map(card).join('')||'No active listings.'}</div></section>`
-}
+/*LISTING_EDITOR*/
 function popup(title,body){
 $('#inside').innerHTML=heading(title)+body;$('.error').textContent='';modal.showModal()
 }
@@ -386,9 +415,9 @@ let rental=x.g===1
 const booked=db.busy.filter(b=>b.item===x.id).map(b=>b.start+' to '+b.end)
 popup(e(x.name),`<p class="sub">${x.demo?'Demo only. Use fictitious contact details. No fulfilment.':'Your contact details will be visible to the provider. Arrange payment directly after confirmation.'}</p>
 ${rental&&booked.length?'Unavailable '+booked.join(', '):''}<form data-action="order" data-id="${x.id}" class="form">${field('Customer name','customer','maxlength="80"')}${field('Phone','phone','type="tel" maxlength="30" minlength="7"')}
-${rental||x.g>=4?field(rental?'Pickup date':'Preferred date','start','type="date" min="'+today()+'"'):''}
-${rental?field('Return date','end','type="date"'):''}${x.g===3?field('Quantity','qty','type="number" min="1" max="100" value="1"'):''}
-${notes(['Viewing location and purchase details','Pickup location and time','Model, year, part number or vehicle specifications and destination','Fitment and delivery details','Vehicle, issue and preferred time','Vehicle, address and preferred time','Pickup, destination and vehicle details','Vehicle and service details','Fleet size, vehicle types and service area','Vehicle type and tracking requirements','Vehicle model and service history needs'][x.g])}
+${rental||x.g>=4&&x.g!==11?field(rental?'Pickup date':'Preferred date','start','type="date" min="'+today()+'"'):''}
+${rental?field('Return date','end','type="date"'):''}${[3,11].includes(x.g)?field('Quantity','qty','type="number" min="1" max="100" value="1"'):''}
+${notes(['Viewing location and purchase details','Pickup location and time','Model, year, part number or vehicle specifications and destination','Fitment and delivery details','Vehicle, issue and preferred time','Vehicle, address and preferred time','Pickup, destination and vehicle details','Vehicle and service details','Fleet size, vehicle types and service area','Vehicle type and tracking requirements','Vehicle model and service history needs','Delivery details','Vehicle and desired upgrade','Vehicle and repair details'][x.g])}
 <strong class="wide" id="total"></strong><button class="btn wide">${x.price?'Submit request':'Request quote'}</button></form>`)
 const f=$('dialog form');if(f.start&&preferred)f.start.value=preferred
 f.oninput=()=>{let q=+(f.qty?.value||1)
@@ -422,7 +451,7 @@ ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
 <p style="margin-top:30px">${o.item.demo?'SAMPLE ONLY · No funds transferred.':o.paid?'Payment recorded by the seller.':'Awaiting payment to seller.'}</p><small>Marketplace record · Not a KRA tax invoice</small></div></section>`
 }
 async function api(body){
-const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json',...(body.action==='list'?{'X-Listing-Media':'gallery'}:{})},body:JSON.stringify(body)}:{})
 const data=await response.json()
 verification=response.headers.get('X-Email-Verification')==='yes'
 if(!response.ok)throw Object.assign(Error(data.error),{status:response.status})
@@ -443,7 +472,7 @@ if(b?.action==='logout'){
 }
 if(['order','payment','quote'].includes(b?.action))location.hash='orders'
 render();scrollTo(0,0)
-if(b?.action==='list'){$('#notice').textContent='Listing published';$('.grid').scrollIntoView()}
+if(b?.action==='list'){$('#notice').textContent='Listing published';$('#myListings').scrollIntoView()}
 }catch(err){
  if(err.status===401){modal.close();await api();render()}
  report(err)
@@ -468,35 +497,10 @@ async function preparePhoto(file){
   throw Error('Photo too large')
  }finally{URL.revokeObjectURL(url)}
 }
-document.onchange=async e=>{
- const input=e.target
- if(input.name!=='photo')return
- const file=input.files[0],label=input.parentElement,status=label.querySelector('small'),preview=label.querySelector('img')
- preview.hidden=true
- preview.removeAttribute('src')
- input.setCustomValidity('')
- if(!file){status.textContent='No photo selected.';return}
- status.textContent='Preparing photo…'
- try{
-  const data=await preparePhoto(file)
-  if(input.files[0]!==file)return
-  preview.src=data
-  preview.hidden=false
-  status.textContent='Photo ready to publish.'
- }catch{
-  if(input.files[0]!==file)return
-  status.textContent='Unable to read this photo. Choose a valid JPEG, PNG or WebP.'
-  input.setCustomValidity(status.textContent)
- }
-}
 document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
 if(f.classList.contains('access'))return authenticate(f,b)
 if(f.id==='locate'){area=b.area.trim();preferred=b.when;location.hash=b.service;return}
-if(b.photo?.size){
- const preview=f.querySelector('img[alt="Listing photo preview"]')
- if(preview.hidden)return report(Error('Wait for the photo preview before publishing.'))
- b.photo=preview.src.split(',')[1]
-}else delete b.photo
+if(f.dataset.action==='list')return advanceListing(f)
 for(let k of ['qty','g','price','total','stars','km','cost'])if(k in b)b[k]=Number(b[k])
 send({...b,action:f.dataset.action,id:f.dataset.id})}
 document.onclick=ev=>{

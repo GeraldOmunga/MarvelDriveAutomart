@@ -1,4 +1,4 @@
-const groups=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records']
+const groups=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records','Other products','Upgrades','Repairs']
 const samples=[
 [0,'Toyota Land Cruiser Prado',7900000,'2021 · Diesel · Automatic · 48,000 km'],
 [0,'Range Rover Sport',11200000,'2020 · Petrol · Automatic · 54,000 km'],
@@ -72,7 +72,8 @@ if(b.action==='vehicle'){
 }else if(b.action==='list'){
 
 const g=groups[b.g]&&Number.isInteger(b.g)?b.g:fail('Select a category.')
-const data={id,g,photo:b.photo,hasPhoto:!!b.photo,contact:clean(b.contact,80),name:clean(b.name,65),info:clean(b.info,400),city:clean(b.city,60),price:g>1&&g!==3&&b.price===0?0:num(b.price)}
+if(b.video&&!/^[A-Za-z0-9_-]{11}$/.test(String(b.video)))fail('Invalid YouTube video.')
+const data={id,g,video:b.video?String(b.video):'',photoCount:Array.isArray(b.photo)?b.photo.length:b.photo?1:0,photo:b.photo,hasPhoto:!!b.photo,contact:clean(b.contact,80),name:clean(b.name,65),info:clean(b.info,650),city:clean(b.city,60),price:g>1&&g!==3&&g!==11&&b.price===0?0:num(b.price)}
 result=await sql('INSERT INTO listings VALUES(?,?,?,1)',id,uid,JSON.stringify(data)).run()
 }else if(b.action==='hide'){
 result=await sql('UPDATE listings SET active=0 WHERE owner=? AND id=?',uid,b.id).run()
@@ -81,8 +82,8 @@ const row=await sql('SELECT * FROM listings WHERE active=1 AND id=?',b.id).first
 const item=row?JSON.parse(row.data):samples.find(x=>x.id===b.id)
 if(!item||row?.owner===uid)fail('Choose an available listing from another seller.')
 delete item.photo
-const start=item.g===1||item.g>=4?date(b.start):'',end=item.g===1?date(b.end):''
-const qty=end?num((Date.parse(end)-Date.parse(start))/86400000,365):item.g===3?num(b.qty,100):1
+const start=item.g===1||item.g>=4&&item.g!==11?date(b.start):'',end=item.g===1?date(b.end):''
+const qty=end?num((Date.parse(end)-Date.parse(start))/86400000,365):[3,11].includes(item.g)?num(b.qty,100):1
 const data={item,qty,customer:clean(b.customer,80),phone:clean(b.phone,30),notes:clean(b.notes,400),created:new Date().toISOString()}
 result=await sql('INSERT INTO orders(id,buyer,seller,item,state,start,end,total,data) VALUES(?,?,?,?,?,?,?,?,?)',id,uid,row?.owner||uid,item.demo?uid+":"+item.id:item.id,item.price?'Requested':'Quote requested',start,end,item.price*qty,JSON.stringify(data)).run()
 if(row)mailEvent={id,buyer:uid,seller:row.owner,actor:uid,action:'order',item:item.name,state:item.price?'Requested':'Quote requested'}

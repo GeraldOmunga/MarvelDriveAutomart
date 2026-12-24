@@ -1,0 +1,166 @@
+const vehicleBrands='Abarth|Acura|Alfa Romeo|Alpine|Aston Martin|Audi|BAIC|Bajaj|Bentley|BMW|Bugatti|Buick|BYD|Cadillac|Changan|Chery|Chevrolet|Chrysler|Citroën|Cupra|Dacia|Daewoo|DAF|Daihatsu|Datsun|Dodge|Dongfeng|Ferrari|Fiat|Ford|Foton|Fuso|GAC|Geely|Genesis|GMC|Great Wall|Haval|Hino|Honda|Hyundai|Infiniti|Isuzu|Iveco|JAC|Jaguar|Jeep|Jetour|Kia|Lamborghini|Land Rover|Lexus|Lotus|Mahindra|MAN|Maserati|Mazda|McLaren|Mercedes-Benz|MG|MINI|Mitsubishi|Nissan|Opel|Peugeot|Porsche|Proton|RAM|Renault|Rolls-Royce|Scania|Škoda|Smart|SsangYong|Subaru|Suzuki|Tata|Tesla|Toyota|Volkswagen|Volvo|Wuling|XPeng|Zeekr'
+const partGroups='Accessories|Air conditioning|Audio & electronics|Axles & drivetrain|Batteries|Belts & hoses|Body panels|Brakes|Cooling|Electrical & ignition|Engine|EV & charging|Exhaust|Filters|Fuel system|Glass & mirrors|Interior|Lighting|Lubricants|Safety|Sensors|Steering|Suspension|Transmission|Tyres & wheels|Wipers|Other'
+const moreBrands='Aion|Aixam|Alpina|Arcfox|Ashok Leyland|Aston Martin|Auburn|Austin|Avatr|Baojun|Beijing|Bestune|Borgward|Brilliance|Bufori|Caterham|Chrysler|Citroen|Cupra|Daewoo|Deepal|Denza|DeLorean|Dodge|Dongfeng|DS|Eicher|FAW|Farizon|Fisker|Force|Forthing|Freightliner|GAC|Geely|Ginetta|Gonow|Great Wall Motors|GWM|Haima|Higer|Holden|Hongqi|Hummer|Ineos|International|Jaecoo|JMC|Jinbei|KAMAZ|Kenworth|King Long|Koenigsegg|Lada|Lancia|Leapmotor|Li Auto|Lifan|Lincoln|Lucid|Lynk & Co|Mack|Mahindra|MAN|Maruti Suzuki|Maxus|Maybach|Mercury|Mitsubishi Fuso|Morgan|Neta|NIO|Oldsmobile|Omoda|Ora|Pagani|Perodua|Peterbilt|Peugeot|Plymouth|Polestar|Pontiac|RAM|Range Rover|Rivian|Rover|Saab|Saturn|Scion|SEAT|Shacman|Sinotruk|Skywell|Solaris|SsangYong|Tank|Tata Daewoo|Tazzari|UD Trucks|Vauxhall|VinFast|Wey|Wiesmann|Yangwang|Yutong|Zotye'
+const listingTypes=[[0,'Car for sale','car'],[1,'Car for hire','key'],[3,'Spare parts','settings'],[11,'Other products','package'],[13,'Repairs','wrench'],[12,'Upgrades','sparkles'],[2,'Importation','globe'],[4,'Other services','truck']]
+function reviewId(value){
+ if(!value)return ''
+ try{
+ const u=new URL(value)
+ if(!['http:','https:'].includes(u.protocol))return null
+ const host=u.hostname.replace(/^(www|m)\./,'')
+ const id=host==='youtu.be'?u.pathname.slice(1):host==='youtube.com'?
+ (u.pathname==='/watch'?u.searchParams.get('v'):u.pathname.match(/^\/(?:shorts|live|embed)\/([\w-]+)/)?.[1]):null
+ if(id&&/^[\w-]{11}$/.test(id))return id
+ }catch{}
+ return null
+}
+function listingTools(x){
+ const photos=x.photoCount>1?'<div class="photoStrip">'+Array.from({length:x.photoCount},(_,i)=>
+ '<button type="button" aria-label="Photo '+(i+1)+'" onclick="this.closest(\'article\').querySelector(\'.studio\').src=this.firstChild.src"><img loading="lazy" alt="" src="/photo/'+x.id+'/'+i+'"></button>').join('')+'</div>':''
+ return photos+'<div class="listingLinks">'+(route!=='listing/'+x.id?link('listing/'+x.id,'View listing'):'')+
+ (x.video?'<a target="_blank" rel="noopener" href="https://youtu.be/'+e(x.video)+'">▶ Watch review</a>':'')+
+ '<button type="button" onclick="shareListing(this)" value="'+e(x.id)+'">Share link ↗</button></div>'
+}
+async function shareListing(button){
+ const url=location.origin+'/marketplace#listing/'+button.value
+ try{
+  if(navigator.share)return await navigator.share({url})
+  await navigator.clipboard.writeText(url)
+  button.textContent='Link copied ✓'
+ }catch(err){if(err.name!=='AbortError')prompt('Copy this listing link',url)}
+}
+function seller(){
+ main.innerHTML=`<section><div class="editor panel"><small class="accent" id="progress">STEP 1 OF 4</small>
+ <h2 id="stepTitle">What are you listing?</h2>
+ <form data-action="list" novalidate oninput="updateListing(this)">
+ <div class="choices">${listingTypes.map(([g,title,symbol])=>'<button type="button" onclick="pickType(this.form,'+g+')">'+listingIcon(symbol,26)+title+'</button>').join('')}</div>
+ <div id="editorBody"></div>
+ </form></div>
+ <div id="myListings" class="row">${heading('My listings')}${link('orders','Orders & invoices','accent')}</div>
+ <div class="grid">${db.items.filter(x=>x.mine).map(card).join('')||'No active listings.'}</div>
+ <p class="sub">Other services include Mechanics, Mobile Services, Roadside, Workshop, Fleet Management, Vehicle Tracking and Service Records.</p></section>`
+}
+function pickType(f,g){
+ if(f.dataset.type!==String(g)){
+ f.dataset.type=g
+ f.images=[]
+ const car=g<2,part=g===3,product=g===11,service=!car&&!part&&!product
+ const choose=(label,name,values)=>'<label>'+label+'<select name="'+name+'" required>'+options(values.split('|'),'Choose…')+'</select></label>'
+ const compatible=car||part?'<label>'+(car?'Car brand':'Fits brand (optional)')+'<input list="brands" name="make" maxlength="30" placeholder="Search or type a make" '+(car?'required':'')+'></label><datalist id="brands">'+options((vehicleBrands+'|'+moreBrands).split('|'),'')+'</datalist><label>Model<input name="model" maxlength="28" '+(car?'required':'')+'></label><label>Year<input name="year" type="number" min="1886" max="'+(new Date().getFullYear()+1)+'" '+(car?'required':'')+'></label>':''
+ const catalog=part?partGroups+'|Clutch|Differentials|Engine mounts|Gaskets & seals|Hubs & bearings|Hydraulics|Infotainment|Off-road equipment|Paint & trim|Radiators|Seats|Turbochargers|Wipers & washers':
+ product?'Car care|Tools|Electronics|Accessories|Lubricants|Safety equipment|Other':
+ g===12?'Audio|Body kit|Interior|Lighting|Performance|Suspension|Wheels|Wraps & tint|Other':
+ g===13?'Bodywork|Brakes|Diagnostics|Electrical|Engine|Glass|Suspension|Transmission|Tyres|Other':''
+ f.querySelector('#editorBody').innerHTML=`
+ <div class="stage form">
+ ${g===4?'<label>Service<select name="g">'+[4,5,6,7,8,9,10].map(i=>'<option value="'+i+'">'+categories[i]+'</option>').join('')+'</select></label>':'<input type="hidden" name="g" value="'+g+'">'}
+ ${catalog?choose(part?'Parts category':'Category','category',catalog):''}
+ ${car?'':field(service?'Service title':part?'Part name':'Product name','name','maxlength="65"')}
+ ${compatible}
+ ${car?choose('Transmission','gear','Automatic|Manual|CVT|Other')+choose('Fuel','fuel','Petrol|Diesel|Hybrid|Electric|Plug-in hybrid|Other')+(g===1?choose('Hire option','hire','Self-drive|With driver|Either'):'<label>Mileage (km)<input name="km" type="number" min="0" max="9999999"></label>'):''}
+ ${part||product?choose('Condition','condition','New|Used|Refurbished'):''}
+ ${part?'<label>Part number<input name="sku" maxlength="40"></label>':''}
+ ${field((g===1?'Daily rate':service?'Service fee':car?'Sale price':'Unit price')+' (KSh)','price','type="number" min="'+(service?0:1)+'" max="1000000000"')}
+ ${field('City or area','city','maxlength="60"')}
+ ${service?'<small class="wide">Enter 0 for a custom quote.</small>':''}
+ <label class="wide">Description<textarea name="info" maxlength="400" required placeholder="Include specifications or terms. Keep contact details private."></textarea></label>
+ ${field('Private phone or email','contact','maxlength="80"')}
+ <small>Only shared on order confirmation.</small></div>
+ <div class="stage">
+ <label class="upload">${listingIcon("camera",23)} Add photos · Up to 8<input type="file" multiple accept="image/jpeg,image/png,image/webp" name="photo" onchange="addListingPhotos(this)"></label>
+ <small role="status" id="photoStatus">JPEG, PNG or WebP. Select a thumbnail to set the cover.</small>
+ <div class="photoStrip" id="thumbs"></div>
+ <label>YouTube review (optional)<input name="video" type="url" maxlength="500" placeholder="https://youtu.be/…"></label></div>
+ <div class="stage"><p>Check the buyer preview below before publishing.</p></div>
+ <div class="row"><button class="btn outline" type="button" onclick="listingStep(this.form,this.form.stepIndex-1)">Back</button><button id="nextListing" class="btn">Continue →</button></div>
+ <div id="buyer"><small class="accent">BUYER PREVIEW</small><img alt="Cover photo" hidden><div class="previewText"></div><div class="photoStrip" id="previewGallery"></div></div>`
+ }
+ listingStep(f,1)
+}
+function listingStep(f,i){
+ f.stepIndex=i
+ f.querySelector('.choices').hidden=i!==0
+ f.querySelector('#editorBody').hidden=i===0
+ f.querySelectorAll('.stage').forEach((el,n)=>el.hidden=n+1!==i)
+ $('#progress').textContent='STEP '+(i+1)+' OF 4'
+ $('#stepTitle').textContent=['What are you listing?',categories[f.dataset.type],'Photos & video','Review your listing'][i]
+ $('#nextListing').textContent=i===3?'Publish listing':'Continue →'
+ updateListing(f)
+ $('.editor').scrollIntoView({block:'start'})
+}
+function listingData(f){
+ const v=Object.fromEntries(new FormData(f)),g=Number(v.g)
+ const vehicle=[v.year,v.make,v.model].filter(Boolean).join(' ').trim()
+ const specs=[v.category,v.condition,v.sku&&'Part #'+v.sku,g===3&&vehicle&&'Fits '+vehicle,v.gear,v.fuel,v.km&&v.km+' km',v.hire,v.info].filter(Boolean)
+ return {action:'list',g,name:g<2?vehicle:v.name,city:v.city,price:Number(v.price),info:specs.join(' · '),contact:v.contact,video:reviewId(v.video.trim()),photo:f.images.length?f.images.map(x=>x.split(',')[1]):undefined}
+}
+function updateListing(f){
+ if(!f.stepIndex)return
+ const x=listingData(f)
+ f.elements.video.setCustomValidity(x.video===null?'Paste a valid YouTube video link.':'')
+ $('#buyer .previewText').innerHTML='<h3>'+e(x.name||categories[x.g])+'</h3><strong class="accent">'+(f.elements.price.value?cash(x.price)+(x.g===1?' / day':''):'Price pending')+'</strong><p>'+e(x.city)+'</p><p class="sub">'+e(x.info)+'</p>'+(x.video?'<a class="accent" target="_blank" rel="noopener" href="https://youtu.be/'+x.video+'">▶ Watch review</a>':'')
+}
+async function addListingPhotos(input){
+ const f=input.form,files=[...input.files],status=$('#photoStatus')
+ input.value=''
+ if(files.length+f.images.length>8){status.textContent='Choose up to 8 photos in total.';return}
+ input.disabled=true
+ f.querySelectorAll('button').forEach(b=>b.disabled=true)
+ status.textContent='Preparing photos…'
+ let errors=0
+ for(const file of files){
+  try{f.images.push(await preparePhoto(file))}catch{errors++}
+ }
+ if(!input.isConnected)return
+ input.disabled=false
+ f.querySelectorAll('button').forEach(b=>b.disabled=false)
+ paintPhotos(f)
+ if(errors)status.textContent='Unable to read this photo. '+errors+' skipped. Choose JPEG, PNG or WebP.'
+}
+function changePhoto(f,i,remove){
+ const [image]=f.images.splice(i,1)
+ if(!remove)f.images.unshift(image)
+ paintPhotos(f)
+}
+function paintPhotos(f){
+ $('#thumbs').innerHTML=f.images.map((src,i)=>`<div><button type="button" onclick="changePhoto(this.form,${i},false)"><img alt="Photo ${i+1}" src="${src}">${i?'Set cover':'✓ Cover'}</button><button type="button" onclick="changePhoto(this.form,${i},true)">Remove</button></div>`).join('')
+ const img=$('#buyer img')
+ img.hidden=!f.images.length
+ if(img.hidden)img.removeAttribute('src')
+ else img.src=f.images[0]
+ $('#previewGallery').innerHTML=f.images.length<2?'':f.images.map((src,i)=>
+  '<button type="button" onclick="this.closest(\'#buyer\').querySelector(\'img\').src=this.firstChild.src"><img alt="Preview photo '+(i+1)+'" src="'+src+'"></button>').join('')
+ $('#photoStatus').textContent=f.images.length+' / 8 photos ready'
+ updateListing(f)
+}
+async function advanceListing(f){
+ if(!f.stepIndex||pending||f.elements.photo.disabled)return
+ updateListing(f)
+ for(const input of f.querySelectorAll('.stage:not([hidden]) input,.stage:not([hidden]) select,.stage:not([hidden]) textarea')){
+  if(!input.reportValidity())return
+ }
+ const data=listingData(f)
+ if(data.info.length>650)return report(Error('Please shorten your description.'))
+ if(f.stepIndex<3)return listingStep(f,f.stepIndex+1)
+ const buttons=f.querySelectorAll('button')
+ buttons.forEach(b=>b.disabled=true)
+ $('#nextListing').textContent='Publishing…'
+ await send(data)
+ if(f.isConnected){
+  buttons.forEach(b=>b.disabled=false)
+  $('#nextListing').textContent='Publish listing'
+ }
+}
+const listingPaths={
+ camera:'<path d="M3 7h5l2-3h4l2 3h5v13H3z"/><circle cx="12" cy="13" r="4"/>',
+
+ car:'<path d="M3 16v-4l2-5h14l2 5v4m-18 0h18M5 16v3m14-3v3M5 12h2m10 0h2M6 7l1-3h10l1 3"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18-5-5-5-13 0-18"/>',
+ wrench:'<path d="M14 3a6 6 0 0 0-7 8L2 16l6 6 5-5a6 6 0 0 0 8-7l-5 5-4-4 5-5z"/>',
+ key:'<circle cx="7" cy="8" r="5"/><path d="m11 12 10 10m-4-4 3-3m-6 0 3-3"/>',
+ settings:'<circle cx="12" cy="12" r="4"/><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1z"/>',
+ sparkles:'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3 3-7zM20 2v4m-2-2h4"/>',
+ truck:'<path d="M2 5h13v13H2zM15 9h4l3 4v5h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+ package:'<path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10m-5-17 10 5"/>',
+}
+function listingIcon(name,size=18){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(listingPaths[name]||listingPaths.arrow)+'</svg>'}

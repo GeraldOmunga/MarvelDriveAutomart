@@ -14,10 +14,10 @@ try:
  with sync_playwright() as pw:
   browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
   p=browser.new_page(viewport={'width':390,'height':850})
-  p.set_default_timeout(4000)
+  p.set_default_timeout(10000)
   p.on('pageerror',lambda e:print(e))
   url='http://127.0.0.1:4766'
-  p.goto(url+'/#sell')
+  p.goto(url+'/marketplace#sell')
   email='driver@example.com'
   old='first-test-pass'
   new='second-test-pass'
@@ -32,16 +32,48 @@ try:
   fill('code',box.code);password(old);submit()
   p.wait_for_selector('[data-action=list]')
   listing=p.locator('[data-action=list]')
-  for key,value in dict(name='Test vehicle',contact=email,city='Nairobi',price='900000',info='Photo upload test').items():
+  listing.get_by_text('Car for hire').click()
+  for key,value in dict(make='Toyota',model='Prado',year='2023',contact=email,city='Nairobi',price='900000',info='Photo upload test').items():
    listing.locator('[name='+key+']').fill(value)
+  for key,value in dict(gear='Automatic',fuel='Diesel',hire='Self-drive').items():
+   listing.locator('[name='+key+']').select_option(label=value)
+  p.click('#nextListing')
   photo=listing.locator('[name=photo]')
   photo.set_input_files(dict(name='broken.jpg',mimeType='image/jpeg',buffer=b'broken'))
   p.wait_for_selector('text=Unable to read this photo')
-  photo.set_input_files('src/showroom.png')
-  p.wait_for_selector('text=Photo ready to publish')
-  listing.locator('button').click()
+  photo.set_input_files(['src/showroom.png','src/prado.webp'])
+  p.wait_for_selector('text=2 / 8 photos ready')
+  listing.get_by_text('Set cover').click()
+  listing.locator('[name=video]').fill('https://youtu.be/abcdefghijk')
+  p.click('#nextListing')
+  p.click('#nextListing')
   p.wait_for_selector('text=Listing published')
   p.wait_for_function("""()=>document.querySelector('img[src^="/photo/"]')?.naturalWidth>0""")
+  guest=browser.new_page()
+  guest.set_default_timeout(5000)
+  guest.goto(p.locator('a[href^="#listing/"]').first.evaluate('a=>a.href'))
+  guest.wait_for_selector('.singleListing article')
+  assert 'Toyota Prado' in guest.inner_text('main') and email not in guest.inner_text('main')
+  assert guest.locator('.singleListing a[target="_blank"]').get_attribute('href')=='https://youtu.be/abcdefghijk'
+  guest.click('[aria-label="Photo 2"]')
+  guest.wait_for_function("()=>document.querySelector('.studio').src.endsWith('/1')&&document.querySelector('.studio').naturalWidth>0")
+  guest.close()
+  for title in ['Car for sale','Spare parts','Repairs','Upgrades','Other products','Importation','Other services']:
+   listing.get_by_text(title,exact=True).click()
+   assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+   for control in listing.locator('select').all():
+    control.select_option(index=1)
+   for key,value in dict(name='Test '+title,make='Toyota',model='Corolla',year='2022',contact=email,city='Nairobi',price='10000',info='Original equipment').items():
+    field=listing.locator('[name='+key+']')
+    if field.count():field.fill(value)
+   p.click('#nextListing')
+   if title=='Spare parts':
+    photo.set_input_files(['src/showroom.png','src/prado.webp'])
+    p.wait_for_selector('text=2 / 8 photos ready')
+   p.click('#nextListing')
+   p.click('#nextListing')
+   listing.locator('.choices').wait_for(state='visible')
+  assert p.locator('main article').count()==8
   session=p.context.cookies()[0]
   p.click('#menu');click('logout')
   p.wait_for_selector('text=Signed out')

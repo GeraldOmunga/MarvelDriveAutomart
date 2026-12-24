@@ -6,11 +6,11 @@ let r=await worker.fetch(new Request('https://test/api',{method:b?'POST':'GET',h
 let j=await r.json()
 assert.equal(r.status,status,j.error);return j}
 await call('',{action:'list'},401)
-for(const g of [1,0,2,3,4,5,6,7,8,9,10]){
+for(const g of [1,0,2,3,4,5,6,7,8,9,10,11,12,13]){
 const item=(await call('seller',{action:'list',g,price:g===2?0:1200,contact:'seller phone',name:'Test',city:'Nairobi',info:'test'})).items[0]
 const b={action:'order',id:item.id,start:'2090-01-04',end:'2090-01-07',notes:'test',phone:'test',customer:'A',qty:2}
 const {id,total}=(await call('buyer',b)).orders[0]
-assert.equal(item.contact,undefined);assert.equal(total,g===1?3600:g===2?0:g===3?2400:1200)
+assert.equal(item.contact,undefined);assert.equal(total,g===1?3600:g===2?0:[3,11].includes(g)?2400:1200)
 await call('other',{action:'accept',id},400)
 if(g===2){await call('seller',{action:'quote',total:12000,id});await call('buyer',{action:'agree',id})}
 else await call('seller',{action:'accept',id})
