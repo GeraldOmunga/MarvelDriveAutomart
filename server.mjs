@@ -1,4 +1,5 @@
-import {challenges,mailReady} from './codes.mjs'
+import {challenges,mailReady,notifyLandingRequest} from './codes.mjs'
+import {createLandingHandler} from './landing.mjs'
 import sharp from 'sharp'
 import http from 'node:http'
 import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
@@ -25,11 +26,13 @@ function limited(key,max){
  attempts.set(key,count)
  return count>max
 }
+const landing=createLandingHandler({db,persistent,production,notify:notifyLandingRequest,limited})
 http.createServer(async(req,res)=>{
  const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
  try{
  const path=new URL(req.url,'http://localhost').pathname
  if(path==='/health')return res.writeHead(200).end('ok')
+ if(await landing(req,res,path))return
  if(/^\/photo\/[a-f0-9-]{36}$/.test(path)){
  const photo=db.prepare("SELECT json_extract(data,'$.photo') AS image FROM listings WHERE id=? AND active=1").get(path.slice(7))
  if(!photo?.image)return error(404,'Missing image')
@@ -132,3 +135,4 @@ http.createServer(async(req,res)=>{
  res.end(Buffer.from(await result.arrayBuffer()))
  }catch(err){console.error(err.name);error(500,'Unable to complete request. Please try again.')}
 }).listen(Number(process.env.PORT||4173),'0.0.0.0')
+

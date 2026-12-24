@@ -59,3 +59,15 @@ export function challenges(db){
  }
  }
 }
+
+
+// Forward website enquiries only to the established company mailbox. The
+// persistent enquiry record remains available if the mail service is unavailable.
+export async function notifyLandingRequest(reference,record){
+ if(!transport)return false
+ const lines=Object.entries(record).map(([key,value])=>key+': '+(value??'')).join('\n')
+ try{
+  await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:mailbox,name:'MarvelDrive Automart'},subject:'Website enquiry '+reference,text:'New website enquiry '+reference+'\n\n'+lines+'\n\nThis is an enquiry only. No funds were collected.'})
+  return true
+ }catch(err){mailFailure('enquiry',err);return false}
+}
