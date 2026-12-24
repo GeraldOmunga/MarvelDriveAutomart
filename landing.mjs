@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
-import {vehicles,hireCars,services} from './src/landing/catalog.js'
+import {vehicles,hireCars,services,resolveLandingPage} from './src/landing/catalog.js'
 
 const fileNames=['index.html','app.js','catalog.js','icons.js','styles.css']
 const files=new Map(fileNames.map(name=>['/landing/'+name,readFileSync(new URL('./src/landing/'+name,import.meta.url))]))
@@ -47,13 +47,16 @@ export function normalizeLandingRequest(body,booking){
 export function createLandingHandler({db,persistent,production,notify=async()=>false,limited=()=>false}){
  db.exec('CREATE TABLE IF NOT EXISTS landing_requests(reference TEXT PRIMARY KEY, created TEXT NOT NULL, kind TEXT NOT NULL, payload TEXT NOT NULL, notified INTEGER NOT NULL DEFAULT 0)')
  return async function handleLanding(req,res,path){
-  if(path==='/'||path==='/index.html'||path.startsWith('/landing/')){
+  const page=resolveLandingPage(path)
+  if(page||path.startsWith('/landing/')||path.startsWith('/cars-for-sale/')){
    if(!['GET','HEAD'].includes(req.method)){json(res,405,{error:'Method not allowed'});return true}
-   const key=path==='/'||path==='/index.html'?'/landing/index.html':path,data=files.get(key)
+   const key=page?'/landing/index.html':path
+   const data=files.get(key)
    if(!data){json(res,404,{error:'Not found'});return true}
    const extension=key.split('.').pop()
    res.writeHead(200,{'Content-Type':types[extension],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; img-src 'self' https://media.base44.com data:; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})
-   res.end(req.method==='HEAD'?undefined:data);return true
+   const body=page?data.toString('utf8').replace(/<title>[^<]*<\/title>/,'<title>MarvelDrive Automart | '+page.title+'</title>'):data
+   res.end(req.method==='HEAD'?undefined:body);return true
   }
   if(!['/api/landing/bookings','/api/landing/inquiries'].includes(path))return false
   if(req.method!=='POST'){json(res,405,{error:'Method not allowed'});return true}
