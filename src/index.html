@@ -397,7 +397,7 @@ if(adminPortal){
  document.body.classList.toggle('adminGuest',!signedIn)
  $('#nav').innerHTML=signedIn?link('admin','Dashboard')+btn('logout','','Sign out','btn outline'):'<a href="https://marveldriveautomart.com/">Back to website</a>'
  if(!ready){main.innerHTML='<section>Loading administration…</section>';return}
- if(!signedIn||route!=='sell'){
+ if(!signedIn||route!=='sell'&&!route.startsWith('doc/')){
   if(!route.startsWith('admin'))route='admin'
   return adminView()
  }
@@ -470,7 +470,7 @@ function documentView(){
 const [,id,kind='']=route.split('/'),paid=kind==='paid',contract=kind==='contract',o=db.orders.find(x=>x.id===id)
 if(!o||!['','contract','paid'].includes(kind)||contract&&o.item.g!==1||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
-main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
+main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${adminPortal?link('admin/Billing','← Billing'):link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
 ${heading((o.item.demo?'DEMO · ':'')+(contract?'Vehicle hire agreement':paid?'Payment receipt':'Invoice'))}<small>${contract?'HIRE':paid?'RCT':'INV'}-${id}</small>
 ${contract?line('Pickup',o.start)+line('Return',o.end)+line('Hirer contact',o.phone):''}
 ${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
@@ -515,7 +515,7 @@ const filter=keep?$('#portalSearch')?.value:'',previousY=scrollY
 render()
 if(filter&&$('#portalSearch')){$('#portalSearch').value=filter;$('#portalSearch').oninput()}
 scrollTo(0,keep?previousY:0)
-if(b?.action==='admin')$('#notice').textContent='Dashboard updated'
+if(adminPortal&&(!b||b.action==='admin'))adminFeedback(b)
 if(b?.action==='list'){$('#notice').textContent='Listing published';$('#myListings').scrollIntoView()}
 }catch(err){
  if(err.status===401){modal.close();await api();render()}

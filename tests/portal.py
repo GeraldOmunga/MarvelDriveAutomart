@@ -76,9 +76,40 @@ try:
   page.locator('.console').screenshot(path='/workspace/Admin-desktop.png')
   page.set_viewport_size({'width':390,'height':850})
   for tab in ['Accounts','Listings','Bookings','Email','Activity']:
+   page.click('#sectionsToggle')
    page.click('a[href="#admin/'+tab+'"]')
    page.wait_for_selector('.reviewRow')
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),tab
+  second=call(guest,dict(name='Sample Customer',email='buyer@example.test',phone='0712345678',payment='mpesa',kind='hire',id='v8',start='2090-02-04',end='2090-02-07'),201,'/api/landing/bookings')['reference']
+  def go(tab):
+   page.click('#sectionsToggle')
+   page.click('#sections a[href="#admin/'+tab+'"]')
+   page.wait_for_selector('.desk h2:text-is("'+tab+'")')
+  go('Bookings')
+  page.click('.reload')
+  page.get_by_text('Confirm & invoice',exact=True).first.click()
+  page.locator('#decision button:last-child').click()
+  page.wait_for_selector('#adminFeedback:text("Booking confirmed")')
+  go('Billing')
+  page.get_by_text('Record payment',exact=True).first.click()
+  page.fill('#decision input','TEST-ONLY')
+  page.screenshot(path='/workspace/Admin-payment.png')
+  page.locator('#decision button:last-child').click()
+  page.wait_for_selector('#adminFeedback:text("Payment recorded")')
+  for suffix,title in [('/paid','Payment receipt'),('','Invoice'),('/contract','Vehicle hire agreement')]:
+   page.click('a[href="#doc/'+second+suffix+'"]')
+   page.wait_for_selector('.receipt h2:text-is("'+title+'")')
+   page.click('a[href="#admin/Billing"]')
+  go('Listings')
+  page.get_by_text('Verify photo',exact=True).first.click()
+  page.wait_for_selector('#decision img')
+  page.keyboard.press('Escape')
+  page.wait_for_selector('#decision',state='hidden')
+  go('Overview')
+  assert page.evaluate("Math.max(...Array.from(document.querySelectorAll('.bars i'),x=>x.offsetHeight))<=66")
+  for width in [320,375,390,768,980,1440]:
+   page.set_viewport_size({'width':width,'height':850})
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
   page=buyer.new_page()
   page.set_default_timeout(9000)
   for ref in [order,booking]:

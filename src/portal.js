@@ -16,16 +16,103 @@ function roleMenu(role){
 function changeRole(){
  popup('Account type','<form data-action="profile">'+roleMenu(db.profile.role)+'<p class="sub">Changing type requires a new verification by an administrator.</p><button class="btn">Save account type</button></form>')
 }
-function moderate(command,id,enable,index){
- let ref
- if(command==='recordPayment'){
-  ref=prompt('Only record a payment you have received in full. Enter its payment reference.')
-  if(!ref?.trim())return
- }else if(!confirm('Confirm '+({verifyAccount:'account verification',verifyPhoto:'photo verification',verifyPost:'post verification',remove:'listing removal',block:'account suspension',declineBooking:'booking rejection',confirmBooking:'booking and invoice',retry:'email retry',resolve:'enquiry resolution'}[command]||'change')+(enable?'?':' reversal?')))return
- send({action:'admin',command,id,enable,index,ref})
+function adminAction(button,command,id,enable,index){
+ const a=db.admin
+ const request=a.requests.find(r=>r.reference===id)
+ const listing=a.listings.find(x=>x.id===id)
+ const user=a.users.find(u=>u.id===id)
+ const pay=command==='recordPayment'
+ const title=button.textContent
+ const effects={
+  verifyAccount:enable?'Show the verified badge on this account.':'Remove the verified badge from this account.',
+  block:enable?'Sign this user out and hide their listings.':'Allow this user to sign in again.',
+  verifyPost:enable?'Approve the listing details. Photos are reviewed separately.':'Remove the verification badge from this listing.',
+  verifyPhoto:enable?'Mark this photo as verified.':'Remove verification from this photo.',
+  remove:enable?'Hide this listing from the marketplace.':'Make this listing public again.',
+  confirmBooking:'Confirm availability and queue the invoice email for this customer.',
+  declineBooking:'Decline this request. No invoice will be issued.',
+  recordPayment:'Record only funds received in full. This will mark the invoice paid and queue a receipt email.',
+  resolve:enable?'Mark this enquiry as handled.':'Return this enquiry to the open queue.',
+  retry:'Queue this message for another delivery attempt.'
+ }
+ const detail=request?[request.item||request.interest,request.name||request.email,request.start,request.end,id]:
+ listing?[listing.name,listing.city,listing.email]:[user?.email||a.mail.find(x=>x.key===id)?.id||id]
+ const photo=command==='verifyPhoto'?'<img class="proof" alt="Photo '+(index+1)+'" src="/admin/photo/'+e(id)+'/'+index+'">':''
+ const amount=request?.amount?'<strong>'+cash(request.amount)+' · '+(request.payment==='mpesa'?'M-Pesa':'Cash')+'</strong>':''
+ const danger=['remove','block','declineBooking'].includes(command)&&enable
+ popup(e(title),`<form id="decision">${photo}<div class="subject">${detail.filter(Boolean).map(e).join(' · ')}${amount}</div>
+ <p>${effects[command]}</p>
+ ${pay?'<label>Payment reference<input name="ref" required maxlength="80" pattern=".*[^ ].*" autocomplete="off" placeholder="Transaction or receipt number"></label>':''}
+ <div class="reviewActions"><button type="button" class="btn outline" onclick="modal.close()">Cancel</button>
+ <button class="btn ${danger?'danger':''}">${e(title)}</button></div></form>`)
+ modal.setAttribute('aria-label',title)
+ const form=$('#decision')
+ form.onsubmit=async event=>{
+  event.preventDefault()
+  event.stopPropagation()
+  const ref=form.elements.ref?.value.trim()
+  if(pay&&!ref){$('.error').textContent='Enter the payment reference.';return}
+  const submit=form.querySelector('button:last-child')
+  submit.disabled=true
+  await send({action:'admin',command,id,enable,index,ref})
+  submit.disabled=false
+ }
+ if(pay)form.elements.ref.focus()
+}
+let feedbackTimer
+function adminFeedback(b){
+ const messages={
+  verifyAccount:['Verification removed','Account verified'],verifyPhoto:['Photo verification removed','Photo verified'],
+  verifyPost:['Listing verification removed','Listing verified'],remove:['Listing restored','Listing taken down'],
+  block:['Access restored','Account suspended'],confirmBooking:['','Booking confirmed · Invoice queued'],
+  declineBooking:['','Booking declined'],recordPayment:['','Payment recorded · Receipt queued'],
+  resolve:['Enquiry reopened','Enquiry resolved'],retry:['','Email queued again']
+ }
+ const clicked=b&&Array.from(main.querySelectorAll('.reviewRow button[value]')).find(el=>el.value===b.id&&!el.closest('[hidden]'))
+ const status=$('#adminFeedback')
+ if(clicked&&status&&status.getBoundingClientRect().top<0)clicked.closest('.reviewRow').prepend(status)
+ if(!status)return
+ status.textContent=b?messages[b.command][Number(b.enable)]:'Data refreshed'
+ clearTimeout(feedbackTimer)
+ feedbackTimer=setTimeout(()=>status.textContent='',4000)
+}
+const adminIcons={
+ Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+ Listings:'M3 17v-6l3-6h12l3 6v6H3z M3 11h18 M6 14h2m8 0h2 M5 17v2m14-2v2',
+ Accounts:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
+ Bookings:'M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15h2m4 0h2',
+ Enquiries:'M3 4h18v13H9l-6 4zM7 9h10M7 13h6',
+ Orders:'M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4',
+ Billing:'M3 5h18v14H3zM3 10h18M7 15h4',
+ Email:'M2 5h20v14H2zM2 5l10 8L22 5',
+ Activity:'M2 12h5l3-9 4 18 3-9h5',
+ Menu:'M3 6h18M3 12h18M3 18h18',
+ Refresh:'M20 10a8 8 0 1 0-1 7M20 4v6h-6'
+}
+const adminIcon=name=>`<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${adminIcons[name]}"/></svg>`
+function trends(bookings){
+ const day=ms=>new Date(ms+10800000).toISOString().slice(0,10)
+ const now=Date.now()
+ const days=Array.from({length:7},(_,i)=>day(now-(6-i)*86400000))
+ const chart=(label,values,money)=>{
+  const peak=Math.max(1,...values)
+  const format=n=>money?'KSh '+n.toLocaleString('en-KE'):String(n)
+  return `<div class="trend"><span>${label}</span><strong>${format(values.reduce((a,b)=>a+b,0))}</strong>
+   <div class="bars">${days.map((d,i)=>`<div title="${d} · ${format(values[i])}"><small>${values[i]?values[i].toLocaleString('en',{notation:'compact'}):'–'}</small><i style="height:${2+values[i]*64/peak}px"></i><span>${new Date(d).toLocaleDateString('en',{weekday:'short',timeZone:'UTC'})}</span></div>`).join('')}</div></div>`
+ }
+ const totals=new Map(days.map(day=>[day,{requests:0,revenue:0}]))
+ for(const r of bookings){
+  const created=totals.get(day(Date.parse(r.created)))
+  if(created)created.requests++
+  if(r.status==='paid'&&r.paid){
+   const paid=totals.get(day(Date.parse(r.paid)))
+   if(paid)paid.revenue+=r.amount
+  }
+ }
+ return '<div class="trends">'+chart('Booking revenue received',Array.from(totals.values(),x=>x.revenue),true)+chart('Booking requests',Array.from(totals.values(),x=>x.requests),false)+'</div>'
 }
 function control(action,id,label,enable=true,index=-1){
- return `<button class="btn outline" onclick="moderate('${action}',this.value,${!!enable},${index})" value="${e(id)}">${e(label)}</button>`
+ return `<button class="btn outline" onclick="adminAction(this,'${action}',this.value,${!!enable},${index})" value="${e(id)}">${e(label)}</button>`
 }
 function adminView(){
  const a=db.admin
@@ -33,26 +120,26 @@ function adminView(){
   main.innerHTML='<section class="adminEntry">'+(db.adminConfigured?loginPanel():'<h2>Administrator setup pending</h2>')+'</section>'
   return
  }
- const pages=['Overview','Accounts','Listings','Bookings','Enquiries','Orders','Email','Activity']
+ const pages=['Overview','Listings','Accounts','Bookings','Enquiries','Orders','Billing','Email','Activity']
  const tab=pages.includes(route.split('/')[1])?route.split('/')[1]:'Overview'
  const bookings=a.requests.filter(r=>r.reference.startsWith('MD-BK-'))
  const enquiries=a.requests.filter(r=>r.reference.startsWith('MD-IN-'))
  const active=a.listings.filter(x=>x.active)
  const count=x=>x.photoCount||Number(!!x.hasPhoto)
  const pendingPhotos=active.reduce((sum,x)=>sum+Array.from({length:count(x)},(_,i)=>!(x.photos&(1<<i))).filter(Boolean).length,0)
- const summary=metrics([['Live listings',active.length],['Photos to check',pendingPhotos],['Accounts to check',a.users.filter(x=>!x.verified&&!x.blocked).length],['New bookings',bookings.filter(r=>r.status==='pending_review').length]])
- const row=(label,title,body,buttons='')=>`<article class="reviewRow"><small>${e(label)}</small><h3>${e(title)}</h3><div class="sub">${body}</div><div class="reviewActions">${buttons}</div></article>`
+ const row=(label,title,body,buttons='')=>`<article class="reviewRow"><small class="${/declined|suspended|failed|removed/i.test(label)?'badState':/pending|queued|confirmed|new/i.test(label)?'waiting':/paid|live|active|resolved|accepted/i.test(label)?'good':''}">${e(label.replaceAll('_',' '))}</small><h3>${e(title)}</h3><div class="sub">${body}</div><div class="reviewActions">${buttons}</div></article>`
  const requests=r=>row(r.status+' · '+r.reference,r.item||r.interest,
-  e([r.name||r.firstName+' '+r.lastName,r.phone,r.email,r.start,r.end,r.amount?cash(r.amount):'',r.message||r.notes].filter(Boolean).join(' · ')),
+  e([r.name||r.firstName+' '+r.lastName,r.phone,r.email,r.start,r.end,r.amount?cash(r.amount):'',r.ref,r.message||r.notes].filter(Boolean).join(' · ')),
   r.status==='pending_review'?control('confirmBooking',r.reference,'Confirm & invoice')+control('declineBooking',r.reference,'Decline'):
-  r.status==='confirmed'?link('doc/'+r.reference,'Invoice','btn')+control('recordPayment',r.reference,'Record payment'):
-  r.status==='paid'?link('doc/'+r.reference+'/paid','Receipt','btn'):r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
+  ['confirmed','paid'].includes(r.status)?link('doc/'+r.reference,'Invoice','btn outline')+
+  (r.kind==='hire'?link('doc/'+r.reference+'/contract','Hire contract','btn outline'):'')+
+  (r.status==='confirmed'?control('recordPayment',r.reference,'Record payment'):link('doc/'+r.reference+'/paid','Receipt','btn')):
+  r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
- if(tab==='Overview'){
-  rows=[['Listings',active.filter(x=>!x.verified).length+' unverified posts','Review photos and descriptions separately.'],['Accounts',a.users.length+' registered accounts','Review account types and manage access.'],['Bookings',bookings.length+' booking requests','Confirm availability and issue documents.'],['Enquiries',enquiries.filter(x=>x.status==='new').length+' open enquiries','Follow up with customers.'],['Email',a.mail.filter(x=>!x.sent).length+' pending messages','Monitor invoice and receipt deliveries.']].map(([page,title,body])=>row(page,title.startsWith('1 ')?title.replace(/enquiries$/,'enquiry').replace(/s$/,''):title,body,link('admin/'+page,'Open '+page.toLowerCase()+' →','accent')))
- }else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,u.verified?badge('account')+' Verified':'Unverified',control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified)+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
+ if(tab==='Billing')rows=bookings.filter(r=>['paid','confirmed'].includes(r.status)).map(requests)
+ else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,u.verified?badge('account')+' Verified':'Unverified',control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified)+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
  else if(tab==='Listings')rows=a.listings.map(x=>row(categories[x.g]+' · '+(x.active?'Live':x.removed?'Removed':'Withdrawn'),x.name,
-  e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
+  (x.verified?'<span class="verifiedLabel">Verified listing</span>':'<span class="waiting">Awaiting verification</span>')+'<br>'+e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
    const ok=x.photos&(1<<i)
    return `<div><a href="/admin/photo/${x.id}/${i}" target="_blank" rel="noopener"><img loading="lazy" alt="Photo ${i+1}" src="/admin/photo/${x.id}/${i}"></a>${ok?badge('photo'):''}${control('verifyPhoto',x.id,ok?'Revoke':'Verify photo',!ok,i)}</div>`
@@ -62,8 +149,54 @@ function adminView(){
  else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id)))
  else if(tab==='Email')rows=a.mail.map(x=>row(x.sent?'Accepted by provider':x.attempts>=6?'Delivery failed':'Queued',x.action==='payment'?'Payment & receipt':'Invoice',e(x.id+' · '+x.attempts+' attempts'),!x.sent&&x.attempts>=6?control('retry',x.key,'Retry'):''))
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
- main.innerHTML=`<section class="console"><div class="desk"><div><small>MARVELDRIVE &nbsp; / &nbsp; ADMINISTRATION</small><h2>${e(tab)}</h2></div><div>${btn('refresh','','Refresh','btn outline')} ${link('sell','+ New listing','btn')}</div></div>
- ${summary}<div class="tabs">${pages.map(name=>link('admin/'+name,name,tab===name?'active':'')).join('')}</div>
- <input id="portalSearch" aria-label="Filter results" placeholder="Search this tab…" oninput="for(const item of document.querySelectorAll('.reviewRow'))item.hidden=!item.textContent.toLowerCase().includes(this.value.toLowerCase())">
- <div class="reviewGrid">${rows.join('')||'<p class="sub">No entries yet.</p>'}</div></section>`
+ const overview=tab==='Overview'
+ const tasks=[
+  ['Bookings','Booking requests',bookings.filter(r=>r.status==='pending_review').length],
+  ['Listings','Photos to verify',pendingPhotos],
+  ['Accounts','Accounts to verify',a.users.filter(x=>!x.verified&&!x.blocked).length],
+  ['Enquiries','Open enquiries',enquiries.filter(x=>x.status==='new').length],
+  ['Email','Failed emails',a.mail.filter(x=>!x.sent&&x.attempts>=6).length]
+ ]
+ const due=bookings.filter(r=>r.status==='confirmed')
+ const metricsList=[['Listings','Live listings',active.length],['Bookings','New bookings',tasks[0][2]],['Accounts','Accounts',a.users.length],['Billing','Unpaid invoices',due.length]]
+ const sidebar=pages.map(name=>{
+  const n=tasks.find(t=>t[0]===name)?.[2]
+  return `<a href="#admin/${name}" ${tab===name?'aria-current="page"':''} title="${name}">${adminIcon(name)}<span>${name}</span>${n?'<b>'+n+'</b>':''}</a>`
+ }).join('')
+ const queue=tasks.filter(x=>x[2]).map(([page,title,n])=>link('admin/'+page,adminIcon(page)+'<span>'+title+'</span><b>'+n+'</b> ›')).join('')
+ const overviewBody=!overview?'':`<div class="kpis">${metricsList.map(([page,title,n])=>link('admin/'+page,adminIcon(page)+'<strong>'+n+'</strong><span>'+title+'</span>')).join('')}</div>
+ <div class="overviewGrid"><div><h3>Booking activity</h3><p>Last 7 days · Nairobi time</p>${trends(bookings)}</div>
+ <div class="queue"><h3>Needs attention</h3>${queue||'<p>All caught up</p>'}</div></div>`
+ const billing=tab==='Billing'?`<div class="billingTotal">Outstanding · ${due.length} invoices <strong>KSh ${due.reduce((n,r)=>n+r.amount,0).toLocaleString('en-KE')}</strong></div>`:''
+ main.innerHTML=`<section class="console">
+ <aside id="sections" aria-label="Administration">${sidebar}</aside>
+ <div class="workspace">
+ <div class="desk"><button id="sectionsToggle" aria-controls="sections" aria-label="Toggle sections">${adminIcon('Menu')}</button>
+ <h2>${tab}</h2><button class="reload" data-act="refresh" aria-label="Refresh" title="Refresh">${adminIcon('Refresh')}</button>${link('sell','+ New listing','btn')}</div>
+ <div id="adminFeedback" role="status"></div>
+ ${overview?overviewBody:billing+`<input type="search" id="portalSearch" aria-label="Search ${tab}" placeholder="Search ${tab.toLowerCase()}…">
+ <div class="reviewGrid">${rows.join('')}</div><p id="noResults" ${rows.length?'hidden':''}>${rows.length?'No matching results.':'No entries yet.'}</p>`}
+ </div></section>`
+ const toggle=$('#sectionsToggle'),shell=$('.console')
+ const narrow=matchMedia('(max-width: 860px), (max-aspect-ratio: 2/3)')
+ function syncMenu(){
+  const expanded=narrow.matches?shell.classList.contains('menuOpen'):!document.body.classList.contains('compactNav')
+  toggle.setAttribute('aria-expanded',expanded)
+ }
+ toggle.onclick=()=>{
+  if(narrow.matches)shell.classList.toggle('menuOpen')
+  else document.body.classList.toggle('compactNav')
+  syncMenu()
+ }
+ shell.onkeydown=ev=>{
+  if(ev.key==='Escape'&&shell.classList.contains('menuOpen')){toggle.click();toggle.focus()}
+ }
+ $('#sections').onclick=()=>{shell.classList.remove('menuOpen');syncMenu()}
+ syncMenu()
+ const search=$('#portalSearch')
+ if(search)search.oninput=()=>{
+  const q=search.value.trim().toLowerCase()
+  for(const item of main.querySelectorAll('.reviewRow'))item.hidden=!item.textContent.toLowerCase().includes(q)
+  $('#noResults').hidden=!!main.querySelector('.reviewRow:not([hidden])')
+ }
 }

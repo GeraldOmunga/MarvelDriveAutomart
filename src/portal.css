@@ -61,3 +61,94 @@ main .tabs a.active{background:#00d4f5;color:#03171e;box-shadow:0 3px 20px #00d4
  .adminPortal #nav button{padding:8px;font-size:12px}
  .adminEntry form.access{margin:auto}
 }
+
+/* Signed-in administration */
+.adminPortal:not(.adminGuest){background:#080e18;color:#eff5ff}
+.adminPortal:not(.adminGuest) header{padding-inline:clamp(16px,3vw,48px);min-height:70px}
+.adminPortal .console{display:grid;grid-template-columns:218px minmax(0,1fr);padding:0;max-width:1660px;margin:auto;min-height:calc(100svh - 76px)}
+#sections{display:flex;flex-direction:column;gap:5px;padding:28px 12px;border-right:1px solid #212e41;background:#0c1421}
+#sections a,.queue a,.console .desk,.kpis a,.billingTotal{display:flex;align-items:center;gap:12px}
+#sections a{padding:12px 14px;color:#afbed1;border-radius:9px;font-size:14px;font-weight:650}
+#sections a:hover,.queue a:hover,.kpis a:hover{background:#182638}
+#sections a[aria-current]{color:#4be3fa;background:#073143}
+#sections b,.queue b{margin-left:auto;color:#ffcd80;font-size:13px}
+.compactNav .console{grid-template-columns:74px minmax(0,1fr)}
+.compactNav #sections :is(span,b){display:none}
+.workspace{min-width:0;padding:clamp(18px,3vw,46px)}
+.console .desk{padding:0 0 22px;background:none;border:0;flex-wrap:nowrap;justify-content:flex-start}
+.console .desk h2{font-size:clamp(22px,3vw,34px);letter-spacing:-.045em;margin:0;line-height:1.25}
+.console .desk button{color:#c8d7ec;display:grid;place-items:center;padding:0;min-width:40px;height:40px;background:#111e2d;border:1px solid #28394c;border-radius:10px}
+.console .reload{margin-left:auto}
+.console .desk .btn{font-size:14px;padding:10px 16px;color:#041820;background:#20d8ed;white-space:nowrap;border-radius:10px}
+.kpis,.overviewGrid,.trends{display:grid;gap:16px}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis a,.trend,.queue,.console .reviewRow,.billingTotal{padding:20px;border:1px solid #233247;border-radius:16px;background:#101b2a}
+.kpis a{display:grid;grid-template-columns:1fr auto;gap:4px;color:#afc0d4;font-size:13px}
+.kpis svg{grid-area:1/2;color:#47dff6}
+.kpis strong,.trend strong{font-size:30px;color:#f3f7ff;letter-spacing:-.045em;line-height:1.3}
+.kpis span{grid-column:1/-1}
+.overviewGrid{margin-top:28px;grid-template-columns:minmax(0,2fr) minmax(230px,1fr);gap:22px;align-items:start}
+.console h3{font-size:18px;letter-spacing:-.02em;margin:0}
+.overviewGrid p,.trend,.console .sub{color:#b0c0d5;font-size:14px;line-height:1.65}
+.overviewGrid p{margin:3px 0 16px}
+.trends{grid-template-columns:repeat(2,minmax(0,1fr))}
+.trend strong{display:block;font-size:clamp(20px,2vw,28px);overflow-wrap:anywhere}
+.bars{height:140px;display:flex;justify-content:space-around;align-items:end;background:repeating-linear-gradient(0deg,transparent 0 31px,#233145 31px 32px)}
+.bars>div{display:grid;justify-items:center;gap:5px;font-size:11px}
+.bars i{display:block;border-radius:5px 5px 0 0;background:linear-gradient(#30e2f2,#007ca9);width:16px}
+.trend+div .bars i{background:linear-gradient(#acafff,#6458dd)}
+.queue a{padding:14px 0;color:#d5e2ef;border-top:1px solid #263448;font-size:14px}
+.queue h3{margin-bottom:14px}.queue svg{color:#46d8ed}
+.console .reviewRow{gap:10px}
+.console .reviewRow h3{margin:0;text-transform:none;overflow-wrap:anywhere}
+.console .reviewRow small{font-size:11px;letter-spacing:.06em;line-height:1.6}
+.console .reviewActions{padding-top:8px;gap:8px}
+.console .good,.console .verifiedLabel{color:#60e6ba}
+.console .waiting{color:#ffcb79}
+.console .badState{color:#ff909f}
+.console .reviewActions:empty{display:none}
+.console .inspect{grid-template-columns:repeat(auto-fill,minmax(min(120px,100%),1fr));margin-bottom:0}
+.console .inspect img{display:block;margin-bottom:6px}
+.console .inspect button,.console .reviewActions .btn{min-height:42px;border-radius:9px}
+.billingTotal{margin-bottom:16px;justify-content:space-between;flex-wrap:wrap}
+.billingTotal strong{color:#ffcb79}
+#portalSearch{background:#0d1725;border-radius:10px;padding:13px 16px;border:1px solid #2b3c52;font-size:16px}
+#adminFeedback:not(:empty){border-left:3px solid #56e2bd;background:#123134;color:#a2f7db;padding:10px 14px;margin-bottom:14px;border-radius:6px}
+.adminPortal dialog{width:min(460px,94vw);background:#111d2c;border:1px solid #344960;padding:clamp(18px,4vw,30px);border-radius:20px}
+.adminPortal dialog h2{font-size:24px;text-transform:none;margin:0 0 18px}
+#decision .subject{background:#091321;padding:14px;overflow-wrap:anywhere;border-radius:10px;font-size:14px}
+#decision strong{display:block;color:#53def3;font-size:18px;margin-top:8px}
+#decision p{font-size:14px;color:#c0cfe0;line-height:1.6;margin:16px 0}
+#decision .proof{width:100%;max-height:28svh;object-fit:contain}
+#decision .reviewActions{justify-content:flex-end;margin-top:22px}
+#decision .btn{border-radius:10px;padding:12px 16px;font-size:14px}
+#decision .danger{background:#ff8896;color:#310715}
+#decision input{font-size:16px;margin-top:6px}
+@media(max-width:1150px){.overviewGrid{grid-template-columns:1fr}}
+@media(max-width:860px),(max-aspect-ratio:2/3){
+ .adminPortal .console{display:block;position:relative}
+ .console #sections{display:none}
+ .console.menuOpen #sections{display:grid;position:absolute;z-index:5;top:68px;left:14px;right:14px;grid-template-columns:repeat(2,minmax(0,1fr));background:#111f30;border:1px solid #33465c;border-radius:14px;box-shadow:0 22px 50px #0009;padding:10px}
+ .compactNav #sections :is(span,b){display:inline}
+ .menuOpen #sections a{padding:12px 7px;gap:6px;font-size:13px}
+ .console .desk{gap:8px;padding-bottom:16px}
+ .workspace{padding:16px}
+ .kpis,.trends{gap:10px}
+ .kpis a{padding:14px}
+ .console .reviewRow{padding:16px}
+ .console .desk .btn{font-size:12px;padding:11px 10px}
+}
+@media(max-width:620px){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .trends{grid-template-columns:1fr}
+ .overviewGrid{margin-top:18px;gap:16px}
+ .queue,.trend{padding:16px}
+ .console .reviewGrid{margin-top:14px}
+ .kpis strong{font-size:24px}
+ .adminPortal .console .desk h2{font-size:21px}
+}
+@media(max-width:374px){
+ .console .desk{flex-wrap:wrap}
+ .menuOpen #sections b{display:none}
+ .console .desk .btn{width:100%}
+}
