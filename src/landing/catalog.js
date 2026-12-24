@@ -49,3 +49,18 @@ export const reviews=[
 ];
 export const money=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
 export const nav=[['HOME','home'],['CARS FOR SALE','vehicles'],['CAR HIRE','hire'],['SPARE PARTS','parts'],['IMPORTATION','import'],['SERVICES','services'],['CONTACT','contact']];
+
+// Shared route catalogue: both the HTTP server and the frontend use these paths.
+export const pagePaths=Object.freeze({home:'/',vehicles:'/cars-for-sale',hire:'/car-hire',parts:'/spare-parts',import:'/importation',services:'/services',contact:'/contact',explore:'/explore',advantages:'/about',team:'/team',reviews:'/reviews'});
+const pageTitles={home:'Your All-in-One Automotive Marketplace',vehicles:'Cars for Sale',hire:'Car Hire',parts:'Spare Parts',import:'Car Importation',services:'Automotive Services',contact:'Contact Us',explore:'Explore MarvelDrive',advantages:'About Us',team:'Meet the Team',reviews:'Customer Reviews'};
+export function resolveLandingPage(pathname){
+ const path=pathname.replace(/\/+$/,'')||'/';
+ if(path==='/index.html'||path==='/landing/index.html')return {id:'home',title:pageTitles.home,path:'/'};
+ const id=Object.keys(pagePaths).find(key=>pagePaths[key]===path);
+ if(id)return {id,title:pageTitles[id],path};
+ if(path.startsWith('/cars-for-sale/')){
+  const vehicle=vehicles.find(v=>path==='/cars-for-sale/'+v.id);
+  if(vehicle)return {id:'vehicle',title:vehicle.name,path,vehicle};
+ }
+ return null;
+}
