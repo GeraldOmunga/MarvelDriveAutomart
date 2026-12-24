@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{if(!await handler(req,res,new URL(req
 await new Promise(r=>server.listen(0,'127.0.0.1',r))
 const url='http://127.0.0.1:'+server.address().port
 try{
- const html=await (await fetch(url)).text();assert.match(html,/MarvelDrive-Automart/);assert.match(html,/\/landing\/app\.js/)
+ const html=await (await fetch(url)).text();assert.match(html,/MarvelDrive Automart/);assert.match(html,/\/landing\/app\.js/)
  const js=await (await fetch(url+'/landing/app.js')).text()
  assert.match(js,/marketplace#orders/);assert.match(js,/api\/landing\/bookings/)
  assert.equal((await fetch(url+'/landing/missing.js')).status,404)

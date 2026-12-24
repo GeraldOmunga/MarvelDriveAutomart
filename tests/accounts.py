@@ -31,6 +31,17 @@ try:
   fill('email',email);click('signup');submit();wait('register')
   fill('code',box.code);password(old);submit()
   p.wait_for_selector('[data-action=list]')
+  listing=p.locator('[data-action=list]')
+  for key,value in dict(name='Test vehicle',contact=email,city='Nairobi',price='900000',info='Photo upload test').items():
+   listing.locator('[name='+key+']').fill(value)
+  photo=listing.locator('[name=photo]')
+  photo.set_input_files(dict(name='broken.jpg',mimeType='image/jpeg',buffer=b'broken'))
+  p.wait_for_selector('text=Unable to read this photo')
+  photo.set_input_files('src/showroom.png')
+  p.wait_for_selector('text=Photo ready to publish')
+  listing.locator('button').click()
+  p.wait_for_selector('text=Listing published')
+  p.wait_for_function("""()=>document.querySelector('img[src^="/photo/"]')?.naturalWidth>0""")
   session=p.context.cookies()[0]
   p.click('#menu');click('logout')
   p.wait_for_selector('text=Signed out')
