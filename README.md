@@ -13,8 +13,7 @@ Render runs Node 24. Build with npm run build and launch with npm start. This ca
 The Base44-inspired homepage is served at /; the existing authenticated
 marketplace (accounts, inventory, orders, quotes, fleet, service records)
 continues at /marketplace and /api. Legacy hash links redirect to the
-marketplace. The new homepage's displayed cars, estimates and
-testimonials are illustrative pending verification. Enquiry endpoints use the
+marketplace. The new homepage's displayed cars and estimates are illustrative pending verification. Customer testimonials have been confirmed by the site owner. Enquiry endpoints use the
 existing persistent SQLite disk, calculate indicative amounts server-side, and
 send notification to the existing company mailbox if email is available. They
 never initiate payment or mark any request paid. The ID/reference field is not
