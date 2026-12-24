@@ -1,4 +1,4 @@
-import {challenges,mailReady,notifyLandingRequest} from './codes.mjs'
+import {challenges,mailReady,notifyLandingRequest,notifyMarketplaceOrder} from './codes.mjs'
 import {createLandingHandler} from './landing.mjs'
 import sharp from 'sharp'
 import http from 'node:http'
@@ -71,6 +71,7 @@ http.createServer(async(req,res)=>{
  if(limited('ip:'+ip,50))return error(429,'Too many attempts. Try again in 10 minutes.')
  const user=db.prepare('SELECT * FROM users WHERE email=?').get(email)
  const signup=b.action==='signup'||b.action==='register'
+ if(signup&&production&&!mailReady)return error(503,'Email verification is temporarily unavailable. Please try again later.')
  if(signup&&user)return error(409,'This email is already registered. Sign in or reset your password.')
  if(b.action==='forgot'||(b.action==='signup'&&mailReady)){
  if(!mailReady)return error(503,'Reset emails are temporarily unavailable. Contact info@marveldriveautomart.com for help.')
@@ -118,6 +119,7 @@ http.createServer(async(req,res)=>{
  }else{
  headers.origin=origin
  headers['content-type']='application/json'
+ if(uid&&b.action==='order'&&limited('order:'+uid,5))return error(429,'Please wait before submitting another order.')
  if(uid&&b.action==='list'&&limited('list:'+uid,20))return error(429,'Please wait before posting again.')
  if(uid&&b.action==='list'&&b.photo){
  if(typeof b.photo!=='string')return error(400,'Invalid photo')
@@ -130,7 +132,7 @@ http.createServer(async(req,res)=>{
  }
  if(uid)headers['oai-authenticated-user-id']=uid
  }
- const result=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers,body}),{DB})
+ const result=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers,body}),{DB,notifyOrder:event=>notifyMarketplaceOrder(db,event)})
  res.writeHead(result.status,Object.fromEntries(result.headers))
  res.end(Buffer.from(await result.arrayBuffer()))
  }catch(err){console.error(err.name);error(500,'Unable to complete request. Please try again.')}

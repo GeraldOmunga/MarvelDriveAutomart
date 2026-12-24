@@ -34,7 +34,7 @@ const clean=(v,n=160)=>typeof v==='string'&&v.trim()&&v.length<=n?v.trim():fail(
 const num=(v,max=1000000000)=>Number.isSafeInteger(v)&&v>=1&&v<=max?v:fail('Invalid amount or quantity.')
 const date=v=>{if(!/^\d{4}-\d\d-\d\d$/.test(v)||new Date(v).toISOString().slice(0,10)!==v||v<new Date(Date.now()+10800000).toISOString().slice(0,10))fail('Choose a valid date from today onwards.');return v}
 const json=(v,status=200)=>Response.json(v,{status,headers:{'Cache-Control':'private, no-store'}})
-export default {async fetch(req,{DB}){
+export default {async fetch(req,{DB,notifyOrder=async()=>{}}){
 const path=new URL(req.url).pathname
 if(Object.hasOwn(assets,path))return new Response(Uint8Array.from(atob(assets[path]),c=>c.charCodeAt(0)),{headers:{'Content-Type':path.endsWith('woff2')?'font/woff2':'image/webp','Cache-Control':'public,max-age=86400'}})
 if(path==='/logo.png')return new Response(Uint8Array.from(atob(logo),c=>c.charCodeAt(0)),{headers:{'Content-Type':'image/png','Cache-Control':'no-cache'}})
@@ -52,7 +52,7 @@ const id=crypto.randomUUID()
 if(req.method==='POST'){
 if(req.headers.get('content-type')!=='application/json'||req.headers.get('origin')!==new URL(req.url).origin)fail('Invalid request.')
 const b=await req.json()
-let result
+let result,mailEvent
 if(b.action==='vehicle'){
  const plate=clean(b.plate,20).toUpperCase().replace(/\s+/g,'')
  if(!/^[A-Z0-9-]{3,20}$/.test(plate))fail('Enter a valid registration.')
@@ -85,6 +85,7 @@ const start=item.g===1||item.g>=4?date(b.start):'',end=item.g===1?date(b.end):''
 const qty=end?num((Date.parse(end)-Date.parse(start))/86400000,365):item.g===3?num(b.qty,100):1
 const data={item,qty,customer:clean(b.customer,80),phone:clean(b.phone,30),notes:clean(b.notes,400),created:new Date().toISOString()}
 result=await sql('INSERT INTO orders(id,buyer,seller,item,state,start,end,total,data) VALUES(?,?,?,?,?,?,?,?,?)',id,uid,row?.owner||uid,item.demo?uid+":"+item.id:item.id,item.price?'Requested':'Quote requested',start,end,item.price*qty,JSON.stringify(data)).run()
+if(row)mailEvent={id,buyer:uid,seller:row.owner,actor:uid,action:'order',item:item.name,state:item.price?'Requested':'Quote requested'}
 }else{
 const o=await sql('SELECT * FROM orders WHERE id=? AND (buyer=? OR seller=?)',b.id,uid,uid).first()
 if(!o)fail('Order unavailable.')
@@ -100,9 +101,12 @@ else if((b.action==='accept'&&o.seller===uid&&o.state==='Requested')||(b.action=
 else if(b.action==='payment'&&o.state==='Confirmed'&&uid===o.seller){state='Paid';ref=clean(b.ref,80);paid=new Date().toISOString()}
 else fail('Action unavailable.')
 result=await sql(`UPDATE orders SET state=?,total=?,paid=?,ref=? WHERE id=? AND state=? AND NOT EXISTS(SELECT 1 FROM orders other WHERE other.item=? AND other.id<>? AND other.state IN ('Confirmed','Paid') AND (?=0 OR (?=1 AND other.start<? AND other.end>?)))`,state,total,paid,ref,o.id,o.state,o.item,o.id,state==='Confirmed'?item.g:-1,state==='Confirmed'?item.g:-1,o.end,o.start).run()
+if(!item.demo)mailEvent={id:o.id,buyer:o.buyer,seller:o.seller,actor:uid,action:b.action,item:item.name,state}
 }
 }
 if(!result.meta.changes)fail('Unavailable or overlapping dates. Refresh and try again.')
+// Email failures must not undo completed transactions or create duplicate orders.
+if(mailEvent){try{await notifyOrder(mailEvent)}catch{console.warn('Marketplace email notification failed')}}
 }
 const ratings=(await sql('SELECT * FROM feedback ORDER BY rowid DESC').all()).results
 const listings=(await sql('SELECT id,owner,json_remove(data,\'$.photo\') AS data FROM listings WHERE active=1 ORDER BY rowid DESC').all()).results.map(r=>({...JSON.parse(r.data),contact:undefined,mine:r.owner===uid,reviews:ratings.filter(v=>v.item===r.id).map(({stars,review})=>({stars,review}))}))
