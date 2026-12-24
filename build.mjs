@@ -17,4 +17,5 @@ for(let i=0;i<data.length;i+=4){
 const logo=await sharp(data,{raw:info}).png().toBuffer()
 fs.mkdirSync('dist/server',{recursive:true})
 const assets=Object.fromEntries(['mercedes.webp','services.webp','camaro.webp','ferrari.webp','mustang.webp','fiat.webp','porsche.webp','villa.webp','rover.webp','m4.webp','prado.webp','benz.webp','manrope.woff2','display.woff2'].map(f=>['/'+f,fs.readFileSync('src/'+f).toString('base64')]))
+assets['/landing-logo.webp']=(await sharp(logo).resize({width:540,withoutEnlargement:true}).webp({quality:90}).toBuffer()).toString('base64')
 fs.writeFileSync('dist/server/index.js','const assets='+JSON.stringify(assets)+';const logo='+JSON.stringify(logo.toString('base64'))+',html='+JSON.stringify(read('index.html').replace('</style>',()=>read('portal.css')+'</style>').replace('/*PORTAL*/',()=>read('portal.js')).replace('/*LISTING_EDITOR*/',()=>read('listings.js')).replace('HERO_VIDEO',fs.readFileSync('src/hero.mp4').toString('base64')).replace('HERO_POSTER',fs.readFileSync('src/hero.png').toString('base64')))+',art="'+fs.readFileSync('src/showroom.png').toString('base64')+'"\n'+read('worker.js'))

@@ -54,8 +54,9 @@ export function createLandingHandler({db,persistent,production,notify=async()=>f
    const data=files.get(key)
    if(!data){json(res,404,{error:'Not found'});return true}
    const extension=key.split('.').pop()
-   res.writeHead(200,{'Content-Type':types[extension],'Cache-Control':'no-cache','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; img-src 'self' https://media.base44.com data:; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})
-   const body=page?data.toString('utf8').replace(/<title>[^<]*<\/title>/,'<title>MarvelDrive Automart | '+page.title+'</title>'):data
+   res.writeHead(200,{'Content-Type':types[extension],'Cache-Control':extension==='webp'?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'strict-origin-when-cross-origin','Content-Security-Policy':"default-src 'self'; img-src 'self' https://media.base44.com data:; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"})
+   const preload=page?.id==='home'?'<link rel="preload" as="image" href="/landing/hero-bugatti.webp" fetchpriority="high">':''
+   const body=page?data.toString('utf8').replace('<title>',preload+'<title>').replace(/<title>[^<]*<\/title>/,'<title>MarvelDrive Automart | '+page.title+'</title>'):data
    res.end(req.method==='HEAD'?undefined:body);return true
   }
   if(!['/api/landing/bookings','/api/landing/inquiries'].includes(path))return false
