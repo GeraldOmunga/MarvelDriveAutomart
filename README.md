@@ -13,13 +13,12 @@ Render runs Node 24. Build with npm run build and launch with npm start. This ca
 The Base44-inspired homepage is served at /; the existing authenticated
 marketplace (accounts, inventory, orders, quotes, fleet, service records)
 continues at /marketplace and /api. Legacy hash links redirect to the
-marketplace. The new homepage's displayed cars, team profiles, estimates and
+marketplace. The new homepage's displayed cars, estimates and
 testimonials are illustrative pending verification. Enquiry endpoints use the
 existing persistent SQLite disk, calculate indicative amounts server-side, and
 send notification to the existing company mailbox if email is available. They
 never initiate payment or mark any request paid. The ID/reference field is not
-transmitted or persisted. Requests are in the landing_requests table. Homepage
-assets reference the supplied public Base44 media URLs.
+transmitted or persisted. Requests are in the landing_requests table. Homepage vehicle assets reference the supplied public Base44 media URLs. The hero and team portraits are served locally; the team names and roles are provided by MarvelDrive.
 
 ## Production email (Resend)
 Set `RESEND_API_KEY` as a secret on the MarvelDrive Render web service and
