@@ -33,6 +33,10 @@ http.createServer(async(req,res)=>{
  const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
  try{
  const host=req.headers.host?.split(':')[0].toLowerCase()
+ if((host==='marveldrive-automart.com'||host==='www.marveldrive-automart.com')&&req.url.startsWith('/')){
+  const status=req.method==='GET'||req.method==='HEAD'?301:308
+  return res.writeHead(status,{Location:'https://marveldriveautomart.com'+req.url}).end()
+ }
  const pathname=new URL(req.url,'http://localhost').pathname
  const path=host==='admin.marveldriveautomart.com'&&pathname==='/'?'/admin':pathname
  if(path==='/admin/')return res.writeHead(302,{Location:'/admin'}).end()
