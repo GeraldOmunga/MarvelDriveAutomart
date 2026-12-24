@@ -60,12 +60,16 @@ if(r==='home'){
 if(r==='9')assert(nodes['#results'].innerHTML.includes('GPS tracker installation'))
 if(r==='8'||r==='10')assert(h.includes('KAA123A'))
 })
-const contacts=html.split('<div class="contacts">')[1].split('</footer>')[0]
+const contacts=html.split('<footer id="contact"')[1].split('</footer>')[0]
 assert(contacts.includes('Contact us'))
 assert(!/Share MarvelDrive|Follow us|wa.me\/\?text/.test(html))
+assert(contacts.includes('Suite 808, Applewood Adams, Ngong Road, Nairobi, Kenya'))
+assert(contacts.includes('P.O. Box 1233 Ngong Rd, Nairobi'))
+assert(contacts.includes('https://maps.app.goo.gl/ptX8MfPrk13wFChZ8'))
+assert(html.includes('--signal:#00d4f5') && html.includes('--background:#0b0e14'))
 assert.equal(contacts.match(/<svg /g).length,6)
 const profiles=[...contacts.matchAll(/href="https:\/\/([^"]+)" target="_blank" rel="noopener noreferrer" aria-label="([^"]+)"/g)]
-assert.deepEqual(profiles.map(m=>m[1]),['youtube.com/@marveldriveautomart-p9p','x.com/MarvelDr_A','www.tiktok.com/@marveldriveautomart','www.facebook.com/share/1FNHdjDsX4/','www.instagram.com/marveldriveautomart/','wa.me/254717446017'])
+assert.deepEqual(profiles.map(m=>m[1]),['www.facebook.com/share/1FNHdjDsX4/','www.instagram.com/marveldriveautomart/','www.tiktok.com/@marveldriveautomart','youtube.com/@marveldriveautomart-p9p','x.com/MarvelDr_A','wa.me/254717446017'])
 
 const guest=await call('')
 assert(guest.guest && guest.items.length>0)
@@ -74,3 +78,20 @@ assert(guest.items.every(x=>!x.contact&&!x.mine))
 assert(!JSON.stringify(guest).includes('KAA123A'))
 console.log('Guest access checks passed')
 assert(html.includes('href="https://wa.me/254717446017"'))
+
+
+// All authentication stages use the same branded surface without changing their inputs.
+const renderAuth=new Function('document','location','matchMedia','fetch','navigator',html.split('<script>')[1].split('</script>')[0].split('onhashchange=')[0]+`
+db=arguments[5];ready=true;verification=true
+location.hash='#orders';render()
+arguments[6]('login',main.innerHTML)
+for(const mode of ['signup','forgot','register','reset'])arguments[6](mode,loginPanel(mode,'test@example.invalid'))
+`)
+renderAuth(doc,{origin:'https://test'},()=>({matches:true}),null,{},guest,(mode,h)=>{
+ assert(h.includes('class="panel access"'))
+ assert(h.includes('data-action="'+mode+'"'))
+ assert(h.includes('type="email"'))
+ if(['register','reset'].includes(mode)) assert(h.includes('autocomplete="one-time-code"'))
+ if(['login','register','reset'].includes(mode)) assert(h.includes('type="password"'))
+})
+console.log('Unified theme and authentication view checks passed')
