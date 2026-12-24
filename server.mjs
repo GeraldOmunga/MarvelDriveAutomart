@@ -32,7 +32,9 @@ const staff=administration(db,process.env.MARVELDRIVE_ADMIN_EMAIL)
 http.createServer(async(req,res)=>{
  const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
  try{
- const path=new URL(req.url,'http://localhost').pathname
+ const host=req.headers.host?.split(':')[0].toLowerCase()
+ const pathname=new URL(req.url,'http://localhost').pathname
+ const path=host==='admin.marveldriveautomart.com'&&pathname==='/'?'/admin':pathname
  if(path==='/admin/')return res.writeHead(302,{Location:'/admin'}).end()
  const adminPortal=path==='/admin/api'||path.startsWith('/admin/photo/')
  const api=path==='/api'||path==='/admin/api'

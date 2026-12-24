@@ -189,8 +189,10 @@ dialog .access{box-shadow:none;margin:0 auto;border:0;background:none;padding:12
 </div></div></div><div class="footer-bottom"><span>© 2026 MarvelDrive Automart. All rights reserved.</span><a href="#orders">Your account</a></div></footer>
 <dialog id="modal"><button class="close" aria-label="Close">×</button><div id="inside"></div><div role="alert" class="error"></div></dialog><div id="notice" role="alert"></div>
 <script>
-const adminPortal=location.pathname==='/admin'
+const adminHost=location.hostname==='admin.marveldriveautomart.com'
+const adminPortal=location.pathname==='/admin'||(adminHost&&location.pathname==='/')
 if(adminPortal){
+ if(adminHost)document.querySelector('header .brand').href='https://marveldriveautomart.com/'
  document.title='Administration | MarvelDrive Automart'
  document.body.classList.add('adminPortal')
 }
@@ -393,7 +395,7 @@ if(!adminPortal&&route.startsWith('admin'))return location.replace('/admin#'+rou
 if(adminPortal){
  const signedIn=!!db.admin
  document.body.classList.toggle('adminGuest',!signedIn)
- $('#nav').innerHTML=signedIn?link('admin','Dashboard')+btn('logout','','Sign out','btn outline'):'<a href="/">Back to website</a>'
+ $('#nav').innerHTML=signedIn?link('admin','Dashboard')+btn('logout','','Sign out','btn outline'):'<a href="https://marveldriveautomart.com/">Back to website</a>'
  if(!ready){main.innerHTML='<section>Loading administration…</section>';return}
  if(!signedIn||route!=='sell'){
   if(!route.startsWith('admin'))route='admin'
