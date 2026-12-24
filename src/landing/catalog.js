@@ -5,7 +5,7 @@ export const images={
  v8:'12b0acac3_generated_5bd1d999.png',eclass:'1023ddebe_generated_7ac09723.png',vitz:'8bb73f960_generated_f23ce3ce.png',bmw5:'ef05df67e_generated_7c32a058.png',
  port:'9388d5211_generated_894367cb.png',shipping:'2e386f086_generated_5d5220dc.png',customs:'39914011c_generated_9996b9c4.png',parts:'2c941ecdb_generated_1f3cf32d.png',
  workshop:'86ed73666_generated_169b02e6.png',repair:'bff880e06_generated_8ebe7758.png',detail:'eae9d368b_generated_3d4b5bab.png',
- david:'c74082789_generated_4ada1838.png',grace:'b9d338f79_generated_4e519861.png',brian:'76cb1db88_generated_6090702e.png',faith:'137cff99b_generated_e90ed700.png'
+ gerald:'/landing/team-gerald.webp',cynthia:'/landing/team-cynthia.webp',nemson:'/landing/team-nemson.webp',shirlene:'/landing/team-shirlene.webp'
 };
 export const vehicles=[
  ['sclass','Mercedes-Benz S-Class','NEW','3,500cc','Petrol','12,000 km',8500000],
@@ -41,7 +41,7 @@ export const advantages=[
  ['24/7 Customer Support','Our team is always available to assist with purchases, imports, and service bookings.','headphones'],
  ['Financing Support','We connect you with trusted financial partners to make vehicle ownership possible.','wallet']
 ];
-export const team=[['david','David Kamau','FOUNDER & CEO'],['grace','Grace Wanjiru','SALES MANAGER'],['brian','Brian Ochieng','IMPORT SPECIALIST'],['faith','Faith Muthoni','SERVICE MANAGER']];
+export const team=[['gerald','Gerald O.','FOUNDER & CEO'],['cynthia','CYNTHIA N.','SALES MANAGER'],['nemson','Nemson E.','IMPORTS SPECIALIST'],['shirlene','Shirlene D.','SERVICE MANAGER']];
 export const reviews=[
  ['JM','James Mwangi','Imported Toyota Prado','Imported my Toyota Prado from Japan through MarvelDrive. The entire process was smooth, transparent, and delivered on time. Highly recommended!'],
  ['AH','Amina Hassan','Wedding Car Hire','Hired a Mercedes for my wedding — immaculate car, professional driver, and great pricing. MarvelDrive exceeded every expectation.'],
