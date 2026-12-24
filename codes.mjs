@@ -1,20 +1,25 @@
-import nodemailer from 'nodemailer'
 import {randomInt,randomBytes,createHash} from 'node:crypto'
 
 const mailbox='info@marveldriveautomart.com'
 const test=!process.env.RENDER && process.env.NODE_ENV==='test' && process.env.TEST_SMTP_PORT
 const key=test?'':process.env.RESEND_API_KEY?.trim()
-const sender='security@auth.marveldriveautomart.com'
+const sender=process.env.EMAIL_FROM?.trim() || 'MarvelDrive Automart <noreply@marveldriveautomart.com>'
+// The API key is scoped to the verified MarvelDrive root domain. Never send from
+// a different company or an unverified subdomain, or fall back after an API error.
+const senderAddress=sender.match(/^[^<>\r\n]+ <([^<>\r\n]+)>$/)?.[1] || sender
+const validSender=/^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@marveldriveautomart\.com$/i.test(senderAddress)
 async function resend({to,subject,text,html}){
+ if(!validSender)throw Object.assign(Error('Invalid EMAIL_FROM for MarvelDrive'),{code:'MAIL_CONFIG'})
  const result=await fetch('https://api.resend.com/emails',{
   method:'POST',redirect:'error',signal:AbortSignal.timeout(15000),
   headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-  body:JSON.stringify({from:'MarvelDrive Automart <'+sender+'>',reply_to:mailbox,to:[to.address],subject,text,html})
+  body:JSON.stringify({from:sender,reply_to:mailbox,to:[to.address],subject,text,html})
  })
  if(!result.ok||!(await result.json()).id){
   throw Object.assign(Error('Resend delivery failed'),{code:'RESEND',responseCode:result.status})
  }
 }
+const nodemailer=!key&&(test||process.env.SMTP_PASS)?(await import('nodemailer')).default:null
 const transport=key?{sendMail:resend}:test ? nodemailer.createTransport({host:'127.0.0.1',port:Number(test),ignoreTLS:true})
  : process.env.SMTP_PASS && nodemailer.createTransport({
  host:'mail.privateemail.com',port:465,secure:true,
@@ -24,7 +29,7 @@ const transport=key?{sendMail:resend}:test ? nodemailer.createTransport({host:'1
 export const mailReady=!!transport
 // Keep addresses, credentials and server response text out of logs.
 function mailFailure(stage,err){
- const category=['RESEND','EAUTH','ETIMEDOUT','ESOCKET','ECONNECTION','EENVELOPE','EMESSAGE','EDNS'].includes(err.code)?err.code:'OTHER'
+ const category=['RESEND','MAIL_CONFIG','EAUTH','ETIMEDOUT','ESOCKET','ECONNECTION','EENVELOPE','EMESSAGE','EDNS'].includes(err.code)?err.code:'OTHER'
  console.warn('Mail '+stage+' failed',category,Number(err.responseCode)||0)
 }
 if(process.env.RENDER && mailReady && !key){
@@ -67,7 +72,43 @@ export async function notifyLandingRequest(reference,record){
  if(!transport)return false
  const lines=Object.entries(record).map(([key,value])=>key+': '+(value??'')).join('\n')
  try{
-  await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:mailbox,name:'MarvelDrive Automart'},subject:'Website enquiry '+reference,text:'New website enquiry '+reference+'\n\n'+lines+'\n\nThis is an enquiry only. No funds were collected.'})
+  await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:mailbox,name:'MarvelDrive Automart'},subject:(record.kind?'Booking request ':'Website enquiry ')+reference,text:'New website request '+reference+'\n\n'+lines+'\n\nThis is a request only. No funds were collected and no booking has been confirmed.'})
   return true
  }catch(err){mailFailure('enquiry',err);return false}
+}
+
+/**
+ * Notify account holders only after the marketplace has persisted a real order
+ * or a successful state transition. The addresses are read from account storage,
+ * not from user-supplied request fields. Sample listings never send email.
+ */
+export async function notifyMarketplaceOrder(db,event){
+ if(!transport || !event || event.buyer===event.seller)return false
+ const {id,buyer,seller,action,item,state}=event
+ const targets=action==='order'?[seller]
+  : action==='quote'?[buyer]
+  : action==='accept'||action==='agree'?[buyer,seller]
+  : action==='cancel'?[event.actor===buyer?seller:buyer]
+  : action==='payment'?[buyer]:[]
+ const headings={
+  order:'New marketplace request',
+  quote:'Your quote is ready',
+  accept:'Booking / order confirmed',
+  agree:'Booking / order confirmed',
+  cancel:'Marketplace order cancelled',
+  payment:'Payment marked as received by seller'
+ }
+ if(!headings[action]||!targets.length)return false
+ const title=headings[action]
+ const message=title+'\n\nReference: '+id+'\nItem: '+item+'\nStatus: '+state+'\n\nSign in at https://marveldriveautomart.com/marketplace to view the details.'
+ const text=message+(action==='payment'?'\n\nThe seller recorded this payment. MarvelDrive has not independently verified a transfer.':'')
+ const recipients=[...new Set(targets.map(uid=>db.prepare('SELECT email FROM users WHERE id=?').get(uid)?.email).filter(Boolean))]
+ if(!recipients.length)return false
+ const outcomes=await Promise.all(recipients.map(async email=>{
+  try{
+   await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:email,name:''},subject:title+' | MarvelDrive Automart',text})
+   return true
+  }catch(err){mailFailure('order',err);return false}
+ }))
+ return outcomes.every(Boolean)
 }
