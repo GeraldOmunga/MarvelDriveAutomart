@@ -4,7 +4,9 @@ import {vehicles,hireCars,services} from './src/landing/catalog.js'
 
 const fileNames=['index.html','app.js','catalog.js','icons.js','styles.css']
 const files=new Map(fileNames.map(name=>['/landing/'+name,readFileSync(new URL('./src/landing/'+name,import.meta.url))]))
-const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8'}
+// Self-host the hero artwork instead of depending on the old remote image.
+files.set('/landing/hero-bugatti.webp',Buffer.from(readFileSync(new URL('./src/landing/hero-bugatti.webp.b64',import.meta.url),'utf8').trim(),'base64'))
+const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp'}
 const json=(res,status,value)=>res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}).end(JSON.stringify(value))
 const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):''
 const validEmail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
