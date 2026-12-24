@@ -1,162 +1,144 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MarvelDrive Automart | Your All-in-One Automotive Marketplace</title>
 <style>
-*{box-sizing:border-box}body{--c:#00e5f5;--n:#020c20;--line:#263953;margin:0;background:var(--n);color:white;font:16px/1.5 Arial,sans-serif;overflow-wrap:anywhere}
-header,.row,.actions,.brand,nav{display:flex;align-items:center;gap:16px}header,.row{justify-content:space-between}header{padding:0 3.2%;min-height:72px;border-bottom:1px solid var(--line)}a,button{color:inherit;text-decoration:none;cursor:pointer;font:600 15px Arial;background:none;border:none;padding:0}a:hover,button:hover,em,.accent,nav a.active{color:var(--c)}
-.brand{font: bold clamp(21px,1.85vw,34px) Georgia;letter-spacing:-.05em;gap:10px;white-space:nowrap}.mark{display:block;width:clamp(156px,17vw,236px);max-width:48vw;height:auto;object-fit:contain}.receipt .mark{width:220px;max-width:100%}.receipt .water{object-fit:contain;pointer-events:none}nav{gap:1.45vw}nav a{padding:10px 0;border-bottom:3px solid transparent}nav .active{border-color:var(--c)}
-.tools{display:flex;gap:18px;align-items:center}.tools svg{width:24px;stroke:currentColor;fill:none;stroke-width:1.7;display:block}#menu{display:none}
-.hero{position:relative;isolation:isolate;padding:4.2vw;display:flex;align-items:center;min-height:35.15vw;background:linear-gradient(115deg,#020c20 20%,#0c2848)}
-.photo,.tilepic{background-image:url(/art);background-repeat:no-repeat}.photo{position:absolute;right:0;top:0;height:35.15vw;width:57%;background-size:175.44% auto;background-position:right 16.36%;mask-image:linear-gradient(90deg,transparent,#000 18%);z-index:-1}
-h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(36px,3.55vw,76px)/1.03 Georgia,'Times New Roman',serif;letter-spacing:-.047em}h1{font-size:6.75vw;line-height:.93}em{font-weight:bold}.eyebrow{font-size:clamp(11px,1vw,17px);font-weight:bold;letter-spacing:.22em;text-transform:uppercase}.hero .eyebrow:after{content:'';display:block;width:55px;height:3px;background:var(--c);margin:1vw 0 1.55vw}.hero p{font-size:1.45vw;margin:1.2vw 0 2vw}
-.actions,.row{flex-wrap:wrap}.btn{display:inline-block;background:var(--c);color:var(--n);padding:14px 24px;border:2px solid var(--c);text-align:center;font-weight:bold}.hero .btn{font-size:1.27vw;padding:.9vw 2.65vw}.outline{background:transparent;color:white}.btn:hover{background:white;color:var(--n);border-color:white}
-section,footer{padding:32px 3.2%}section+section,footer{border-top:1px solid var(--line)}.categories{padding-top:1.4vw}.categories h2{display:flex;align-items:center;gap:3vw;margin-bottom:2vw}.categories h2:after{content:'';height:2px;background:var(--c);flex:1}
-.tiles,.grid,.form{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}.tiles{grid-template-columns:repeat(5,1fr);gap:1vw}.tile{font-size:clamp(17px,1.55vw,30px);letter-spacing:-.03em}.tilepic{display:block;aspect-ratio:1.54;background-size:554% auto;background-position:var(--pos) 91.9%;margin-bottom:8px}.tile:hover .tilepic{filter:brightness(1.2)}
-.sub{color:#b9c9df;font-size:15px;margin:10px 0 20px}.tabs{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}.tabs a{padding:10px 16px;border:1px solid #39516d}.tabs a.active{background:var(--c);color:#00142a}
-article,dialog,.panel{padding:24px;border:1px solid var(--line);background:#0a1930;color:white}article{display:flex;flex-direction:column;gap:12px}article .sub{margin:0;flex:1}article .tilepic{aspect-ratio:1.54;margin:-10px -10px 0}h3{font-size:22px;line-height:1.2}small{font-size:13px;color:#b9c9df}.price{font-size:20px;font-weight:bold}.form{grid-template-columns:1fr 1fr;margin:20px 0}.wide{grid-column:1/-1}
-input,select,textarea{width:100%;min-width:0;padding:13px;color:white;background:#051127;border:1px solid #516581;font:16px Arial;color-scheme:dark}label{display:grid;gap:6px;font-weight:bold;font-size:14px;min-width:0}textarea{min-height:92px}
-dialog{width:min(600px,94vw);max-height:92dvh;padding:30px}dialog::backdrop{background:#000b}dialog h2{font-size:36px;padding-right:30px}.close{position:absolute;right:18px;top:14px;font-size:30px}.error{color:#ffbba8;margin:10px 0}.panel p,article p{white-space:pre-line}footer{color:#acc0d7}footer a{color:white}.receipt{background:white;color:#03132d;padding:6%;max-width:800px;margin:auto;position:relative;isolation:isolate}.receipt .water{position:absolute;inset:25% 15%;width:70%;height:50%;opacity:.09;z-index:-1}.receipt .row{border-bottom:1px solid #aaa;padding:14px 0}.receipt h2{margin:30px 0}.receipt .brand{white-space:normal}.receipt small{color:#425574}#notice{background:#102a56;color:white;position:fixed;bottom:20px;left:4%;padding:12px;max-width:92%}#notice:empty{display:none}
-@media(max-width:1340px){#menu{display:block}header{flex-wrap:wrap;padding-block:15px;min-height:60px}nav{display:none;order:5;width:100%;flex-wrap:wrap;gap:20px}nav.open{display:flex}.grid{grid-template-columns:1fr 1fr}.tools{gap:12px}.hero .btn{font-size:15px}.hero p{font-size:16px;max-width:45vw}.hero{padding:3vw 4%}.photo{height:35vw;top:auto;bottom:0}}
-@media(max-width:760px){.hero{padding:30px 5% 58vw;background:var(--n)}.photo{width:100%;height:60vw;background-size:175% auto;mask-image:linear-gradient(transparent,black 17%)}h1{font-size:13vw}.hero p{max-width:100%;margin:16px 0}.hero .eyebrow:after{margin:10px 0 20px}.hero .btn{padding:12px;font-size:14px}.tiles{grid-template-columns:1fr 1fr;gap:18px 12px}.categories h2{margin:15px 0 20px;font-size:8vw}.grid,.form{grid-template-columns:1fr}.brand{font-size:19px;gap:5px}.tools{gap:10px}.tools svg{width:20px}header{gap:8px}section,footer{padding:24px 5%}.actions{gap:10px}.tabs{gap:7px}.tabs a{padding:10px;font-size:14px}dialog{padding:22px}.btn{padding:13px 16px}}
-@media print{header,footer,.noPrint,#notice{display:none!important}body{background:white}section{padding:0}.receipt{print-color-adjust:exact}}
-
-.hero{height:39.0625vw;min-height:0;overflow:hidden;background:#020c20}
-.hero video{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
-#motion{position:absolute;bottom:3%;right:3%;border-radius:50%;height:44px;width:44px;border:1px solid #ffffff88;background:#03132bb3}
-h1{font-size:6.25vw}.hero p{font-size:1.32vw}
-@media(max-width:950px){
-.hero{height:auto;padding:30px 6% 61vw}.hero p{max-width:none;font-size:16px;margin:18px 0}
-.hero video{inset:auto 0 0;height:60vw;object-fit:cover;object-position:88%;mask-image:linear-gradient(transparent,black 6%)}
-h1{font-size:12vw}.hero .btn{font-size:14px;padding:12px}#motion{bottom:1%;right:1%}}
-
-.garageLinks{margin-top:22px}.garageLinks a:hover{border-color:var(--c)}
-.garageLinks .sub{margin-bottom:0}.garageLinks svg{width:30px;height:30px;fill:none;stroke:var(--c);stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;margin-bottom:14px}
-.entry{padding:14px 0;border-top:1px solid var(--line)}summary{cursor:pointer;padding:8px 0}
-.contacts{display:flex;align-items:center;justify-content:center;width:100%;border-top:1px solid var(--line);padding-top:22px;gap:20px;flex-wrap:wrap}
-.contacts strong{color:white;font-size:18px}
-.contactIcons{display:flex;gap:clamp(3px,1.2vw,14px);flex-wrap:wrap;justify-content:center}
-.contactIcons a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#102139}
-.contactIcons svg{width:22px;height:22px;fill:currentColor}
-.contactIcons a:is(:hover,:focus-visible){color:var(--c);outline:1px solid currentColor}
-@media(max-width:520px){.contacts{flex-direction:column;gap:12px}}
-@font-face{font-family:Barlow;src:url(/display.woff2)}
-body{--c:#09688e;--line:#dae2e6;--n:white;color:#15232e}
-.strip,header{padding-inline:9%}.strip{display:flex;background:#070a0c;color:white;gap:22px;padding-block:10px}.strip,.strip a,nav a,nav summary{font:bold 12px Arial;text-transform:uppercase}.strip a:last-child{margin-left:auto}
-header{min-height:88px}.mark{width:188px}nav{margin-left:auto;margin-right:2vw;gap:2vw}nav details{position:relative}nav details div{position:absolute;top:100%;left:0;background:white;z-index:8;box-shadow:0 6px 22px #0003;width:200px}nav details a{display:block;padding:12px}nav details a:hover{background:#15232e;color:white}
-@media(min-width:981px){nav{display:flex;width:auto;order:0}#menu{display:none}header{padding-block:10px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-h1,h2,h3,.spec,.see,.eyebrow,.btn{font:normal 36px/1.08 Barlow,Arial;letter-spacing:0}
-h3{font-size:26px}section,footer{padding:4vw 10%}article,dialog,.panel,input,select,textarea{background:white;color:#15232e;border-color:var(--line);color-scheme:light}.sub,small{color:#546473}.error{color:#bc331b}.btn,.tabs a.active,.see{background:#15232e;color:white;border:none;font-size:17px;text-transform:uppercase}.btn:hover,.see:hover{background:#09688e;color:white}footer{background:#09131e}
-.showcase{position:relative;background:linear-gradient(90deg,#07152370,transparent 65%),#020c20;height:44vw;display:flex;align-items:center;color:white;padding:0 10% 6vw}
-.night{background:#020c20}.night video{position:absolute;inset:0;width:100%;height:39vw}#motion{bottom:19%;z-index:2}
-.pitch{position:relative;text-shadow:0 2px 10px #0007}.eyebrow{border-left:3px solid;padding-left:12px;font-size:clamp(16px,1.4vw,28px);letter-spacing:.16em}h1{font-size:5vw;margin:1.1vw 0}.spec{font-size:2vw;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2vw}.spec b{display:inline-block;background:#15232e;font-size:.78em;padding:7px 16px;margin-left:18px;font-weight:400}.pitch small{color:white;margin-left:16px}
-.see{display:inline-flex;align-items:center;padding-left:22px;gap:16px;height:48px}.pitch .see{background:white;color:#15232e}.see i{font:26px/48px Arial;width:50px;background:#09688e;color:white;clip-path:polygon(36% 0,100% 0,100% 100%,0 100%);padding-left:9px}.pitch i{background:#15232e}.see:hover i{background:#128bbb}.arrow{position:absolute;top:40%;background:#08131daa;font:32px Arial;width:38px;height:60px}.prev{left:0}.next{right:0}
-#finder{position:relative;width:80%;margin:-7vw auto 0;background:white;padding:3vw 4vw;box-shadow:0 5px 30px #0819251a;border-top:4px solid #15232e}
-.filters,.budget{display:grid;grid-template-columns:repeat(5,1fr);gap:2vw;align-items:center}.budget{margin-top:2.4vw;grid-template-columns:auto 1fr auto auto}#finder label,.clear{font:bold 12px Arial;text-transform:uppercase;color:#516270}#finder select{font-size:14px;padding:12px 8px}#limit{accent-color:#162734;padding:0}output{color:#09688e}
-#featured article{padding:0;border:0;align-items:flex-start}.studio{width:100%;height:clamp(150px,15vw,320px);object-fit:contain}#featured h3{border-left:3px solid;padding-left:10px}#featured .grid{gap:3vw;margin-top:20px}
-.welcome{background:linear-gradient(#111a2988,#101a2bed),url(/villa.webp) center 20%/cover;color:white;text-align:center;padding:6vw}.welcome img{width:240px;max-width:100%;padding:3px 10px;background:white;border-radius:6px}.welcome div{margin:24px auto;max-width:850px;display:flex;align-items:center}.welcome p{flex:1;text-align:right;padding-right:24px}.welcome h2{flex:1;text-align:left;border-left:1px solid;padding-left:24px;text-transform:uppercase;font-size:48px}.welcome em{color:#ff6748;font-style:normal}.categories{padding-top:4vw}
-@media(max-width:1150px){header,.strip,section,footer{padding-inline:5%}#finder{width:90%}}
-@media(max-width:800px){.strip span,.strip a:last-child{display:none}.strip{justify-content:space-between}.strip a{font-size:10px}.showcase{height:calc(245px + 56vw);align-items:start;padding:32px 7%;background:linear-gradient(#07111c 30%,transparent 60%),#07111c}.night{background:#020c20}.night video{top:auto;bottom:0;height:60vw;object-fit:cover;object-position:90%}h1{font-size:9vw;margin:12px 0}.spec{font-size:20px;margin-bottom:14px}.arrow{top:63%;width:30px;height:44px}#finder{padding:20px}.filters,.budget{grid-template-columns:1fr 1fr;gap:14px}.filters label:nth-child(3),.budget .see{grid-column:1/-1}.budget{grid-template-columns:auto 1fr auto;margin-top:20px}.see{justify-content:space-between}.welcome div{display:block}.welcome p,.welcome h2{text-align:center;border:none;padding:10px}.welcome h2{font-size:34px}section{padding-block:35px}#featured .grid{gap:32px}.mark{max-width:40vw}nav details div{left:auto;right:0}#motion{bottom:10%}}
-@media(max-width:580px){.grid{grid-template-columns:1fr}.strip{gap:3px}.budget label{grid-column:1/-1}#limit{grid-column:span 2}nav details div{position:static}}
- .pitch h1{font-size:4vw}.pitch p{max-width:33vw;font-size:clamp(15px,1.32vw,22px);margin-bottom:1.6vw}.pitch .actions a:not(.see){border-bottom:1px solid white;padding:6px 0;color:white}
-@media(max-width:1000px){.showcase{padding-left:6%}.pitch p{max-width:38vw}.pitch .actions{gap:10px}.pitch .actions a{font-size:14px}}
-@media(max-width:800px){.showcase{height:auto;min-height:0;padding:32px 6% 60vw}.pitch h1{font-size:8.6vw;margin:12px 0}.pitch p{max-width:90%;margin-bottom:18px}.pitch .see{font-size:16px;padding-left:12px;gap:6px}.arrow{top:auto;bottom:30vw}.night video{height:57vw}}
-.quick{position:relative;margin:-6vw auto 0;width:84%;display:grid;grid-template-columns:repeat(6,1fr);background:white;box-shadow:0 6px 25px #08192520;border-top:4px solid #09688e}.quick a{padding:2vw 6px;text-align:center;border-right:1px solid var(--line);font:20px Barlow;align-content:center}.quick a:hover{background:#15232e;color:white}#finder{margin:0 auto}.vehicleSearch{padding-bottom:20px}#directory{padding-top:4vw}
-@media(max-width:800px){.quick{grid-template-columns:repeat(3,1fr);width:92%}.quick a{font-size:17px;padding:14px 4px;border-bottom:1px solid var(--line)}}
-
-.road{background:linear-gradient(90deg,#06121e 34%,transparent 54%),url(/ferrari.webp) right 80%/60% auto no-repeat,#06121e}
-.garage{background:linear-gradient(90deg,#06121ef5,transparent 62%),url(/camaro.webp) center 70%/cover}
-.studio{height:auto;aspect-ratio:1.55;object-fit:cover}
-.studio[src="/camaro.webp"]{object-position:right;object-fit:cover}
-@media(max-width:800px){
-.road,.garage{background:linear-gradient(0deg,transparent 48vw,#06121e 64vw),url(/ferrari.webp) center bottom/100% auto no-repeat,#06121e}
-.garage{background:linear-gradient(0deg,transparent 47vw,#06121e 60vw),url(/camaro.webp) right bottom/auto 70vw no-repeat,#06121e}
-}
+/* MarvelDrive's shared charcoal / cyan brand palette. */
+:root{--obsidian:#0a0c12;--background:#0b0e14;--carbon:#131720;--border:#252b35;--signal:#00d4f5;--text:#e8eaf0;--muted:#aab8c6;--radius:16px;--c:var(--signal);--line:var(--border);--n:var(--background);--gutter:max(5%,calc((100% - 1280px)/2))}
 @font-face{font-family:Manrope;src:url(/manrope.woff2);font-weight:200 800;font-display:swap}
-body{font-family:Manrope,Arial,sans-serif;--c:#007a92;--ink:#081c2d;--aqua:#48d8e7;color:var(--ink)}
-a,button,h2,h3,.tile,.btn{font-family:inherit}
+*{box-sizing:border-box}
+html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:var(--background);color:var(--text);font:15px/1.6 Manrope,Arial,sans-serif;overflow-wrap:anywhere}
+main{flex:1;min-width:0}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.035em;font-weight:800}
+h1{font-size:clamp(42px,5vw,76px)}h2{font-size:clamp(28px,3vw,42px)}h3{font-size:20px}
+a,button{font:inherit;font-weight:700;color:inherit;text-decoration:none;cursor:pointer;background:none;border:0;padding:0}
+a:hover,button:not(:disabled):hover,.accent,em{color:var(--signal)}
+:focus-visible{outline:2px solid var(--signal);outline-offset:3px}
+button:disabled{opacity:.6;cursor:wait}
+button,input,select,textarea{font-family:inherit}
 .strip{display:none}
-header{padding:8px 6%;gap:2vw;min-height:80px}
-header .mark{width:164px}
-#nav{margin:auto;gap:2.1vw}
-#nav a,#nav summary{font:750 14px Manrope;text-transform:none;letter-spacing:-.02em}
-#nav summary{list-style:none;display:flex;align-items:center;gap:6px}
-#nav summary:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-3px}
-#nav details div{border-radius:10px;overflow:hidden}
-.tools svg{width:21px;height:21px}
-.tools .list,.pitch .actions a,.pitch .actions button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:10px;border-radius:8px;background:#00788f;color:white;padding:0 19px;height:46px;font:750 14px Manrope;text-transform:none;border:none}
-.tools .list svg{width:17px}
-.showcase{padding:0 7% 32px;height:clamp(535px,43vw,760px);align-items:center;isolation:isolate;background:#041121;overflow:hidden}
-.showcase:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#041322 0%,#041322e6 20%,#04132277 45%,transparent 70%),linear-gradient(transparent 65%,#041322aa),url(/camaro.webp) center 56%/cover}
-.garage:before{background:linear-gradient(90deg,#041322 31%,#041322db 40%,transparent 68%),url(/ferrari.webp) right 66%/70% auto no-repeat}
-.night:before{display:none}.night video{z-index:-1;height:100%;object-fit:cover;object-position:75% center}
-.pitch{text-shadow:none}
-.pitch .eyebrow{font:800 12px Manrope;color:#cbeaf1;letter-spacing:.17em;display:flex;align-items:center;border:none;padding:0;gap:13px}
-.pitch .eyebrow:before{content:'';height:15px;width:20px;transform:skew(-24deg);background:repeating-linear-gradient(90deg,var(--aqua) 0 4px,transparent 4px 8px)}
-.pitch h1{font:800 clamp(45px,4.55vw,90px)/1.09 Manrope;letter-spacing:-.052em;margin:20px 0}
-.pitch h1 span{color:var(--aqua)}
-.pitch p{text-wrap:balance;font:500 clamp(16px,1.22vw,22px)/1.65 Manrope;color:#d5e0e9;max-width: min(38vw,535px);margin-bottom:28px}
-.pitch .actions{gap:14px}
-.pitch .actions .see,.pitch .actions a:not(.see){height:52px;padding:0 22px;font:800 15px Manrope}
-.pitch .actions .see{background:var(--aqua);color:#031b2a;gap:18px}
-.pitch .actions a:not(.see){border:1px solid #ffffff70;background:#0a203570}
-.pitch .actions :is(button,a):hover,.tools .list:hover,.btn:hover{background:#00576b;color:white}
-.pitch svg{width:19px}
-.controls{position:absolute;bottom:65px;left:7%;display:flex;align-items:center;gap:10px}
-.controls .arrow{position:static;display:grid;place-items:center;color:white;border:1px solid #ffffff65;width:38px;height:38px;border-radius:50%;background:#07162766}
-.controls .arrow:hover{background:var(--c)}.controls svg{width:18px}
-.controls span{font:700 12px Manrope;letter-spacing:.12em;margin:0 7px}
-.controls b{width:28px;height:3px;background:#ffffff40;border-radius:2px}
-.controls .on{background:var(--aqua)}
-.quick{margin:-32px auto 0;width:86%;border:1px solid #e3ecef;border-radius:14px;padding:21px 0;box-shadow:0 12px 35px #0a243515;overflow:hidden}
-.quick a{font:750 14px Manrope;display:grid;justify-items:center;gap:10px;padding:5px 0}
-.quick svg{width:30px;height:30px;stroke-width:1.7;color:var(--c)}
-.quick a:hover{background:#effbfe;color:var(--c)}
-section,footer{padding-inline:7%}
-h2{font:800 clamp(27px,2.6vw,50px)/1.2 Manrope;letter-spacing:-.04em}
-h3,.tile{font:800 20px/1.25 Manrope;letter-spacing:-.025em}
-.categories h2:after{background:var(--line);height:1px}
-article,.panel,.tilepic,.studio,.tabs a,#finder,select,input,dialog{border-radius:10px}
-#directory .tiles{gap:20px}.tilepic{margin-bottom:14px}
-#directory{padding-top:50px}
-#finder{width:86%}
-@media(max-width:1180px){header{padding-inline:4%}#nav{gap:1.3vw}#nav a,#nav summary{font-size:13px}.tools .list{padding:0 12px}.pitch h1{font-size:4.7vw}.pitch p{max-width:43vw}}
-@media(max-width:980px){#nav.open{display:grid;grid-template-columns:1fr 1fr;padding:10px}#nav details div{position:static;box-shadow:none}#menu{display:block}.quick a{font-size:12px}.tools{margin-left:auto}}
-@media(max-width:800px){
-header{min-height:68px;gap:4px}header .mark{width:138px}.tools .list{height:38px;font-size:12px;gap:4px}.tools{gap:12px}
-.showcase{height:auto;min-height:0;padding:38px 6% 64vw;background:#041322}
-.showcase:before{background:linear-gradient(to top,transparent 42vw,#041322 65vw),url(/camaro.webp) right bottom/auto 71vw no-repeat}
-.garage:before{background:linear-gradient(to top,transparent 44vw,#041322 68vw),url(/ferrari.webp) center bottom/100% auto no-repeat}
-.night video{height:63vw;mask-image:linear-gradient(transparent,black 16%);object-position:92%}
-.pitch h1{font-size:8.4vw;margin:14px 0}.pitch .eyebrow{font-size:10px}.pitch p{max-width:100%;font-size:15px;margin-bottom:18px}
-.pitch .actions{gap:9px}.pitch .actions .see,.pitch .actions a:not(.see){height:45px;padding:0 12px;font-size:13px;gap:7px}
-.controls{bottom:36px;left:6%;gap:6px}.controls b{width:14px}.controls .arrow{background:#041322bb}
-.quick{margin-top:-19px;padding:6px 0;width:92%}.quick a{padding:13px 0;gap:6px}.quick svg{width:24px;height:24px}.quick a:nth-child(n+4){border-bottom:0}
-#directory{padding-top:32px}.tile{font-size:16px}#directory .tiles{gap:12px}
-}
-@media(max-width:490px){.tools .list{font-size:0;gap:0;padding:9px}.tools .list svg{width:20px}.tools{gap:9px}}
-@media(max-width:365px){.pitch .actions svg{display:none}.pitch .actions .see,.pitch .actions a:not(.see){font-size:12px;padding:0 8px}}
-@media print{.receipt .mark{width:200px}}
-body{--c:#0648ff;background:white}header,footer{background:#030508;color:white;padding-inline:4%}#nav details div{color:#111}.btn,.tools .list,.tabs a.active{background:var(--c);color:white;text-transform:none;border-radius:6px}.btn:hover,.tools .list:hover{background:#002ec4;color:white}
-.benz{background:#030508 url(/mercedes.webp) center/100% 100% no-repeat;padding:4.2vw 4% 8vw;color:white}
-.benz h1,#directory h2,#featured h2,.serviceGrid h3{font:900 4.35vw/.98 Arial,sans-serif;text-transform:uppercase;letter-spacing:-.045em;-webkit-text-stroke:.025em}
-.benz h1:after,#directory h2:before,#featured h2:before{content:'';display:block;background:var(--c);height:5px;width:70px;margin:1.6vw 0}
-.benz .rescue{background:#0008;border:1px solid white}.benz .btn{font-size:clamp(13px,1.15vw,20px);height:clamp(42px,3.8vw,66px)}
-#locate{position:relative;margin:-3.6vw auto 0;background:white;width:89%;padding:1.6vw;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:2vw;border-radius:14px;box-shadow:0 8px 28px #05163830}
-#locate input,#locate select{height:46px;padding:8px;background:white;color:#101520}
-#directory,#featured{padding:3vw 4%}#directory h2,#featured h2{font-size:clamp(27px,3vw,56px)}#directory h2:before,#featured h2:before{margin:0 0 10px}
-.serviceGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.3vw}.serviceGrid article{padding:0 0 18px;overflow:hidden;gap:8px}.serviceGrid article>*:not(.servicePic){margin-inline:16px}.servicePic{background:url(/services.webp) 0 0/200% 200%;aspect-ratio:1.25;margin-bottom:10px}.serviceGrid h3{font-size:clamp(18px,1.7vw,32px)}
-.owned{background:black;padding:2vw 4%}.owned .garageLinks{margin:0}.owned .panel{background:none;color:white;border:none;padding:12px}.owned .sub{color:#cbd5df}.owned svg{stroke:#469aff;float:left;margin-right:18px;width:48px;height:70px}
-#featured details{margin:16px 0}#featured #finder{margin:0 auto}.access{max-width:480px;margin:24px auto;display:grid;gap:18px}.studio{object-fit:cover}#account{font-size:14px}
-@media(max-width:980px){.serviceGrid,#locate{grid-template-columns:1fr 1fr;gap:14px}#locate{padding:16px}.owned .garageLinks{grid-template-columns:1fr}.benz{padding-bottom:9vw}.benz .actions{gap:8px}#nav.open{background:black;color:white}.benz .btn{padding:0 11px}}
-@media(max-width:680px){.benz{background-size:150% auto;background-position:right bottom;padding:26px 5% 59vw}.benz h1{font-size:8.6vw}.benz h1 br:nth-child(3){display:none}.benz h1:after{margin:15px 0}.benz .actions{position:relative}.benz{background-image:linear-gradient(#030508,transparent 21%),url(/mercedes.webp);background-size:100% 60vw,150% auto}#locate{margin-top:-6vw;width:94%;gap:10px;padding:12px}#locate label{font-size:12px}#locate input,#locate select,#locate button{font-size:14px;padding:6px}#directory,#featured{padding-block:30px}.serviceGrid{grid-template-columns:1fr}.servicePic{aspect-ratio:1.25}.tools>a:first-child{display:none}#account{font-size:12px}header .mark{width:125px}.tools .list{font-size:12px;padding:7px}.tools .list svg{display:none}}
-@media(max-width:380px){header .mark{width:100px}.tools{gap:6px}.tools .list{font-size:11px}}
-.access{padding:clamp(20px,4vw,36px);box-shadow:0 16px 50px #0b214510;gap:16px;border-radius:18px}
-.access h2{font-size:clamp(26px,4vw,34px)}.authTag{color:var(--c);font-size:11px;letter-spacing:.13em;font-weight:800;text-transform:uppercase}
-.access p,.access small{color:#506178;font-size:14px}.access input:focus{outline:2px solid var(--c)}
-.access input{height:48px;border-radius:8px}.access .accent{font-size:14px}.access .btn{height:48px}
-.secret{display:block;position:relative}.secret input{padding-right:66px}
-.secret button{position:absolute;right:0;top:0;height:100%;padding:0 14px;font-size:13px;color:var(--c)}
-.authStatus{padding:12px;background:#edf5ff;color:#123b75;font-size:14px;border-radius:8px}.authStatus.bad{background:#fff0ef;color:#922}.authStatus:empty{display:none}
-.access button:disabled{opacity:.65;cursor:wait}.access input[readonly]{background:#f4f6fa}
-@media(max-width:680px){section:has(.access){padding:12px}.access{margin:12px auto}dialog:has(.access){padding:32px 6px 4px}}
+header{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:22px;min-height:80px;padding:8px var(--gutter);background:var(--obsidian);border-bottom:1px solid #00d4f52b}
+.brand{display:flex;align-items:center;gap:10px}.mark{width:168px;max-width:100%;height:auto;display:block;object-fit:contain}
+#nav{display:flex;align-items:center;gap:clamp(14px,1.5vw,24px);margin:auto;font-size:13px}
+#nav>a,#nav summary,#nav>button{white-space:nowrap;padding:12px 0}
+#nav a.active{color:var(--signal);box-shadow:0 2px 0 var(--signal)}
+#nav details{position:relative}#nav summary{display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none}
+#nav summary::-webkit-details-marker{display:none}
+#nav summary:after{content:'';width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-4px}
+#nav details[open] summary:after{transform:rotate(225deg);margin-top:3px}
+#nav details div{position:absolute;top:100%;left:0;width:224px;padding:7px;background:var(--carbon);border:1px solid var(--border);border-radius:12px;box-shadow:0 12px 35px #0007}
+#nav details div a{display:block;padding:9px 11px;border-radius:6px}
+#nav details div a:hover{background:#00d4f510}
+.tools{display:flex;align-items:center;gap:17px;white-space:nowrap;font-size:13px}
+.tools svg{display:block;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7}
+#menu{display:none;width:38px;height:38px;border:1px solid var(--border);border-radius:8px;font-size:20px;line-height:1}
+.btn,.tools .list,.see{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:11px 20px;border:1px solid var(--signal);border-radius:9px;background:var(--signal);color:#041014;text-align:center;font-size:14px;font-weight:800;line-height:1.35}
+.tools .list{min-height:40px;padding:9px 14px}.tools .list svg{width:17px}
+.btn:hover,.tools .list:hover,.see:hover{background:#75e8f9;color:#041014;border-color:#75e8f9}
+.btn.outline,.btn.rescue{background:transparent;color:var(--signal);border-color:var(--signal)}
+.btn.outline:hover,.btn.rescue:hover{background:#00d4f518;color:var(--signal)}
+section{padding:44px var(--gutter)}
+section+section{border-top:1px solid var(--border)}
+.row,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.row{justify-content:space-between}
+.sub,small{color:var(--muted)}.sub{margin:10px 0 22px;font-size:14px}small{font-size:12px}p{line-height:1.65}
+.grid,.form,.serviceGrid,.tiles{display:grid;gap:18px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.form{grid-template-columns:repeat(2,minmax(0,1fr));margin:20px 0}.wide{grid-column:1/-1}
+article,.panel,dialog{padding:22px;background:var(--carbon);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);min-width:0}
+article{display:flex;flex-direction:column;align-items:stretch;gap:12px;overflow:hidden}
+article .sub{margin:0;flex:1}article .btn{align-self:flex-start}article p,.panel p{white-space:pre-line}
+article .studio,article .tilepic{width:100%;height:auto;aspect-ratio:1.65;object-fit:cover;border-radius:10px;display:block}
+.tilepic{background-image:url(/art);background-repeat:no-repeat;background-size:554% auto;background-position:var(--pos) 91.9%}
+.price{color:var(--signal);font-size:20px;font-weight:800}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0}
+.tabs a{padding:8px 13px;background:var(--carbon);border:1px solid var(--border);border-radius:8px;font-size:13px}
+.tabs a:hover{border-color:var(--signal)}
+.tabs a.active{background:var(--signal);border-color:var(--signal);color:#041014}
+input,select,textarea{display:block;width:100%;min-width:0;min-height:45px;padding:11px 12px;border:1px solid #344050;border-radius:9px;background:#0b1018;color:var(--text);font-size:15px;color-scheme:dark}
+input::placeholder,textarea::placeholder{color:#8795a8}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--signal);outline-offset:1px;border-color:var(--signal)}
+input[type=file]{padding:9px;font-size:13px}
+input::file-selector-button{border:0;border-radius:5px;padding:7px 9px;margin-right:8px;background:#24313d;color:var(--text);font:inherit;cursor:pointer}
+textarea{min-height:100px;resize:vertical}
+label{display:grid;gap:7px;font-size:14px;font-weight:700;min-width:0}
+summary{cursor:pointer;padding:8px 0}
+.entry{padding:14px 0;border-top:1px solid var(--border)}
+.eyebrow,.authTag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);font-weight:800}
+.benz{position:relative;isolation:isolate;min-height:clamp(420px,42vw,620px);padding:clamp(35px,5vw,80px) var(--gutter) 100px;background:#0a0c12;color:var(--text)}
+.benz:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0c12f0 0%,#0a0c12c0 29%,#0a0c1220 75%),url(/mercedes.webp) center/cover no-repeat}
+.benz h1{max-width:540px;text-transform:uppercase;letter-spacing:-.055em}
+.benz h1:after{content:'';display:block;height:4px;width:68px;margin:24px 0;background:var(--signal)}
+.benz .rescue{background:#0a0c12a0}
+#locate{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;width:min(90%,1280px);margin:-45px auto 0;padding:22px;background:var(--carbon);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 14px 36px #0004}
+.serviceGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.serviceGrid article{padding:0 0 20px;gap:12px}
+.serviceGrid article>*:not(.servicePic){margin-inline:18px}
+.serviceGrid article .accent{margin-top:4px;font-size:14px}
+.servicePic{background:url(/services.webp) 0 0/200% 200%;aspect-ratio:1.25}
+.owned{padding:26px var(--gutter);background:#10151d;border-block:1px solid var(--border)}
+.garageLinks{margin:18px 0}.owned .garageLinks{margin:0}
+.garageLinks .panel:hover{border-color:var(--signal)}
+.garageLinks .sub{margin:8px 0 0}
+.garageLinks svg{width:30px;height:30px;fill:none;stroke:var(--signal);stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;margin-bottom:10px}
+#featured details{margin:12px 0}
+#finder{padding:18px;margin:6px 0 16px;background:var(--carbon);border:1px solid var(--border);border-radius:12px}
+.filters,.budget{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
+.budget{margin-top:18px;grid-template-columns:auto minmax(100px,1fr) auto auto;align-items:center}
+#limit{accent-color:var(--signal);padding:0;min-height:28px}
+#cost{color:var(--signal)}.clear{color:var(--muted);padding:10px}.see i{font-style:normal}
+main>section:has(>.access){min-height:calc(100vh - 80px);display:grid;place-items:center;padding-block:48px;background:radial-gradient(ellipse at 50% 7%,#00d4f50a,transparent 60%)}
+.access{width:min(100%,460px);max-width:460px;margin:26px auto;padding:clamp(24px,4vw,38px);display:grid;gap:17px;border:1px solid #2d3945;box-shadow:0 18px 55px #0004}
+main>section>.access{margin:0}
+.authTag{font-size:11px;letter-spacing:.15em}
+.access h2{font-size:34px}.access p,.access small{font-size:14px;color:var(--muted)}
+.access input{min-height:49px}
+.access .accent{font-size:14px;justify-self:center;padding:3px 0}
+.access .btn{min-height:49px;width:100%}
+.secret{display:block;position:relative}.secret input{padding-right:70px}
+.secret button{position:absolute;right:0;top:0;height:100%;padding:0 14px;font-size:13px;color:var(--signal)}
+.authStatus{padding:11px 12px;background:#0a2933;color:#b6f3fb;font-size:13px;line-height:1.6;border-radius:8px}
+.authStatus.bad{background:#382022;color:#ffb7ad}.authStatus:empty{display:none}
+.access input[readonly]{background:#171d27;color:var(--muted)}
+dialog{width:min(620px,94vw);max-height:92dvh;padding:30px;overflow:auto;box-shadow:0 24px 80px #0009}
+dialog::backdrop{background:#020409bb;backdrop-filter:blur(4px)}
+dialog h2{font-size:30px;padding-right:26px}
+dialog .access{box-shadow:none;margin:0 auto;border:0;background:none;padding:12px 0}
+.close{position:absolute;right:18px;top:12px;font-size:28px;line-height:1}
+.error{color:#ffb7ad;margin-top:12px}.error:empty{display:none}
+#notice{position:fixed;z-index:20;bottom:20px;left:5%;padding:12px 18px;max-width:90%;background:#172c39;border:1px solid #325363;border-radius:9px;color:var(--text);box-shadow:0 12px 35px #0007}
+#notice:empty{display:none}
+/* Documents stay white for printing and PDF export. */
+.receipt{background:#fff;color:#15232e;padding:clamp(20px,6%,58px);max-width:800px;margin:auto;position:relative;isolation:isolate;border-radius:8px;color-scheme:light}
+.receipt .mark{width:220px;max-width:100%;height:auto;background:#0a0c12;border-radius:8px;padding:7px}
+.receipt .water{position:absolute;inset:25% 15%;width:70%;height:50%;opacity:.09;z-index:-1;object-fit:contain;pointer-events:none}
+.receipt .row{border-bottom:1px solid #cbd5df;padding:14px 0}
+.receipt h2{margin:30px 0 10px}.receipt small{color:#425574}
+.market-footer{background:#0c171e;border-top:1px solid #23333e;padding:44px var(--gutter) 20px;color:var(--muted);font-size:14px}
+.footer-grid{display:grid;grid-template-columns:1.2fr .8fr 1.1fr 1fr;gap:36px}
+.market-footer h3{font-weight:800;font-size:16px;color:var(--text);margin:0 0 14px;letter-spacing:0}
+.market-footer p{margin:10px 0;line-height:1.7}
+.footer-brand .mark{width:200px;max-width:100%}.footer-brand p{max-width:320px}
+.footer-explore,.footer-contact{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+.market-footer a{font-weight:500}.market-footer a:hover{color:var(--signal)}
+.footer-contact h3{margin-bottom:0}.footer-contact .address{margin-top:4px}
+.footer-contact .address p{margin:4px 0}.footer-contact .address strong{color:var(--text)}
+.contactIcons{display:flex;gap:10px;flex-wrap:wrap}
+.contactIcons a{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:white;transition:transform .15s ease}
+.contactIcons svg{width:22px;height:22px;fill:currentColor}
+.contactIcons a:hover{color:#fff;transform:translateY(-2px)}
+.contactIcons a[aria-label=Facebook]{background:#1877f2}.contactIcons a[aria-label=Instagram]{background:linear-gradient(140deg,#833ab4,#e1306c,#f77737)}.contactIcons a[aria-label=TikTok]{background:#090909}.contactIcons a[aria-label=YouTube]{background:red}.contactIcons a[aria-label=X]{background:#16191d}.contactIcons a[aria-label=WhatsApp]{background:#20bb59}
+.footer-bottom{border-top:1px solid #26363f;margin-top:34px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:12px}
+/* Retain the dormant alternate vehicle showcase styling. */
+.showcase{position:relative;isolation:isolate;display:flex;align-items:center;min-height:440px;padding:60px var(--gutter);background:#070d14 url(/camaro.webp) center/cover no-repeat}
+.showcase:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070d14f0,transparent 85%)}
+.showcase.garage{background-image:url(/ferrari.webp)}
+.showcase video{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
+.pitch{max-width:540px}.pitch h1{margin:18px 0}.pitch h1 span{color:var(--signal)}.pitch p{margin-bottom:24px}.pitch svg{width:18px}
+.controls{position:absolute;bottom:20px;display:flex;align-items:center;gap:12px}.controls svg{width:18px}.arrow,#motion{padding:10px;border:1px solid var(--border);border-radius:50%;background:var(--carbon)}#motion{position:absolute;bottom:20px;right:20px}
+@media(max-width:1240px){#menu{display:block}header{flex-wrap:wrap;gap:10px}#nav{display:none;order:5;width:100%;margin:0}#nav.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px 0;border-top:1px solid var(--border)}#nav a.active{box-shadow:none}#nav details div{position:static;width:100%;box-shadow:none}#nav>a,#nav summary,#nav>button{white-space:normal;padding:8px}#nav>button{text-align:left}.tools{margin-left:auto}}
+@media(max-width:960px){.grid,.serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#locate{grid-template-columns:repeat(2,minmax(0,1fr))}.garageLinks{grid-template-columns:repeat(3,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}}
+@media(max-width:620px){:root{--gutter:5%}header{min-height:66px;padding-block:10px}.brand .mark{width:129px}.tools{gap:10px}.tools .list{font-size:0;min-height:36px;padding:8px;gap:0}.tools .list svg{width:18px;height:18px}#menu{width:36px;height:36px}.tools>a:first-child{display:none}#account{font-size:13px}section{padding-block:30px}.benz{min-height:auto;padding:30px var(--gutter) 52vw}.benz:before{background:linear-gradient(180deg,#0a0c12 5%,#0a0c12bd 37%,transparent 70%),url(/mercedes.webp) right bottom/auto 66vw no-repeat}.benz h1{font-size:clamp(32px,9vw,48px)}.benz h1 br:nth-child(3){display:none}.benz h1:after{margin:16px 0}.benz .btn{padding:11px 13px;min-height:42px}#locate{width:90%;margin-top:-30px;padding:16px;gap:12px}#locate label{font-size:13px}#locate input,#locate select{font-size:14px;padding:9px 6px}.grid,.serviceGrid,.garageLinks,.form{grid-template-columns:1fr}.form{gap:13px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.budget{grid-template-columns:1fr 1fr}.budget label,#limit{grid-column:1/-1}.budget .see{font-size:13px}.tabs a{font-size:12px;padding:7px 10px}.panel,article{padding:17px}.access{padding:24px;gap:15px}.access h2{font-size:30px}main>section:has(>.access){min-height:calc(100svh - 66px);padding-block:32px}dialog{padding:25px 19px}.footer-grid{grid-template-columns:1fr;gap:26px}.market-footer{padding-top:32px}.footer-bottom{margin-top:26px}.receipt{padding:22px}.receipt .mark{width:180px}.showcase{min-height:440px}}
+@media(max-width:360px){.brand .mark{width:105px}.tools{gap:7px}#locate{grid-template-columns:1fr}.access{padding:19px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
+@media print{html{color-scheme:light}header,footer,.noPrint,#notice,dialog{display:none!important}body,main{display:block;background:white;color:#15232e}section{padding:0;border:0}.receipt{border:none;border-radius:0;box-shadow:none;max-width:none;print-color-adjust:exact}}
 </style></head><body>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/logo.png" alt="MarvelDrive Automart"></a>
 <nav id="nav"></nav><div class="tools">
@@ -165,14 +147,18 @@ body{--c:#0648ff;background:white}header,footer{background:#030508;color:white;p
 <a href="#sell" class="list" aria-label="List a vehicle, part or service"><svg aria-hidden="true" class="lucide lucide-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="M12 5v14" /> </svg>List a vehicle</a>
 <button id="menu" aria-label="Menu">☰</button></div></header>
 <main id="main"></main>
-<footer id="contact" class="row"><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><span>MarvelDrive Automart · Kenya · KES</span><a href="#sell">Seller centre</a><a href="#orders">Orders & invoices</a><a href="#help">Emergency calls</a><div class="contacts"><strong>Contact us</strong><div class="contactIcons"><!-- Simple Icons 13.21.0 -->
-<a href="https://youtube.com/@marveldriveautomart-p9p" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
-<a href="https://x.com/MarvelDr_A" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
-<a href="https://www.tiktok.com/@marveldriveautomart" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+<footer id="contact" class="market-footer"><div class="footer-grid">
+<div class="footer-brand"><a href="/"><img class="mark" src="/logo.png" alt="MarvelDrive Automart"></a><p>Your all-in-one automotive marketplace for buying, hiring, importing, repairing and upgrading vehicles in Kenya.</p></div>
+<div class="footer-explore"><h3>Explore</h3><a href="/">Home</a><a href="#home">Marketplace</a><a href="#0">Cars for sale</a><a href="#1">Car hire</a><a href="#2">Importation</a><a href="#3">Spare parts</a><a href="#sell">Seller centre</a><a href="#orders">My orders</a><a href="#help">Emergency assistance</a></div>
+<div class="footer-contact"><h3>Contact us</h3><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><div class="address"><strong>Office address</strong><p>Suite 808, Applewood Adams, Ngong Road, Nairobi, Kenya</p><a class="accent" href="https://maps.app.goo.gl/ptX8MfPrk13wFChZ8" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div><div class="address"><strong>Postal address</strong><p>AppleWood Adams, P.O. Box 1233 Ngong Rd, Nairobi</p></div></div>
+<div class="contacts"><h3>Follow MarvelDrive</h3><div class="contactIcons">
 <a href="https://www.facebook.com/share/1FNHdjDsX4/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
 <a href="https://www.instagram.com/marveldriveautomart/" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+<a href="https://www.tiktok.com/@marveldriveautomart" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a>
+<a href="https://youtube.com/@marveldriveautomart-p9p" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+<a href="https://x.com/MarvelDr_A" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>
 <a href="https://wa.me/254717446017" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg></a>
-</div></div></footer>
+</div></div></div><div class="footer-bottom"><span>© 2026 MarvelDrive Automart. All rights reserved.</span><a href="#orders">Your account</a></div></footer>
 <dialog id="modal"><button class="close" aria-label="Close">×</button><div id="inside"></div><div role="alert" class="error"></div></dialog><div id="notice" role="alert"></div>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),e=escapeHTML
@@ -370,7 +356,7 @@ function render(){
 route=location.hash.slice(1)||'home'
 $('#account').textContent=ready&&!db.guest?'Orders':'Sign in'
 $('#nav').className=''
-$('#nav').innerHTML=[['home','Home'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i])).join('')+link('help','Emergency')+'</div></details><a href="#contact" onclick="event.preventDefault();document.querySelector(&quot;footer&quot;).scrollIntoView()">Contact us</a>'
+$('#nav').innerHTML='<a href="/">Home</a>'+[['home','Marketplace'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i],i==route?'active':'')).join('')+link('help','Emergency')+'</div></details><a href="#contact" onclick="event.preventDefault();document.querySelector(&quot;footer&quot;).scrollIntoView()">Contact us</a>'
 if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
 if(route==='home'){main.innerHTML=home();bindSearch();return}
 if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub">For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
@@ -553,4 +539,5 @@ window.addEventListener('storage',ev=>{if(ev.key==='md-auth')location.reload()})
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 render();api().then(render).catch(report)
 </script></body></html>
+
 
