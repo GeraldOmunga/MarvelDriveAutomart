@@ -1,6 +1,6 @@
 export const base='https://media.base44.com/images/public/6a5c015502d0c74b5a13e681/';
 export const images={
- hero:'d530a956e_generated_5bacef20.png',
+ hero:'/landing/hero-bugatti.webp',
  sclass:'59943dd2d_generated_bc86dea7.png',prado:'205cf8e66_generated_f24574fe.png',x5:'4d46cd04c_generated_194aed77.png',cx5:'715292b2e_generated_a84a8389.png',range:'c90779737_generated_e62f2fe1.png',harrier:'5ba50ecf5_generated_cb3d15b5.png',
  v8:'12b0acac3_generated_5bd1d999.png',eclass:'1023ddebe_generated_7ac09723.png',vitz:'8bb73f960_generated_f23ce3ce.png',bmw5:'ef05df67e_generated_7c32a058.png',
  port:'9388d5211_generated_894367cb.png',shipping:'2e386f086_generated_5d5220dc.png',customs:'39914011c_generated_9996b9c4.png',parts:'2c941ecdb_generated_1f3cf32d.png',
