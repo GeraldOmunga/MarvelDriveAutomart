@@ -389,7 +389,7 @@ const field=(label,name,extra='')=>'<label>'+label+'<input required name="'+name
 const notes=t=>'<label class="wide">'+t+'<textarea required name="notes" maxlength="400"></textarea></label>'
 function seller(){
 main.innerHTML=`<section>${heading('Seller centre')}<p class="sub">Listings are public. Keep personal contact details out of public descriptions. Manage incoming orders in ${link('orders','Orders & invoices','accent')}.</p>
-<form class="form panel" data-action="list"><label>Listing category<select name="g">${categories.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select></label>${field('Vehicle, part or business name','name','maxlength="65"')}${field('Business phone or email (shared on confirmation)','contact','maxlength="80"')}${field('City or service area','city','maxlength="60"')}${field('KSh per item, day or service','price','type="number" min="0" max="1000000000"')}<small class="wide">For services and imports enter 0 to quote individually. Vehicle and parts listings require a price. Publish one listing per vehicle.</small><label class="wide">Specifications, expertise or terms<textarea name="info" required maxlength="400"></textarea></label><label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><button class="btn">Publish listing</button></form>
+<form class="form panel" data-action="list"><label>Listing category<select name="g">${categories.map((x,i)=>'<option value="'+i+'">'+x+'</option>').join('')}</select></label>${field('Vehicle, part or business name','name','maxlength="65"')}${field('Business phone or email (shared on confirmation)','contact','maxlength="80"')}${field('City or service area','city','maxlength="60"')}${field('KSh per item, day or service','price','type="number" min="0" max="1000000000"')}<small class="wide">For services and imports enter 0 to quote individually. Vehicle and parts listings require a price. Publish one listing per vehicle.</small><label class="wide">Specifications, expertise or terms<textarea name="info" required maxlength="400"></textarea></label><label>Photo (optional)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><small data-photo-status role="status">JPEG, PNG or WebP. Large photos are resized automatically.</small><img hidden alt="Listing photo preview" style="max-width:100%;max-height:180px;object-fit:contain"></label><button class="btn">Publish listing</button></form>
 ${heading('My listings')}<div class="grid" style="margin-top:20px">${db.items.filter(x=>x.mine).map(card).join('')||'No active listings.'}</div></section>`
 }
 function popup(title,body){
@@ -462,18 +462,54 @@ if(b?.action==='list'){$('#notice').textContent='Listing published';$('.grid').s
  if(err.status===401){modal.close();await api();render()}
  report(err)
 }finally{pending=false}}
+async function preparePhoto(file){
+ const img=new Image(),url=URL.createObjectURL(file)
+ try{
+  img.src=url
+  await img.decode()
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
+  // Allow room for listing fields under the 600,000-byte JSON request limit.
+  for(const edge of [1100,900,720,540,400]){
+   const scale=Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight))
+   canvas.width=Math.max(1,Math.round(img.naturalWidth*scale))
+   canvas.height=Math.max(1,Math.round(img.naturalHeight*scale))
+   ctx.fillStyle='#fff'
+   ctx.fillRect(0,0,canvas.width,canvas.height)
+   ctx.drawImage(img,0,0,canvas.width,canvas.height)
+   const data=canvas.toDataURL('image/jpeg',.82)
+   if(data.startsWith('data:image/jpeg;base64,')&&data.length<570000)return data
+  }
+  throw Error('Photo too large')
+ }finally{URL.revokeObjectURL(url)}
+}
+document.onchange=async e=>{
+ const input=e.target
+ if(input.name!=='photo')return
+ const file=input.files[0],label=input.parentElement,status=label.querySelector('small'),preview=label.querySelector('img')
+ preview.hidden=true
+ preview.removeAttribute('src')
+ input.setCustomValidity('')
+ if(!file){status.textContent='No photo selected.';return}
+ status.textContent='Preparing photo…'
+ try{
+  const data=await preparePhoto(file)
+  if(input.files[0]!==file)return
+  preview.src=data
+  preview.hidden=false
+  status.textContent='Photo ready to publish.'
+ }catch{
+  if(input.files[0]!==file)return
+  status.textContent='Unable to read this photo. Choose a valid JPEG, PNG or WebP.'
+  input.setCustomValidity(status.textContent)
+ }
+}
 document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
 if(f.classList.contains('access'))return authenticate(f,b)
 if(f.id==='locate'){area=b.area.trim();preferred=b.when;location.hash=b.service;return}
 if(b.photo?.size){
- try{
- const img=await createImageBitmap(b.photo)
- const canvas=document.createElement('canvas'),scale=Math.min(1,1100/Math.max(img.width,img.height))
- canvas.width=img.width*scale;canvas.height=img.height*scale
- canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height)
- img.close()
- b.photo=canvas.toDataURL('image/jpeg',.78).split(',')[1]
- }catch{return report(Error('Select a valid photo.'))}
+ const preview=f.querySelector('img[alt="Listing photo preview"]')
+ if(preview.hidden)return report(Error('Wait for the photo preview before publishing.'))
+ b.photo=preview.src.split(',')[1]
 }else delete b.photo
 for(let k of ['qty','g','price','total','stars','km','cost'])if(k in b)b[k]=Number(b[k])
 send({...b,action:f.dataset.action,id:f.dataset.id})}
