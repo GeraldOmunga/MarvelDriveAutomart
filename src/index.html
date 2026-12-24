@@ -158,7 +158,7 @@ body{--c:#0648ff;background:white}header,footer{background:#030508;color:white;p
 .access button:disabled{opacity:.65;cursor:wait}.access input[readonly]{background:#f4f6fa}
 @media(max-width:680px){section:has(.access){padding:12px}.access{margin:12px auto}dialog:has(.access){padding:32px 6px 4px}}
 </style></head><body>
-<div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/logo.png?v=blue" alt="MarvelDrive Automart"></a>
+<div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/logo.png" alt="MarvelDrive Automart"></a>
 <nav id="nav"></nav><div class="tools">
 <a href="#search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="m16 16 7 7"/></svg></a>
 <a href="#orders" id="account">Sign in</a>
@@ -429,7 +429,7 @@ function documentView(){
 const [,id,paid]=route.split('/'),o=db.orders.find(x=>x.id===id)
 if(!o||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
-main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png?v=blue" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
+main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
 ${heading((o.item.demo?'DEMO · ':'')+(paid?'Payment receipt':'Invoice'))}<small>${paid?'RCT':'INV'}-${id}</small>
 ${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
 ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
