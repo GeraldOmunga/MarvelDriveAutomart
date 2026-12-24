@@ -15,8 +15,10 @@ function reviewId(value){
  return null
 }
 function listingTools(x){
- const photos=x.photoCount>1?'<div class="photoStrip">'+Array.from({length:x.photoCount},(_,i)=>
- '<button type="button" aria-label="Photo '+(i+1)+'" onclick="this.closest(\'article\').querySelector(\'.studio\').src=this.firstChild.src"><img loading="lazy" alt="" src="/photo/'+x.id+'/'+i+'"></button>').join('')+'</div>':''
+ const photos=x.photoCount>1?'<div class="photoStrip">'+Array.from({length:x.photoCount},(_,i)=>{
+  const seal=x.verifiedPhotos&(1<<i)?badge('photo'):''
+  return `<button type="button" aria-label="Photo ${i+1}" onclick="selectPhoto(this)"><img loading="lazy" alt="" src="/photo/${x.id}/${i}">${seal}</button>`
+ }).join('')+'</div>':''
  return photos+'<div class="listingLinks">'+(route!=='listing/'+x.id?link('listing/'+x.id,'View listing'):'')+
  (x.video?'<a target="_blank" rel="noopener" href="https://youtu.be/'+e(x.video)+'">▶ Watch review</a>':'')+
  '<button type="button" onclick="shareListing(this)" value="'+e(x.id)+'">Share link ↗</button></div>'
@@ -67,7 +69,7 @@ function pickType(f,g){
  ${field('Private phone or email','contact','maxlength="80"')}
  <small>Only shared on order confirmation.</small></div>
  <div class="stage">
- <label class="upload">${listingIcon("camera",23)} Add photos · Up to 8<input type="file" multiple accept="image/jpeg,image/png,image/webp" name="photo" onchange="addListingPhotos(this)"></label>
+ <label class="upload">${listingIcon("camera",23)} Add photos · Up to 20<input type="file" multiple accept="image/jpeg,image/png,image/webp" name="photo" onchange="addListingPhotos(this)"></label>
  <small role="status" id="photoStatus">JPEG, PNG or WebP. Select a thumbnail to set the cover.</small>
  <div class="photoStrip" id="thumbs"></div>
  <label>YouTube review (optional)<input name="video" type="url" maxlength="500" placeholder="https://youtu.be/…"></label></div>
@@ -103,7 +105,7 @@ function updateListing(f){
 async function addListingPhotos(input){
  const f=input.form,files=[...input.files],status=$('#photoStatus')
  input.value=''
- if(files.length+f.images.length>8){status.textContent='Choose up to 8 photos in total.';return}
+ if(files.length+f.images.length>20){status.textContent='Choose up to 20 photos in total.';return}
  input.disabled=true
  f.querySelectorAll('button').forEach(b=>b.disabled=true)
  status.textContent='Preparing photos…'
@@ -130,7 +132,7 @@ function paintPhotos(f){
  else img.src=f.images[0]
  $('#previewGallery').innerHTML=f.images.length<2?'':f.images.map((src,i)=>
   '<button type="button" onclick="this.closest(\'#buyer\').querySelector(\'img\').src=this.firstChild.src"><img alt="Preview photo '+(i+1)+'" src="'+src+'"></button>').join('')
- $('#photoStatus').textContent=f.images.length+' / 8 photos ready'
+ $('#photoStatus').textContent=f.images.length+' / 20 photos ready'
  updateListing(f)
 }
 async function advanceListing(f){
@@ -164,3 +166,9 @@ const listingPaths={
  package:'<path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10m-5-17 10 5"/>',
 }
 function listingIcon(name,size=18){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(listingPaths[name]||listingPaths.arrow)+'</svg>'}
+
+function selectPhoto(button){
+ const frame=button.closest('article').querySelector('.coverFrame')
+ frame.querySelector('img').src=button.firstChild.src
+ frame.querySelector('span').innerHTML=button.querySelector('.verifiedSeal')?badge('photo'):''
+}

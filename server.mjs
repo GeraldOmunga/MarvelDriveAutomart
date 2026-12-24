@@ -1,4 +1,5 @@
-import {challenges,mailReady,notifyLandingRequest,notifyMarketplaceOrder} from './codes.mjs'
+import {administration,roles} from './administration.mjs'
+import {challenges,mailReady,notifyLandingRequest} from './codes.mjs'
 import {createLandingHandler} from './landing.mjs'
 import sharp from 'sharp'
 import http from 'node:http'
@@ -27,15 +28,21 @@ function limited(key,max){
  return count>max
 }
 const landing=createLandingHandler({db,persistent,production,notify:notifyLandingRequest,limited})
+const staff=administration(db,process.env.MARVELDRIVE_ADMIN_EMAIL)
 http.createServer(async(req,res)=>{
  const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
  try{
  const path=new URL(req.url,'http://localhost').pathname
+ if(path==='/admin')return res.writeHead(302,{Location:'/marketplace#admin'}).end()
  if(path==='/health')return res.writeHead(200).end('ok')
  if(await landing(req,res,path))return
- const match=path.match(/^\/photo\/([a-f0-9-]{36})(?:\/([0-7]))?$/)
+ const match=path.match(/^\/photo\/([a-f0-9-]{36})(?:\/([0-9]|1[0-9]))?$/)
+ const token=digest(req.headers.cookie?.match(/(?:^|; )md_session=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
+ let uid=(path==='/api'||match)?db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.uid:undefined
  if(match){
- const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND active=1").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1])
+ res.setHeader('Cache-Control','private, no-store')
+
+ const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND ((active=1 AND owner NOT IN (SELECT uid FROM profiles WHERE blocked=1)) OR ?)").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1],Number(!!staff.account(uid)?.admin))
  if(!photo?.image)return error(404,'Missing image')
  return res.writeHead(200,{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff'}).end(Buffer.from(photo.image,'base64'))
  }
@@ -49,15 +56,14 @@ http.createServer(async(req,res)=>{
  if(api){
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Email-Verification',mailReady?'yes':'no')
- const token=digest(req.headers.cookie?.match(/(?:^|; )md_session=([a-f0-9]{64})(?:;|$)/)?.[1]||'')
- let uid=db.prepare('SELECT uid FROM sessions WHERE token=? AND expires>?').get(token,Date.now())?.uid
+ if(staff.account(uid)?.blocked)return error(403,'Account suspended. Contact support.')
  if(post){
  if(!persistent)return error(503,'Account storage is awaiting activation.')
  if(req.headers.origin!==origin||req.headers['content-type']!=='application/json')return error(403,'Invalid request')
  const chunks=[]
  let size=0
  for await(const chunk of req){
- if((size+=chunk.length)>(uid&&req.headers['x-listing-media']==='gallery'?4600000:600000))return error(413,'File too large')
+ if((size+=chunk.length)>(uid&&req.headers['x-listing-media']==='gallery'?11500000:600000))return error(413,'File too large')
  chunks.push(chunk)
  }
  let b
@@ -94,6 +100,7 @@ http.createServer(async(req,res)=>{
  if(signup){
  uid=random()
  if(!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(uid,email,salt,hash).changes)return error(409,'This email is already registered. Sign in or reset your password.')
+ db.prepare('INSERT INTO profiles(uid,role) VALUES(?,?)').run(uid,roles.includes(b.role)?b.role:'Client')
  db.prepare('DELETE FROM challenges WHERE email=?').run(email)
  }else if(reset){
  db.exec('BEGIN IMMEDIATE')
@@ -107,6 +114,7 @@ http.createServer(async(req,res)=>{
  uid=null
  }else{
  if(!user||!timingSafeEqual(hash,user.hash)||!db.prepare('SELECT 1 FROM users WHERE id=? AND salt=?').get(user.id,salt))return error(401,'Incorrect email or password. Try again or reset your password.')
+ if(staff.account(user.id)?.blocked)return error(403,'Account suspended. Contact support.')
  uid=user.id
  attempts.delete('attempt:login'+email)
  }
@@ -117,14 +125,22 @@ http.createServer(async(req,res)=>{
  }else uid=null
  db.prepare('DELETE FROM sessions WHERE token=? OR expires<=?').run(token,Date.now())
  res.setHeader('Set-Cookie','md_session='+session+'; HttpOnly; SameSite=Lax; Path=/; Max-Age='+(session?604800:0)+(production?'; Secure':''))
+ }else if(b.action==='admin'){
+ const user=staff.account(uid)
+ if(!user?.admin)return error(403,'Administrator access required.')
+ if(!staff.act(user,b))return error(400,'Action unavailable. Check status, dates or payment reference.')
+ }else if(b.action==='profile'){
+ if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
+ db.prepare('UPDATE profiles SET role=?,verified=0 WHERE uid=? AND role<>?').run(b.role,uid,b.role)
  }else{
+ if(b.action==='order'&&typeof b.id==='string'&&db.prepare('SELECT 1 FROM listings JOIN profiles ON owner=uid WHERE id=? AND blocked=1').get(b.id))return error(400,'Unavailable listing.')
  headers.origin=origin
  headers['content-type']='application/json'
  if(uid&&b.action==='order'&&limited('order:'+uid,5))return error(429,'Please wait before submitting another order.')
  if(uid&&b.action==='list'&&limited('list:'+uid,20))return error(429,'Please wait before posting again.')
  if(uid&&b.action==='list'&&b.photo){
  const files=Array.isArray(b.photo)?b.photo:[b.photo]
- if(!files.length||files.length>8||files.some(x=>typeof x!=='string'||x.length>580000))return error(400,'Choose up to 8 valid photos.')
+ if(!files.length||files.length>20||files.some(x=>typeof x!=='string'||x.length>580000))return error(400,'Choose up to 20 valid photos.')
  const photos=[]
  try{
  for(const file of files){
@@ -138,9 +154,15 @@ http.createServer(async(req,res)=>{
  body=JSON.stringify(b)
  }
  }
+ if(uid&&staff.account(uid)?.blocked)return error(403,'Account suspended.')
  if(uid)headers['oai-authenticated-user-id']=uid
  }
- const result=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers,body}),{DB,notifyOrder:event=>notifyMarketplaceOrder(db,event)})
+ const result=await worker.fetch(new Request(origin+path,{method:body?'POST':'GET',headers,body}),{DB,notifyOrder:staff.notify})
+ if(api&&result.ok){
+ const data=await result.json()
+ staff.enrich(data,staff.account(uid))
+ return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
+ }
  res.writeHead(result.status,Object.fromEntries(result.headers))
  res.end(Buffer.from(await result.arrayBuffer()))
  }catch(err){console.error(err.name);error(500,'Unable to complete request. Please try again.')}

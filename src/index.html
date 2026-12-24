@@ -258,7 +258,7 @@ const home=()=>`<div class="benz"><h1>Every auto<br>service.<br>One <br>destinat
 function card(x){
 const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
 const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
-return `<article>${x.hasPhoto?'<img class="studio" alt="" src="/photo/'+x.id+'">':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))}</h3>${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
+return `<article>${x.hasPhoto?'<div class="coverFrame"><img class="studio" alt="Listing photo" src="/photo/'+x.id+'"><span>'+(x.verifiedPhotos&1?badge('photo'):'')+'</span></div>':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))} ${x.verified?badge('post'):''}</h3>${x.role?'<small>'+e(x.role)+' '+(x.accountVerified?badge('account')+' Verified account':'')+'</small>':''}${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
 }
 function results(){
 let list=db.items.filter(x=>(route==='search'||x.g==route)&&[x.name,x.city,x.info,categories[x.g]].join(' ').toLowerCase().includes(query.toLowerCase())&&(!$('#max').value||x.price&&x.price<=+$('#max').value))
@@ -290,7 +290,8 @@ function garage(){
   ${rows.length?'<details '+(route==='10'?'open':'')+'><summary>Service history ('+rows.length+')</summary>'+rows.map(r=>`<div class="entry"><strong>${r.serviced}</strong><p>${e(r.work)}</p><small>${r.km.toLocaleString()} km · ${sum([r])}</small><br>${btn('removeService',r.id,'Delete record','accent')}</div>`).join('')+'</details>':''}</article>`
  }).join('')
  return `<div class="row"><h3>My vehicles</h3>${btn('vehicle','','+ Add vehicle')}</div>
- <p class="sub">Private to your account · ${fleet.length} vehicles · ${history.length} service entries · ${sum(history)} total</p>
+ <p class="sub">Private to your account</p>
+ ${metrics([['Vehicles',fleet.length],['Service entries',history.length],['Service spend',sum(history)],['Due now',fleet.filter(v=>{const due=history.find(r=>r.vehicle===v.id)?.due;return due&&due<=today()}).length]])}
  ${records?'<div class="grid">'+records+'</div>':'<div class="panel">Add your first vehicle to start a private maintenance log.</div>'}
  <h3 style="margin-top:32px">Find a provider</h3>`
 }
@@ -340,6 +341,7 @@ function loginPanel(mode='login',email='',message=''){
  return `<form class="panel access" data-action="${mode}">
  <div class="authTag">MarvelDrive Automart</div><h2>${titles[mode]}</h2><p>${hint}</p>
  <label>Email<input type="email" name="email" autocomplete="username" autocapitalize="none" required maxlength="254" value="${e(email)}" ${code?'readonly':''}></label>
+ ${mode==='register'||signup&&!verification?roleMenu('Client'):''}
  ${code?'<label>8-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required></label>':''}
  ${password?pass('password',login?'Password':'New password')+(login?'':'<small>Use 10–128 characters.</small>'+pass('confirm','Confirm password')):''}
  ${login?change('forgot','Forgot password?'):''}
@@ -385,11 +387,13 @@ route=location.hash.slice(1)||'home'
 $('#account').textContent=ready&&!db.guest?'Orders':'Sign in'
 $('#nav').className=''
 $('#nav').innerHTML='<a href="/">Home</a>'+[['home','Marketplace'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i],i==route?'active':'')).join('')+link('help','Emergency')+'</div></details><a href="/contact">Contact us</a>'
+if(db.admin)$('#nav').innerHTML+=link('admin','Admin','accent')
 if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
 if(route==='home'){main.innerHTML=home();bindSearch();return}
 if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub">For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
-if(db.guest&&(['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
+if(db.guest&&(route.startsWith('admin')||['sell','orders'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
+if(route.startsWith('admin'))return adminView()
 if(route==='sell'){seller();return}
 if(route.startsWith('listing/')){
  const item=db.items.find(x=>x.id===route.slice(8))
@@ -406,6 +410,7 @@ $('#q').oninput=()=>{query=$('#q').value.trim();results()};$('#max').oninput=res
 }
 const field=(label,name,extra='')=>'<label>'+label+'<input required name="'+name+'" '+extra+'></label>'
 const notes=t=>'<label class="wide">'+t+'<textarea required name="notes" maxlength="400"></textarea></label>'
+/*PORTAL*/
 /*LISTING_EDITOR*/
 function popup(title,body){
 $('#inside').innerHTML=heading(title)+body;$('.error').textContent='';modal.showModal()
@@ -427,28 +432,42 @@ f.oninput()
 }
 const dates=o=>o.start?' · '+o.start+(o.end?' → '+o.end:''):''
 function orders(){
-main.innerHTML='<section><div class="row">'+heading('Orders & invoices')+btn('refresh','','Refresh','accent')+'</div><p class="sub">Incoming and outgoing requests · '+link('sell','Seller centre','accent')+'</p><div class="grid">'+(db.orders.map(o=>{
+main.innerHTML='<section><div class="row">'+heading('Orders & invoices')+btn('refresh','','Refresh','accent')+'</div>'+profileSettings()+'<p class="sub">Incoming and outgoing requests · '+link('sell','Seller centre','accent')+'</p><div class="grid">'+(db.orders.map(o=>{
 let actions='',s=o.state,id=o.id
 if(s==='Requested'&&o.selling)actions+=btn('accept',id,'Confirm order')
 if(s==='Quote requested'&&o.selling)actions+=btn('quote',id,'Set quote')
 if(s==='Quoted'&&o.buying)actions+=btn('agree',id,'Accept quote')
 if(['Quote requested','Quoted','Requested'].includes(s))actions+=btn('cancel',id,'Cancel','btn outline')
 if(['Confirmed','Paid'].includes(s))actions+=link('doc/'+id,'Invoice','btn outline')
+if(o.item.g===1&&['Confirmed','Paid'].includes(s))actions+=link('doc/'+id+'/contract','Hire contract','btn outline')
 if(s==='Confirmed'&&o.selling)actions+=btn('payment',id,o.item.demo?'Simulate payment':'Record payment')
 if(s==='Paid'&&o.buying&&!o.reviewed&&!o.item.demo)actions+=btn('review',id,'Leave review','btn outline')
 if(s==='Paid')actions+=link('doc/'+id+'/paid','Receipt','btn')
-return `<article><small>${demo(o.item)}${o.selling?'Incoming':'Purchase'} · ${s} · ${id.slice(0,8)}</small><h3>${e(o.item.name)}</h3><div>${cash(o.total)} · Qty ${o.qty}${dates(o)}</div><p class="sub">${e(o.customer)} · ${e(o.phone)}<br>${e(o.notes)}</p>${o.item.contact?'<p>Provider · '+e(o.item.contact)+'</p>':''}<div class="actions">${actions}</div></article>`
+return `<article><small>${demo(o.item)}${o.company?'Direct booking':o.selling?'Incoming':'Purchase'} · ${s} · ${id.slice(0,8)}</small><h3>${e(o.item.name)}</h3><div>${cash(o.total)} · Qty ${o.qty}${dates(o)}</div><p class="sub">${e(o.customer)} · ${e(o.phone)}<br>${e(o.notes)}</p>${o.item.contact?'<p>Provider · '+e(o.item.contact)+'</p>':''}<div class="actions">${actions}</div></article>`
 }).join('')||'No orders yet. '+link('search','Browse listings →','accent'))+'</div></section>'
 }
 function documentView(){
-const [,id,paid]=route.split('/'),o=db.orders.find(x=>x.id===id)
-if(!o||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
+const [,id,kind='']=route.split('/'),paid=kind==='paid',contract=kind==='contract',o=db.orders.find(x=>x.id===id)
+if(!o||!['','contract','paid'].includes(kind)||contract&&o.item.g!==1||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
 main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
-${heading((o.item.demo?'DEMO · ':'')+(paid?'Payment receipt':'Invoice'))}<small>${paid?'RCT':'INV'}-${id}</small>
+${heading((o.item.demo?'DEMO · ':'')+(contract?'Vehicle hire agreement':paid?'Payment receipt':'Invoice'))}<small>${contract?'HIRE':paid?'RCT':'INV'}-${id}</small>
+${contract?line('Pickup',o.start)+line('Return',o.end)+line('Hirer contact',o.phone):''}
 ${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
 ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
-<p style="margin-top:30px">${o.item.demo?'SAMPLE ONLY · No funds transferred.':o.paid?'Payment recorded by the seller.':'Awaiting payment to seller.'}</p><small>Marketplace record · Not a KRA tax invoice</small></div></section>`
+
+${contract?`<h3>Hire terms & handover</h3>
+<p>Booking notes · ${e(o.notes)}</p>
+<p>The provider supplies the vehicle described above for the dates and daily rate shown. The hirer agrees to pay the stated hire charge and return the vehicle at the agreed time and place. Both parties should record the vehicle condition and agree on the following before signing.</p>
+${line('Registration / authorised driver','__________________________')}
+${line('Pickup & return times / location','__________________________')}
+${line('Deposit / refund terms','__________________________')}
+${line('Fuel, mileage & condition','__________________________')}
+${line('Insurance / excess / damage terms','__________________________')}
+${line('Provider name, signature & date','__________________________')}
+${line('Hirer signature & date','__________________________')}
+<small>Generated for signature. Booking confirmation alone does not sign this agreement.</small>`:''}
+<p style="margin-top:18px">${o.item.demo?'SAMPLE ONLY · No funds transferred.':o.paid?'Payment recorded by the provider.':'Awaiting payment to seller.'}</p><small>Marketplace record · Not a KRA tax invoice</small></div></section>`
 }
 async function api(body){
 const response=await fetch('/api',body?{method:'POST',headers:{'Content-Type':'application/json',...(body.action==='list'?{'X-Listing-Media':'gallery'}:{})},body:JSON.stringify(body)}:{})
@@ -471,7 +490,9 @@ if(b?.action==='logout'){
  setTimeout(()=>{if($('#notice').textContent==='Signed out')$('#notice').textContent=''},3000)
 }
 if(['order','payment','quote'].includes(b?.action))location.hash='orders'
-render();scrollTo(0,0)
+const previousY=scrollY
+render();scrollTo(0,b?.action==='admin'?previousY:0)
+if(b?.action==='admin')$('#notice').textContent='Dashboard updated'
 if(b?.action==='list'){$('#notice').textContent='Listing published';$('#myListings').scrollIntoView()}
 }catch(err){
  if(err.status===401){modal.close();await api();render()}

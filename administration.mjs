@@ -1,0 +1,116 @@
+import {notifyMarketplaceOrder} from './codes.mjs'
+export const roles=['Client','Dealer','Hirer','Service provider']
+export function administration(db,adminEmail){
+ const owner=adminEmail?.trim().toLowerCase()
+ const run=(s,...a)=>db.prepare(s).run(...a)
+ const all=(s,...a)=>db.prepare(s).all(...a)
+ const one=(s,...a)=>db.prepare(s).get(...a)
+ db.exec(`
+ CREATE TABLE IF NOT EXISTS profiles(uid TEXT PRIMARY KEY,role TEXT,verified INTEGER DEFAULT 0,blocked INTEGER DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS moderation(id TEXT PRIMARY KEY,verified INTEGER DEFAULT 0,photos INTEGER DEFAULT 0,removed INTEGER DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS audit(actor TEXT,action TEXT,target TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
+ CREATE TABLE IF NOT EXISTS deliveries(key TEXT PRIMARY KEY,event TEXT,attempts INTEGER DEFAULT 0,next INTEGER DEFAULT 0,sent INTEGER DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS listings(id TEXT PRIMARY KEY,owner TEXT,data TEXT,active INTEGER);
+ CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,buyer TEXT,seller TEXT,item TEXT,state TEXT,start TEXT,end TEXT,total INTEGER,data TEXT,paid TEXT,ref TEXT);
+ INSERT OR IGNORE INTO profiles(uid,role) SELECT id,'Client' FROM users;`)
+ function account(uid){
+  const u=uid&&one('SELECT id,email,role,verified,blocked FROM users JOIN profiles ON id=uid WHERE id=?',uid)
+  return u&&{...u,admin:!!owner&&u.email===owner&&!u.blocked}
+ }
+ function queue(event){
+  if(event.buyer===event.seller)return
+  for(const recipient of new Set([event.buyer,event.seller])){
+   const key=event.id+':'+event.action+':'+recipient
+   run('INSERT OR IGNORE INTO deliveries(key,event) VALUES(?,?)',key,JSON.stringify({...event,recipient}))
+  }
+  setImmediate(flush)
+ }
+ let busy=false
+ async function flush(){
+  if(busy)return
+  busy=true
+  try{
+   for(const row of all('SELECT * FROM deliveries WHERE sent=0 AND attempts<6 AND next<=? ORDER BY rowid LIMIT 20',Date.now())){
+    const event=JSON.parse(row.event)
+    const ok=await notifyMarketplaceOrder(db,event)
+    run('UPDATE deliveries SET attempts=attempts+1,sent=?,next=? WHERE key=?',Number(ok),Date.now()+60000*3**row.attempts,row.key)
+   }
+  }catch{console.warn('Notification queue unavailable')}
+  finally{busy=false}
+ }
+ setInterval(flush,30000).unref()
+ function notify(event){
+  if(['payment','accept','agree'].includes(event.action))return queue(event)
+  return notifyMarketplaceOrder(db,event)
+ }
+ function act(user,b){
+  if(!user?.admin||typeof b.id!=='string'||typeof b.enable!=='boolean')return false
+  const id=b.id,on=Number(b.enable)
+  db.exec('BEGIN IMMEDIATE')
+  try{
+   if(['verifyAccount','block'].includes(b.command)){
+    const target=account(id)
+    if(!target||target.admin&&b.command==='block')throw Error()
+    run('UPDATE profiles SET '+(b.command==='block'?'blocked':'verified')+'=? WHERE uid=?',on,id)
+    if(on&&b.command==='block')run('DELETE FROM sessions WHERE uid=?',id)
+   }else if(['verifyPost','verifyPhoto','remove'].includes(b.command)){
+    const row=one("SELECT active,coalesce(json_extract(data,'$.photoCount'),json_extract(data,'$.hasPhoto'),0) n FROM listings WHERE id=?",id)
+    if(!row)throw Error()
+    run('INSERT OR IGNORE INTO moderation(id) VALUES(?)',id)
+    if(b.command==='remove'){
+     const m=one('SELECT removed FROM moderation WHERE id=?',id)
+     if(!row.active&&!m.removed)throw Error()
+     run('UPDATE moderation SET removed=? WHERE id=?',on,id)
+     run('UPDATE listings SET active=? WHERE id=?',1-on,id)
+    }else if(b.command==='verifyPost')run('UPDATE moderation SET verified=? WHERE id=?',on,id)
+    else{
+     if(!Number.isInteger(b.index)||b.index<0||b.index>=row.n)throw Error()
+     const bit=1<<b.index
+     run('UPDATE moderation SET photos=(photos & ?) | ? WHERE id=?',~bit,on*bit,id)
+    }
+   }else if(b.command==='retry'){
+    run('UPDATE deliveries SET attempts=0,next=0 WHERE key=? AND sent=0 AND attempts>=6',id)
+    setImmediate(flush)
+   }else if(b.command==='resolve'){
+    run("UPDATE landing_requests SET payload=json_set(payload,'$.status',?) WHERE reference=? AND kind='inquiry'",on?'resolved':'new',id)
+   }else if(['confirmBooking','recordPayment','declineBooking'].includes(b.command)){
+    const row=one("SELECT * FROM landing_requests WHERE kind='booking' AND reference=?",id)
+    const v=JSON.parse(row.payload)
+    const pay=b.command==='recordPayment',decline=b.command==='declineBooking'
+    if(v.status!==(pay?'confirmed':'pending_review'))throw Error()
+    if(pay){
+     if(typeof b.ref!=='string'||!b.ref.trim()||b.ref.length>80)throw Error()
+     v.ref=b.ref.trim();v.paid=new Date().toISOString();v.paymentStatus='paid'
+    }
+    if(!decline&&!pay&&v.kind==='hire'&&one(`SELECT 1 FROM landing_requests WHERE kind='booking' AND json_extract(payload,'$.id')=? AND json_extract(payload,'$.kind')='hire' AND json_extract(payload,'$.status') IN ('confirmed','paid') AND json_extract(payload,'$.start')<? AND json_extract(payload,'$.end')>?`,v.id,v.end,v.start))throw Error()
+    v.status=pay?'paid':decline?'declined':'confirmed'
+    run('UPDATE landing_requests SET payload=? WHERE reference=?',JSON.stringify(v),id)
+    if(!decline)queue({id,action:pay?'payment':'accept',state:pay?'Paid':'Confirmed',buyer:'guest',seller:user.id,guestEmail:v.email,item:v.item,total:v.amount,hire:v.kind==='hire',deposit:v.kind==='sale'})
+   }else throw Error()
+   run('INSERT INTO audit(actor,action,target) VALUES(?,?,?)',user.email,b.command+(on?'':' off'),id+(b.command==='verifyPhoto'?' #'+(b.index+1):''))
+   db.exec('COMMIT')
+   return true
+  }catch{db.exec('ROLLBACK');return false}
+ }
+ function enrich(data,user){
+  const owners=new Map(all('SELECT l.id,p.role,p.verified,p.blocked,m.verified post,m.photos FROM listings l LEFT JOIN profiles p ON p.uid=l.owner LEFT JOIN moderation m ON m.id=l.id WHERE l.active=1').map(x=>[x.id,x]))
+  data.items=data.items.filter(x=>!owners.get(x.id)?.blocked).map(x=>{
+   const o=owners.get(x.id)
+   return o?{...x,verified:!!o.post,verifiedPhotos:o.photos||0,accountVerified:!!o.verified,role:o.role}:x
+  })
+  if(!user)return
+  data.profile={role:user.role,verified:!!user.verified,admin:user.admin}
+  const requests=all("SELECT * FROM landing_requests WHERE ? OR (kind='booking' AND lower(json_extract(payload,'$.email'))=?) ORDER BY rowid DESC",Number(user.admin),user.email).map(r=>({...JSON.parse(r.payload),reference:r.reference,created:r.created}))
+  for(const r of requests.filter(r=>['confirmed','paid'].includes(r.status))){
+   data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
+  }
+  if(user.admin)data.admin={
+   users:all('SELECT id,email,role,verified,blocked FROM users JOIN profiles ON id=uid ORDER BY users.rowid DESC'),
+   listings:all("SELECT l.id,l.active,u.email,json_remove(l.data,'$.photo') detail,m.verified,m.photos,m.removed FROM listings l JOIN users u ON u.id=l.owner LEFT JOIN moderation m ON m.id=l.id ORDER BY l.rowid DESC").map(({detail,...rest})=>({...JSON.parse(detail),...rest})),
+   orders:all("SELECT id,state,total,json_extract(data,'$.item.name') name FROM orders WHERE buyer<>seller ORDER BY rowid DESC"),
+   requests,audit:all('SELECT * FROM audit ORDER BY rowid DESC LIMIT 100'),
+   mail:all("SELECT key,attempts,sent,json_extract(event,'$.id') id,json_extract(event,'$.action') action FROM deliveries ORDER BY sent, rowid DESC LIMIT 100")
+  }
+ }
+ return {account,act,enrich,notify}
+}

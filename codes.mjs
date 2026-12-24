@@ -89,7 +89,7 @@ export async function notifyMarketplaceOrder(db,event){
   : action==='quote'?[buyer]
   : action==='accept'||action==='agree'?[buyer,seller]
   : action==='cancel'?[event.actor===buyer?seller:buyer]
-  : action==='payment'?[buyer]:[]
+  : action==='payment'?[buyer,seller]:[]
  const headings={
   order:'New marketplace request',
   quote:'Your quote is ready',
@@ -99,10 +99,17 @@ export async function notifyMarketplaceOrder(db,event){
   payment:'Payment marked as received by seller'
  }
  if(!headings[action]||!targets.length)return false
- const title=headings[action]
- const message=title+'\n\nReference: '+id+'\nItem: '+item+'\nStatus: '+state+'\n\nSign in at https://marveldriveautomart.com/marketplace to view the details.'
- const text=message+(action==='payment'?'\n\nThe seller recorded this payment. MarvelDrive has not independently verified a transfer.':'')
- const recipients=[...new Set(targets.map(uid=>db.prepare('SELECT email FROM users WHERE id=?').get(uid)?.email).filter(Boolean))]
+ const docs=['accept','agree','payment'].includes(action)
+ const base='https://marveldriveautomart.onrender.com/marketplace#'
+ const url=base+'doc/'+id
+ const title=headings[action]+(docs?(action==='payment'?' · Receipt':' · Invoice'):'')
+ const message=title+'\n\nReference: '+id+'\nItem: '+item+'\nStatus: '+state
+ const text=message+(docs?'\n'+(event.deposit?'Reservation deposit':'Total')+': KSh '+Number(event.total).toLocaleString('en-KE')+
+ '\n\nSign in with this email address to view or print your documents. Create an account with this address if needed.\nInvoice: '+url+
+ (event.hire?'\nHire contract: '+url+'/contract':'')+
+ (action==='payment'?'\nPayment receipt: '+url+'/paid\n\nThe seller recorded this payment. MarvelDrive has not independently verified a transfer.':'')
+ :'\n\nOrders: '+base+'orders')
+ const recipients=[...new Set(targets.filter(uid=>!event.recipient||uid===event.recipient).map(uid=>uid==='guest'?event.guestEmail:db.prepare('SELECT email FROM users WHERE id=?').get(uid)?.email).filter(Boolean))]
  if(!recipients.length)return false
  const outcomes=await Promise.all(recipients.map(async email=>{
   try{

@@ -102,7 +102,7 @@ else if((b.action==='accept'&&o.seller===uid&&o.state==='Requested')||(b.action=
 else if(b.action==='payment'&&o.state==='Confirmed'&&uid===o.seller){state='Paid';ref=clean(b.ref,80);paid=new Date().toISOString()}
 else fail('Action unavailable.')
 result=await sql(`UPDATE orders SET state=?,total=?,paid=?,ref=? WHERE id=? AND state=? AND NOT EXISTS(SELECT 1 FROM orders other WHERE other.item=? AND other.id<>? AND other.state IN ('Confirmed','Paid') AND (?=0 OR (?=1 AND other.start<? AND other.end>?)))`,state,total,paid,ref,o.id,o.state,o.item,o.id,state==='Confirmed'?item.g:-1,state==='Confirmed'?item.g:-1,o.end,o.start).run()
-if(!item.demo)mailEvent={id:o.id,buyer:o.buyer,seller:o.seller,actor:uid,action:b.action,item:item.name,state}
+if(!item.demo)mailEvent={id:o.id,buyer:o.buyer,seller:o.seller,actor:uid,action:b.action,item:item.name,state,total,hire:item.g===1}
 }
 }
 if(!result.meta.changes)fail('Unavailable or overlapping dates. Refresh and try again.')

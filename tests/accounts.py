@@ -42,7 +42,7 @@ try:
   photo.set_input_files(dict(name='broken.jpg',mimeType='image/jpeg',buffer=b'broken'))
   p.wait_for_selector('text=Unable to read this photo')
   photo.set_input_files(['src/showroom.png','src/prado.webp'])
-  p.wait_for_selector('text=2 / 8 photos ready')
+  p.wait_for_selector('text=2 / 20 photos ready')
   listing.get_by_text('Set cover').click()
   listing.locator('[name=video]').fill('https://youtu.be/abcdefghijk')
   p.click('#nextListing')
@@ -69,7 +69,7 @@ try:
    p.click('#nextListing')
    if title=='Spare parts':
     photo.set_input_files(['src/showroom.png','src/prado.webp'])
-    p.wait_for_selector('text=2 / 8 photos ready')
+    p.wait_for_selector('text=2 / 20 photos ready')
    p.click('#nextListing')
    p.click('#nextListing')
    listing.locator('.choices').wait_for(state='visible')

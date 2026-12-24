@@ -126,7 +126,8 @@ test('real marketplace orders notify the correct accounts only after successful 
  await call('buyer',{action:'payment',id,ref:'test'},400)
  assert.equal(emails.length,before)
  await call('seller',{action:'payment',id,ref:'test'})
- assert.equal(emails.length,before+1)
+ assert.equal(emails.length,before+2)
+ assert(emails.slice(-2).every(m=>m.text.includes('/contract')&&m.text.includes('/paid')&&m.text.includes('Invoice:')))
  assert.match(emails.at(-1).text,/not independently verified a transfer/)
  assert.deepEqual(events.map(e=>e.action),['order','accept','payment'])
 

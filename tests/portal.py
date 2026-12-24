@@ -1,0 +1,69 @@
+"""Run after node build.mjs. Uses an isolated SQLite database and no outbound mail."""
+import base64,os,subprocess,time
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+url='http://127.0.0.1:4769'
+env=dict(os.environ,RENDER='',NODE_ENV='test',TEST_SMTP_PORT='',RESEND_API_KEY='',SMTP_PASS='',DB_PATH=':memory:',PORT='4769',MARVELDRIVE_ADMIN_EMAIL='owner@example.test')
+proc=subprocess.Popen(['node','server.mjs'],env=env)
+try:
+ with sync_playwright() as pw:
+  browser=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+  admin,seller,buyer,guest=[browser.new_context(viewport={'width':390,'height':850}) for i in range(4)]
+  def call(c,data=None,status=200,path='/api'):
+   r=c.request.post(url+path,data=data,headers={'Origin':url,'X-Listing-Media':'gallery'}) if data else c.request.get(url+path)
+   assert r.status==status,(r.status,r.text()[:200])
+   return r.json()
+  def register(c,name,role):
+   return call(c,dict(action='signup',email=name+'@example.test',password='Example-test-123',role=role))
+  assert register(admin,'owner','Client')['profile']['admin']
+  assert not register(seller,'seller','Dealer')['profile']['admin']
+  register(buyer,'buyer','Hirer')
+  img=base64.b64encode(Path('src/prado.webp').read_bytes()).decode()
+  listing=dict(action='list',g=1,photo=[img]*20,price=4500,city='Nairobi',name='Toyota Prado',info='Self drive',contact='Test dealer',verified=True)
+  item=call(seller,listing)['items'][0]
+  assert not item['verified'] and not item['verifiedPhotos'] and item['photoCount']==20
+  lid=item['id']
+  assert guest.request.get(url+'/photo/'+lid+'/19').ok
+  def act(command,id=lid,enable=True,**fields):
+   return call(admin,dict(action='admin',command=command,id=id,enable=enable,**fields))
+  call(seller,dict(action='admin',command='verifyPost',id=lid,enable=True),403)
+  accounts=act('verifyPost')['admin']['users']
+  uid=next(x['id'] for x in accounts if x['role']=='Dealer')
+  act('verifyAccount',uid)
+  act('verifyPhoto',index=19)
+  public=call(guest)
+  assert 'admin' not in public and public['items'][0]['verifiedPhotos']==1<<19 and public['items'][0]['accountVerified']
+  act('remove')
+  assert guest.request.get(url+'/photo/'+lid).status==404
+  act('remove',enable=False)
+  order=call(buyer,dict(action='order',id=lid,start='2090-01-04',end='2090-01-07',customer='Test',phone='test',notes='Pickup'))['orders'][0]['id']
+  call(seller,dict(action='accept',id=order))
+  call(seller,dict(action='payment',id=order,ref='EXAMPLE'))
+  booking=call(guest,dict(name='Test',email='buyer@example.test',phone='0712345678',payment='mpesa',kind='hire',id='v8',start='2090-01-04',end='2090-01-07'),201,'/api/landing/bookings')['reference']
+  act('confirmBooking',booking)
+  act('recordPayment',booking,ref='TEST')
+  assert len(call(admin)['admin']['mail'])==8
+  assert not call(guest)['orders']
+  page=admin.new_page()
+  page.set_default_timeout(9000)
+  page.goto(url+'/marketplace#admin')
+  page.wait_for_selector('.console')
+  page.screenshot(path='/tmp/overview.png')
+  for tab in ['Accounts','Listings','Bookings','Email','Activity']:
+   page.click('a[href="#admin/'+tab+'"]')
+   page.wait_for_selector('.reviewRow')
+   assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),tab
+  page=buyer.new_page()
+  page.set_default_timeout(9000)
+  for ref in [order,booking]:
+   for kind in ['','/contract','/paid']:
+    page.goto(url+'/marketplace#doc/'+ref+kind)
+    page.wait_for_function("label=>document.querySelector('.receipt h2')?.textContent.includes(label)",arg={'':'Invoice','/contract':'hire agreement','/paid':'receipt'}[kind])
+    page.wait_for_function("()=>document.querySelector('.water')?.naturalWidth>0")
+    if kind=='/contract':page.pdf(path='/tmp/contract.pdf',format='A4')
+  act('block',uid)
+  assert call(seller)['guest']
+  print('Admin rights, moderation, private documents, gallery, payment queue and mobile tabs passed')
+finally:
+ proc.terminate()
+ proc.wait()
