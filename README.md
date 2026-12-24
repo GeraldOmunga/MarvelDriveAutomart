@@ -20,3 +20,27 @@ send notification to the existing company mailbox if email is available. They
 never initiate payment or mark any request paid. The ID/reference field is not
 transmitted or persisted. Requests are in the landing_requests table. Homepage
 assets reference the supplied public Base44 media URLs.
+
+## Production email (Resend)
+Set `RESEND_API_KEY` as a secret on the MarvelDrive Render web service and
+`EMAIL_FROM` to `MarvelDrive Automart <noreply@marveldriveautomart.com>`.
+Use a sending-access key restricted to the verified `marveldriveautomart.com`
+domain. Do not reuse or disclose Estanovah's API key. The sender defaults to
+the same verified root domain; `info@marveldriveautomart.com` remains the
+reply-to and public-enquiry recipient. SMTP is used only if no Resend key is
+configured (the existing SMTP_PASS can remain). Resend rejections never fall
+back to SMTP. A provider-accepted email is not proof of inbox delivery.
+
+Account verification, recovery, and stored website booking/enquiry alerts
+use the same transport. Real authenticated marketplace orders notify the
+seller of a new request, the buyer of quotes and seller-recorded payments,
+both parties on confirmation, and the other party on cancellation.
+Illustrative sample orders do not send notifications. Public booking
+requests remain pending review; they do not confirm a booking or collect
+payment. Payment status reported by a seller is not an independently
+verified transfer. Notification failures do not roll back stored requests
+or orders; marketplace delivery is best-effort (no persistent retry queue).
+
+Run `npm run test:mail` to test the mail transport and marketplace
+notification flows with simulated Resend responses and an isolated in-memory
+database. This suite never sends real emails.
