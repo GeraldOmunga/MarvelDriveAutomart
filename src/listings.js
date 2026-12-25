@@ -16,8 +16,7 @@ function reviewId(value){
 }
 function listingTools(x){
  const photos=x.photoCount>1?'<div class="photoStrip">'+Array.from({length:x.photoCount},(_,i)=>{
-  const seal=x.verifiedPhotos&(1<<i)?badge('photo'):''
-  return `<button type="button" aria-label="Photo ${i+1}" onclick="selectPhoto(this)"><img loading="lazy" alt="" src="/photo/${x.id}/${i}">${seal}</button>`
+  return `<button type="button" aria-label="Photo ${i+1}" onclick="selectPhoto(this)"><img loading="lazy" alt="" src="/photo/${x.id}/${i}"></button>`
  }).join('')+'</div>':''
  return photos+'<div class="listingLinks">'+(route!=='listing/'+x.id?link('listing/'+x.id,'View listing'):'')+
  (x.video?'<a target="_blank" rel="noopener" href="https://youtu.be/'+e(x.video)+'">▶ Watch review</a>':'')+
@@ -173,5 +172,59 @@ function listingIcon(name,size=18){return '<svg aria-hidden="true" width="'+size
 function selectPhoto(button){
  const frame=button.closest('article').querySelector('.coverFrame')
  frame.querySelector('img').src=button.firstChild.src
- frame.querySelector('span').innerHTML=button.querySelector('.verifiedSeal')?badge('photo'):''
+}
+
+const hireFields={provider:'Hirer legal name and contact',plate:'Registration',cover:'Insurance, expiry and excess',deposit:'Deposit and refund deadline',usage:'Fuel, mileage, territory and extra charges',handover:'Collection, return and late charges',cancel:'Cancellation and refund policy'}
+function editHire(id){
+ const x=db.items.find(x=>x.mine&&x.g===1&&x.id===id)
+ if(!x)return
+ popup('Hire details',`<form class="form" data-action="hireTerms" data-id="${id}">
+ <p class="wide">Updates apply to future requests. Changing the model or registration resets listing and photo verification. Post a different vehicle separately.</p>
+ <label>Make, model and year<input required maxlength="65" name="name" value="${e(x.name)}"></label>
+ <label>Daily rate (KSh)<input required type="number" min="1" max="1000000000" name="price" value="${x.price}"></label>
+ ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${e(x.terms?.[k])}"></label>`).join('')}
+ <button class="btn wide">Save hire details</button></form>`)
+}
+function driverButton(id,driver){
+ return btn('driverCheck',id,driver?'Review driver check':'Verify driver','btn outline')
+}
+function checkDriver(id){
+ const o=db.admin.orders.find(x=>x.id===id)||db.orders.find(x=>x.id===id)
+ if(!o)return
+ popup('Driver verification',`<form class="form" data-action="driverCheck" data-id="${e(id)}">
+ <p class="wide">${e(o.customer)} · ${e(o.phone)}<br>Return by ${e(o.end)}. Check the original ID, phone and driving licence against this booking before confirming.</p>
+ <label>Licence last four<input required name="suffix" pattern="[A-Za-z0-9]{4}" maxlength="4" value="${e(o.driver?.suffix)}"></label>
+ <label>Licence expiry<input required type="date" name="expiry" min="${e(o.end)}" value="${e(o.driver?.expiry)}"></label>
+ <button class="btn wide">Confirm driver verified</button></form>
+ ${o.driver?btn('revokeDriver',id,'Revoke verification','btn outline'):''}`)
+}
+function documentWatermark(){
+ return '<div class="documentMark" aria-hidden="true"><img class="water" src="/logo.png" alt="" loading="eager"><strong>MARVELDRIVE AUTOMART</strong></div>'
+}
+function agreement(x,o){
+ const rental=!!o,d=o?.driver,t=x.terms||{},blank='____________________'
+ const line=(k,v)=>'<div class="row"><span>'+e(k)+'</span><b>'+e(v||blank)+'</b></div>'
+ const draft=rental&&!d
+ const ref=(rental?'HIRE-'+o.id:'LIST-'+x.id)
+ const back=adminPortal?(rental?'admin/Billing':'admin/Listings'):(rental?'orders':'sell')
+ main.innerHTML=`<section><div class="row noPrint">${link(back,'← Back')}${btn('print','',draft?'Print draft':'Print / Save PDF')}</div>
+ <div class="receipt agreement">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
+ ${heading(rental?'Vehicle hire agreement':'Vehicle listing agreement')}
+ <small>${e(ref)} · ${x.demo?'DEMO ONLY':draft?'DRAFT · DRIVER CHECK PENDING · DO NOT SIGN':'FOR SIGNATURE'}</small>
+ <p>${rental?'The Hirer supplies the vehicle to the Client below. For third-party vehicles, MarvelDrive Automart facilitates the booking.':'MarvelDrive Automart (info@marveldriveautomart.com) and the vehicle owner or authorised provider (Hirer) agree to advertise this vehicle.'}</p>
+ ${line('Hirer',t.provider||x.contact)}${line('Vehicle',x.name)}${line('Registration',t.plate)}
+ ${line('Daily rate',cash(rental?o.total/o.qty:x.price))}
+ ${rental?line('Client and phone',o.customer+' · '+o.phone)+line('Driver check',d?'Verified '+d.checked.slice(0,10)+' · Licence ••••'+d.suffix+' · Expires '+d.expiry:'Pending verification')+line('Collection / return',o.start+' → '+o.end)+line('Hire total',o.qty+' days · '+cash(o.total)+(o.paid?' · Paid':' · Outstanding'))+line('Booking notes',o.notes):line('Listing period', 'From signing until written withdrawal')+line('Platform fee and settlement',null)}
+ ${Object.entries(hireFields).slice(2).map(([k,label])=>line(label,t[k])).join('')}
+ <h3>${rental?'Vehicle use and return':'Listing and bookings'}</h3>
+ <p>The Hirer confirms authority to rent this vehicle and must maintain registration, roadworthiness and insurance for paid hire. Both parties must agree in writing to changes after signing.</p>
+ ${rental?`<p>Before release, check the driver’s licence and cover. Record fuel, odometer, keys, photos and existing damage at handover and return. Only approved insured drivers may drive. No subletting, racing, unlawful or impaired use. Agree extensions in writing before return.</p>
+ <p>In an incident, stop safely, obtain help, notify the Hirer promptly and follow police and insurer requirements. The Hirer arranges assistance. The Client pays agreed charges and documented losses caused by misuse or negligence, less insurance recoveries. Ordinary wear and pre-existing defects remain the Hirer’s responsibility. Itemise deductions and refund the deposit balance by the agreed deadline.</p>`:
+ `<p>The Hirer authorises publication of photos, description and rates, must keep availability current and must disclose defects. MarvelDrive will record requests and facilitate contact. Each rental requires a separate Hirer–Client agreement. Edits apply only to future requests.</p>
+ <p>The payment collector must document payments and refunds, deduct only agreed charges and settle by the agreed deadline. Either party may end the listing by written notice. MarvelDrive may suspend unsafe or inaccurate listings. Honour existing bookings or arrange refunds and notify affected clients.</p>`}
+ <p>Protect personal data and use it only for lawful booking, verification and claims purposes. Raise disputes directly before seeking legal remedies. Mandatory rights remain intact.</p>
+ ${line('Governing law and forum',null)}
+ <small>Complete blanks before signing. Each party keeps a copy. Printing does not sign this agreement.</small>
+ ${line('Hirer · signature and date',null)}${line((rental?'Client':'MarvelDrive representative')+' · signature and date',null)}
+ </div></section>`
 }

@@ -1,7 +1,5 @@
 .verifiedSeal{display:inline-block;width:20px;height:20px;vertical-align:middle;flex:none;filter:drop-shadow(0 1px 2px #06192960)}
 .photoStrip button,.coverFrame,.inspect>div{position:relative}
-.photoStrip .verifiedSeal,.coverFrame .verifiedSeal,.inspect .verifiedSeal{position:absolute;right:7px;top:7px;pointer-events:none}
-.coverFrame .verifiedSeal{width:28px;height:28px}
 .metrics,.reviewGrid,.inspect{display:grid;gap:16px;margin:20px 0;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
 .metrics{grid-template-columns:repeat(4,minmax(0,1fr))}
 .metrics>div,.desk,.profileCard,.reviewRow{border:1px solid #283947;border-radius:18px;background:linear-gradient(135deg,#132330,#0e151f);padding:clamp(14px,2vw,26px);overflow-wrap:anywhere}
@@ -19,11 +17,10 @@ main .tabs{padding:10px;background:#0d1620;border:1px solid #243240;border-radiu
 main .tabs a{padding:10px 14px;border-radius:10px;background:transparent;color:#b8c7d9;border:1px solid transparent;font-weight:650}
 main .tabs a:hover{background:#112a36;border-color:#226071;color:white}
 main .tabs a.active{background:#00d4f5;color:#03171e;box-shadow:0 3px 20px #00d4f522}
-.receipt .water{z-index:0;opacity:.13}.receipt>*:not(.water){position:relative;z-index:1}
 .receipt .row{gap:10px;overflow-wrap:anywhere}.receipt h2,.receipt h3{color:#102c42}
 .receipt p{color:#284457;line-height:1.55;margin:12px 0}.receipt small{overflow-wrap:anywhere}
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}main .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}main .tabs a{white-space:nowrap}.reviewRow{padding:16px}}
-@media print{.receipt{padding:8mm;font-size:11pt}.receipt .row{padding:6px 0;break-inside:avoid}.receipt .water{position:fixed}.receipt h2{font-size:24pt;margin:10px 0}.receipt p{break-inside:avoid}}
+@media print{.receipt{padding:8mm;font-size:11pt}.receipt .row{padding:6px 0;break-inside:avoid}.receipt h2{font-size:24pt;margin:10px 0}.receipt p{break-inside:avoid}}
 @media print{
  @page{size:A4;margin:12mm}
  body,main,main>section{padding:0!important;margin:0!important;min-height:0!important}
@@ -152,3 +149,20 @@ main .tabs a.active{background:#00d4f5;color:#03171e;box-shadow:0 3px 20px #00d4
  .menuOpen #sections b{display:none}
  .console .desk .btn{width:100%}
 }
+.agreement .row{gap:8px;padding:7px 0;break-inside:avoid;overflow-wrap:anywhere}
+.agreement .row b{max-width:65%;text-align:right}
+.agreement p{overflow-wrap:anywhere}
+@media print{
+ .receipt.agreement{padding:0;font:10pt/1.25 Arial,sans-serif;overflow:visible}
+
+ .agreement .row{padding:4px 0}
+ .agreement h2,.agreement h3{font-size:15pt;margin:8px 0}
+ .agreement p{margin:6px 0}
+ .agreement .row:nth-last-child(-n+2){padding-top:18px}
+}
+
+.receipt .documentMark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:none;opacity:.16;z-index:0;user-select:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.receipt .documentMark .water{position:static;width:70%;height:auto;max-height:42%;opacity:1;z-index:auto;transform:none}
+.documentMark strong{font:bold clamp(12px,3vw,26px) Arial,sans-serif;letter-spacing:.13em;color:#164568}
+.receipt>*:not(.documentMark){position:relative;z-index:1}
+@media print{.receipt .documentMark{position:fixed;inset:0}.documentMark strong{font-size:20pt}}

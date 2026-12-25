@@ -178,7 +178,7 @@ article{overflow-wrap:anywhere}
 <a href="#sell" class="list" aria-label="List a vehicle, part or service"><svg aria-hidden="true" class="lucide lucide-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="M12 5v14" /> </svg>List a vehicle</a>
 <button id="menu" aria-label="Menu">☰</button></div></header>
 <main id="main"></main>
-<a class="accent" href="/privacy">Privacy and marketplace terms</a><footer id="contact" class="market-footer"><div class="footer-grid">
+<a class="accent noPrint" href="/privacy">Privacy and marketplace terms</a><footer id="contact" class="market-footer"><div class="footer-grid">
 <div class="footer-brand"><a href="/"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a><p>Your all-in-one automotive marketplace for buying, hiring, importing, repairing and upgrading vehicles in Kenya.</p></div>
 <div class="footer-explore"><h3>Explore</h3><a href="/">Home</a><a href="#home">Marketplace</a><a href="#0">Cars for sale</a><a href="#1">Car hire</a><a href="#2">Importation</a><a href="#3">Spare parts</a><a href="#sell">Seller centre</a><a href="#orders">My orders</a><a href="#help">Emergency assistance</a></div>
 <div class="footer-contact"><h3>Contact us</h3><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><div class="address"><strong>Office address</strong><p>Suite 808, Applewood Adams, Ngong Road, Nairobi, Kenya</p><a class="accent" href="https://maps.app.goo.gl/ptX8MfPrk13wFChZ8" target="_blank" rel="noopener noreferrer">Get directions ↗</a></div><div class="address"><strong>Postal address</strong><p>AppleWood Adams, P.O. Box 1233 Ngong Rd, Nairobi</p></div></div>
@@ -285,7 +285,7 @@ function collection(){
 function card(x){
 const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
 const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
-return `<article>${x.hasPhoto?'<div class="coverFrame"><img class="studio" alt="Listing photo" src="/photo/'+x.id+'"><span>'+(x.verifiedPhotos&1?badge('photo'):'')+'</span></div>':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${x.pending?"Pending review · ":""}${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))} ${x.verified?badge('post'):''}</h3>${x.role?'<small>'+e(x.role)+' '+(x.accountVerified?badge('account')+' Verified account':'')+'</small>':''}${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.stock!=null?'<p>'+x.stock+' in stock</p>':''}${toolsFor(x)}${x.mine?btn('hide',x.id,'Withdraw listing','btn outline'):x.stock===0?'Out of stock':sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
+return `<article>${x.hasPhoto?'<div class="coverFrame"><img class="studio" alt="Listing photo" src="/photo/'+x.id+'"></div>':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${x.pending?"Pending review · ":""}${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))}</h3>${x.role?'<small class="accountIdentity">'+e(x.role)+' '+(x.accountVerified?badge('account')+' Verified account':'')+'</small>':''}${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.stock!=null?'<p>'+x.stock+' in stock</p>':''}${toolsFor(x)}${x.mine?(x.g===1?btn('editHire',x.id,'Edit hire details','btn outline')+link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+btn('hide',x.id,'Withdraw listing','btn outline'):x.stock===0?'Out of stock':sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
 }
 let displayLimit=24
 const facets=['city','fuel','gear','condition','role','hire']
@@ -482,6 +482,7 @@ function order(x){
 let rental=x.g===1
 const booked=db.busy.filter(b=>b.item===x.id).map(b=>b.start+' to '+b.end)
 popup(e(x.name),`<p class="sub">${x.demo?'Demo only. Use fictitious contact details. No fulfilment.':'Your contact details will be visible to the provider. Arrange payment directly after confirmation.'}</p>
+${rental&&x.terms?['deposit','usage','handover','cancel'].map(k=>'<p><b>'+hireFields[k]+'</b> · '+e(x.terms[k])+'</p>').join(''):''}
 ${rental&&booked.length?'Unavailable '+booked.join(', '):''}<form data-action="order" data-id="${x.id}" class="form">${field('Customer name','customer','maxlength="80"')}${field('Phone','phone','type="tel" maxlength="30" minlength="7"')}
 ${rental||x.g>=4&&x.g!==11?field(rental?'Pickup date':'Preferred date','start','type="date" min="'+today()+'"'):''}
 ${rental?field('Return date','end','type="date"'):''}${[3,11].includes(x.g)?field('Quantity','qty','type="number" min="1" max="100" value="1"'):''}
@@ -515,25 +516,19 @@ return `<article><small>${demo(o.item)}${o.company?'Direct booking':o.selling?'I
 }
 function documentView(){
 const [,id,kind='']=route.split('/'),paid=kind==='paid',contract=kind==='contract',o=db.orders.find(x=>x.id===id)
+if(kind==='listing'){
+ const x=db.items.find(v=>v.id===id&&v.mine)||db.admin?.listings.find(v=>v.id===id)
+ if(x?.g===1)return agreement(x)
+}
 if(!o||!['','contract','paid'].includes(kind)||contract&&o.item.g!==1||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
+if(contract)return agreement(o.item,o)
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
-main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${adminPortal?link('admin/Billing','← Billing'):link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${ '<img class="water" src="/logo.png" alt="">' }<div class="brand">${$('.brand').innerHTML}</div>
-${heading((o.item.demo?'DEMO · ':'')+(contract?'Vehicle hire agreement':paid?'Payment receipt':'Invoice'))}<small>${contract?'HIRE':paid?'RCT':'INV'}-${id}</small>
-${contract?line('Pickup',o.start)+line('Return',o.end)+line('Hirer contact',o.phone):''}
+main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${adminPortal?link('admin/Billing','← Billing'):link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
+${heading((o.item.demo?'DEMO · ':'')+(paid?'Payment receipt':'Invoice'))}<small>${paid?'RCT':'INV'}-${id}</small>
+
 ${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
 ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
 
-${contract?`<h3>Hire terms & handover</h3>
-<p>Booking notes · ${e(o.notes)}</p>
-<p>The provider supplies the vehicle described above for the dates and daily rate shown. The hirer agrees to pay the stated hire charge and return the vehicle at the agreed time and place. Both parties should record the vehicle condition and agree on the following before signing.</p>
-${line('Registration / authorised driver','__________________________')}
-${line('Pickup & return times / location','__________________________')}
-${line('Deposit / refund terms','__________________________')}
-${line('Fuel, mileage & condition','__________________________')}
-${line('Insurance / excess / damage terms','__________________________')}
-${line('Provider name, signature & date','__________________________')}
-${line('Hirer signature & date','__________________________')}
-<small>Generated for signature. Booking confirmation alone does not sign this agreement.</small>`:''}
 <p style="margin-top:18px">${o.item.demo?'SAMPLE ONLY · No funds transferred.':o.paid?'Payment recorded.':'Awaiting payment to seller.'}</p><small>Marketplace record · Not a KRA tax invoice</small></div></section>`
 }
 async function api(body){
@@ -591,6 +586,8 @@ async function preparePhoto(file){
 document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
 if(f.classList.contains('access'))return authenticate(f,b)
 if(f.id==='locate'){area=b.area.trim();preferred=b.when;location.hash=b.service;return}
+if(f.dataset.action==='order')b.version=db.items.find(x=>x.id===f.dataset.id)?.version||''
+if(f.dataset.action==='driverCheck')return send({...b,action:'admin',command:'driverCheck',enable:true,id:f.dataset.id})
 if(f.dataset.action==='list')return advanceListing(f)
 for(let k of ['qty','g','price','total','stars','km','cost'])if(k in b)b[k]=Number(b[k])
 send({...b,action:f.dataset.action,id:f.dataset.id})}
@@ -604,6 +601,9 @@ if(act==='stk'){
  if(confirm('Request M-Pesa payment of '+cash(order.total)+' on '+order.phone+'?'))return send({action:act,id})
  return
 }
+if(act==='editHire')return editHire(id)
+if(act==='driverCheck')return checkDriver(id)
+if(act==='revokeDriver')return send({action:'admin',command:'driverCheck',id,enable:false})
 if(act==='logout')return send({action:'logout'})
 if(act==='reveal'){
  const input=el.previousElementSibling
@@ -622,7 +622,11 @@ if(act==='slide'){slide=(slide+(el.dataset.step==='back'?2:1))%3;$('#slides').in
 if(act==='details'){const x=db.items.find(x=>x.id===id);return popup(e(x.name),'<p class="sub">'+e(x.info)+'</p><h3>'+cash(x.price)+'</h3><p class="sub">Sample listing · for demonstration only</p>'+link(0,'Browse vehicles','btn'))}
 if(act==='vehicle')return vehicleForm()
 if(act==='service')return serviceForm(id)
-if(act==='print')return window.print()
+if(act==='print'){
+ const logo=$('.receipt .water')
+ if(!logo)return
+ return logo.decode().then(()=>window.print()).catch(()=>report(Error('Watermark could not load. Refresh and retry.')))
+}
 if(act==='refresh')return send()
 if(db.guest&&act==='order')return popup('Sign in to continue',loginPanel())
 if(act==='order')return order(db.items.find(x=>x.id===id))

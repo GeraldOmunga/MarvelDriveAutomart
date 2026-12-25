@@ -12,6 +12,17 @@ import worker from './dist/server/index.js'
 const production=!!process.env.RENDER
 const persistent=!production||existsSync('/var/data')
 process.env.DB_PATH=production?(persistent?'/var/data/market.sqlite':':memory:'):(process.env.DB_PATH||'market.sqlite')
+// Keep a verified, private pre-migration copy on the persistent disk once per release.
+if(production&&persistent&&existsSync(process.env.DB_PATH)){
+ const {execFileSync}=await import('node:child_process')
+ const {writeFileSync}=await import('node:fs')
+ const marker='/var/data/.inventory-v1-snapshot'
+ if(!existsSync(marker)){
+  execFileSync(process.execPath,['backup.mjs','/var/data/backups'],{stdio:'inherit'})
+  writeFileSync(marker,'snapshot complete',{mode:0o600})
+  console.log('Pre-migration snapshot verified')
+ }
+}
 const {db,DB}=await import('./db.mjs')
 db.exec(`PRAGMA journal_mode=WAL;
 CREATE TABLE IF NOT EXISTS users(id TEXT PRIMARY KEY,email TEXT UNIQUE,salt TEXT,hash BLOB);
@@ -192,6 +203,26 @@ http.createServer(async(req,res)=>{
  db.prepare('INSERT OR REPLACE INTO collection(uid,listing,kind) VALUES(?,?,?)').run(uid,b.id,b.kind)
  db.prepare("DELETE FROM collection WHERE rowid IN (SELECT rowid FROM collection WHERE uid=? AND kind='recent' ORDER BY rowid DESC LIMIT -1 OFFSET 12)").run(uid)
  }
+ }else if(b.action==='hireTerms'){
+ const owner=staff.account(uid)
+ if(!owner||owner.blocked)return error(403,'Sign in to manage your vehicle.')
+ const row=db.prepare("SELECT data FROM listings WHERE id=? AND owner=? AND active=1").get(String(b.id),uid)
+ const item=row&&JSON.parse(row.data)
+ if(item?.g!==1)return error(400,'Choose your active hire listing.')
+ const terms={}
+ for(const key of ['provider','plate','cover','deposit','usage','handover','cancel']){
+  if(typeof b[key]!=='string'||!b[key].trim()||b[key].length>120)return error(400,'Complete the hire details.')
+  terms[key]=b[key].trim()
+ }
+ if(typeof b.name!=='string'||!b.name.trim()||b.name.length>65||!Number.isSafeInteger(b.price)||b.price<1||b.price>1e9)return error(400,'Check model and daily rate.')
+ const changed=item.name!==b.name.trim()||item.terms?.plate!==terms.plate
+ Object.assign(item,{name:b.name.trim(),price:b.price,terms,version:randomBytes(12).toString("hex")})
+ db.exec('BEGIN IMMEDIATE')
+ try{
+  db.prepare('UPDATE listings SET data=? WHERE id=? AND owner=?').run(JSON.stringify(item),b.id,uid)
+  if(changed)db.prepare('UPDATE moderation SET verified=0,photos=0 WHERE id=?').run(b.id)
+  db.exec('COMMIT')
+ }catch(err){db.exec('ROLLBACK');throw err}
  }else if(b.action==='profile'){
  if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
  db.prepare('UPDATE profiles SET role=?,verified=0 WHERE uid=? AND role<>?').run(b.role,uid,b.role)
@@ -241,7 +272,7 @@ http.createServer(async(req,res)=>{
  data.mpesa=payments.enabled
  const latest=db.prepare('SELECT state FROM stk WHERE invoice=? ORDER BY rowid DESC LIMIT 1')
  for(const o of [...data.orders,...(data.admin?.orders||[])])o.checkout=latest.get(o.id)?.state
- return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
+ return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'private, no-store'}).end(JSON.stringify(data))
  }
  res.writeHead(result.status,Object.fromEntries(result.headers))
  res.end(Buffer.from(await result.arrayBuffer()))

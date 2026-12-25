@@ -1,6 +1,6 @@
 # MarvelDrive Automart release review
 
-**Hold production release.** The upgrade is on production-upgrade. The existing Render service uses main, one instance, /var/data, npm run build, npm start, and /health. Automatic deploys are off. The recoverable source baseline is 206d4c072441bcc404342e121801257fbc679dc0. Production records, secrets, disk contents and payment history were not accessed. No production backup was taken.
+Release authorised by the owner. M-Pesa remains opt-in and requires independent provider validation. Verification seals appear on accounts only. Listing and photo approvals are internal publication controls. Agreements, invoices and receipts share a printable logo and text watermark. The existing Render service uses main, one instance, /var/data, npm run build, npm start, and /health. Automatic deploys are off. The recoverable source baseline is a2cc06dbac52bfe26bb2b09a78bf932e31394561. At first production startup with an existing database the application creates and integrity-checks a private SQLite copy on the mounted disk before schema updates. Confirm the snapshot log and arrange separate off-host backups.
 
 ## Implementation checklist
 
