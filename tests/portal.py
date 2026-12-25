@@ -33,6 +33,7 @@ try:
   assert call(admin,login,path='/admin/api')['admin']
   assert not register(seller,'seller','Hirer')['profile']['admin']
   register(buyer,'buyer','Client')
+  call(buyer,dict(action='contact',fullName='Sample Customer',mobile='0712345678'))
   img=base64.b64encode(Path('src/prado.webp').read_bytes()).decode()
   listing=dict(action='list',g=1,photo=[img]*20,price=4500,city='Nairobi',name='Toyota Prado',info='Self drive',contact='Test dealer',verified=True)
   item=call(seller,listing)['items'][0]
@@ -92,6 +93,12 @@ try:
   ownerpage.close()
   order=call(buyer,dict(action='order',id=lid,start='2090-01-04',end='2090-01-07',customer='Test',phone='0712345678',notes='Pickup'))['orders'][0]['id']
   call(seller,dict(action='accept',id=order))
+  assert call(buyer)['orders'][0]['customer']=='Sample Customer'
+  endpoint=url+'/api?id='+order+'&document='
+  assert guest.request.get(endpoint+'invoice').status==403
+  assert buyer.request.get(endpoint+'receipt').status==404
+  assert admin.request.get(endpoint+'invoice').status==404
+  assert seller.request.get(endpoint+'invoice').body().startswith(b'%PDF')
   call(seller,dict(action='payment',id=order,ref='EXAMPLE'),403)
   fee=dict(action='admin',command='commission',enable=True,id=order,amount=300,ref='Agreement 1')
   call(admin,fee,400,path='/admin/api')
@@ -111,7 +118,8 @@ try:
   booking=legacy('MD-BK-TEST01')
   act('confirmBooking',booking)
   act('recordPayment',booking,ref='TEST')
-  assert len(call(admin,path='/admin/api')['admin']['mail'])==8
+  from collections import Counter
+  assert Counter(m['action'] for m in call(admin,path='/admin/api')['admin']['mail'])==dict(account=1,order=2,accept=4,payment=4)
   assert not call(guest)['orders']
   denied=seller.new_page()
   denied.goto(url+'/admin')
@@ -194,6 +202,14 @@ try:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
   page=buyer.new_page()
   page.set_default_timeout(9000)
+  with page.expect_download() as result:
+   page.goto(url+'/marketplace#doc/'+order+'/paid?download=1')
+  assert result.value.suggested_filename.endswith('.pdf')
+  assert result.value.path().read_bytes().startswith(b'%PDF')
+  for kind in ['receipt','agreement','invoice']:
+   pdf=buyer.request.get(endpoint+kind)
+   assert pdf.status==200 and pdf.body().startswith(b'%PDF')
+   Path('/tmp/proof-'+kind+'.pdf').write_bytes(pdf.body())
   page.goto(url+'/marketplace#agreements')
   page.evaluate("window.print=()=>window.quickPrinted=true")
   page.click('[data-act=printHire][data-id="'+order+'"]')

@@ -1,3 +1,4 @@
+import {documentFor,makePDF} from './documents.mjs'
 import {sourcing} from "./src/landing/catalog.js"
 import {administration,roles} from './administration.mjs'
 import {challenges,mailReady,notifyLandingRequest} from './codes.mjs'
@@ -40,6 +41,11 @@ function limited(key,max){
  const count=(attempts.get(key)||0)+1
  attempts.set(key,count)
  return count>max
+}
+function contact(b){
+ const name=typeof b.fullName==='string'?b.fullName.trim():''
+ const phone=String(b.mobile||'').replace(/[ ()-]/g,'').replace(/^0/,'+254')
+ return name.length>=2&&name.length<=80&&!/[\x00-\x1f]/.test(name)&&/^\+254[17]\d{8}$/.test(phone)?[name,phone]:null
 }
 const landing=createLandingHandler({db,persistent,production,notify:notifyLandingRequest,limited})
 const staff=administration(db,process.env.MARVELDRIVE_ADMIN_EMAIL)
@@ -107,6 +113,8 @@ http.createServer(async(req,res)=>{
  let body
  res.setHeader('X-Content-Type-Options','nosniff')
  if(api){
+ const params=new URL(req.url,origin).searchParams
+ if(params.has('document')&&(!uid||req.method!=='GET'))return error(403,'Sign in to access documents.')
  res.setHeader('Cache-Control','private, no-store')
  res.setHeader('X-Email-Verification',mailReady?'yes':'no')
  if(staff.account(uid)?.blocked)return error(403,'Account suspended. Contact support.')
@@ -146,6 +154,7 @@ http.createServer(async(req,res)=>{
  if(typeof b.password!=='string'||b.password.trim().length===0||b.password.length<10||b.password.length>128)return error(400,'Use a password of 10–128 characters.')
  if(limited('attempt:'+b.action+email,10))return error(429,'Too many attempts. Try again in 10 minutes.')
  if(hashing>=3)return error(429,'Please retry in a few seconds.')
+ if(signup&&(production||b.fullName!==undefined)&&!contact(b))return error(400,'Enter your full name and Kenyan mobile number.')
  if((reset||b.action==='register')&&(!codes.consume(email,b.action,b.code)||reset&&!user))return error(400,'Invalid or expired code. Check the email address or request a new code.')
 
  const salt=b.action==='login'&&user?user.salt:random()
@@ -154,6 +163,7 @@ http.createServer(async(req,res)=>{
  if(signup){
  uid=random()
  if(!db.prepare('INSERT OR IGNORE INTO users VALUES(?,?,?,?)').run(uid,email,salt,hash).changes)return error(409,'This email is already registered. Sign in or reset your password.')
+ if(contact(b))db.prepare('INSERT INTO contacts VALUES(?,?,?)').run(uid,...contact(b))
  db.prepare('INSERT INTO profiles(uid,role) VALUES(?,?)').run(uid,roles.includes(b.role)?b.role:'Client')
  db.prepare('DELETE FROM challenges WHERE email=?').run(email)
  }else if(reset){
@@ -220,6 +230,7 @@ http.createServer(async(req,res)=>{
     WHERE id=? AND seller=? AND state IN ('Confirmed','Paid') AND json_extract(data,'$.item.g')=1
     AND json_extract(data,'$.item.terms') IS NULL`).run(JSON.stringify(terms),b.id,uid).changes
  if(!changes)return error(403,'Only the provider can complete missing terms. Refresh to check the booking.')
+ staff.agreementReady(b.id)
  }else if(b.action==='hireTerms'){
  const owner=staff.account(uid)
  if(!owner||owner.blocked)return error(403,'Sign in to manage your vehicle.')
@@ -247,6 +258,9 @@ http.createServer(async(req,res)=>{
  db.prepare(`INSERT INTO providers VALUES(?,?,?,?,?,?)
  ON CONFLICT(uid) DO UPDATE SET business=excluded.business,area=excluded.area,specialty=excluded.specialty,reference=excluded.reference,revision=excluded.revision`).run(uid,...fields,random())
  db.prepare('UPDATE profiles SET verified=0 WHERE uid=?').run(uid)
+ }else if(b.action==='contact'){
+ if(!uid||!contact(b))return error(400,'Enter your full name and Kenyan mobile number.')
+ db.prepare('INSERT OR REPLACE INTO contacts VALUES(?,?,?)').run(uid,...contact(b))
  }else if(b.action==='profile'){
  if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
  db.prepare('UPDATE profiles SET role=?,verified=0 WHERE uid=? AND role<>?').run(b.role,uid,b.role)
@@ -259,10 +273,14 @@ http.createServer(async(req,res)=>{
  if(uid&&b.action==='list'&&[3,11].includes(b.g)&&!b.stock)return error(400,'Include stock quantity.')
  if(uid&&b.action==='list'&&[0,1].includes(b.g)&&!b.photo)return error(400,'Add a vehicle photo for review.')
  if(uid&&b.action==='order'){
+ const saved=db.prepare('SELECT * FROM contacts WHERE uid=?').get(uid)
+ if(saved){b.customer=saved.fullName;b.phone=saved.phone}
+ b.clientEmail=staff.account(uid).email
  const phone=String(b.phone||'').replace(/[ ()-]/g,'').replace(/^0/,'+254')
  if(!/^\+254[17]\d{8}$/.test(phone))return error(400,'Enter a Kenyan mobile number beginning with 07, 01 or +254.')
  b.phone=phone
  }
+ if(uid&&b.action==='list')b.providerName=db.prepare('SELECT fullName FROM contacts WHERE uid=?').get(uid)?.fullName
  if(uid&&b.action==='list'&&b.photo){
  const files=Array.isArray(b.photo)?b.photo:[b.photo]
  if(!files.length||files.length>20||files.some(x=>typeof x!=='string'||x.length>580000))return error(400,'Choose up to 20 valid photos.')
@@ -298,6 +316,20 @@ http.createServer(async(req,res)=>{
  data.mpesa=payments.enabled
  const latest=db.prepare('SELECT state FROM stk WHERE invoice=? ORDER BY rowid DESC LIMIT 1')
  for(const o of [...data.orders,...(data.admin?.orders||[])])o.checkout=latest.get(o.id)?.state
+ const query=new URL(req.url,origin).searchParams
+ if(query.has('document')){
+  const doc=documentFor(data,query.get('id')||'',query.get('document'))
+  if(!doc)return error(404,'Document unavailable.')
+  if(limited('pdf:'+uid,80))return error(429,'Please wait before downloading more documents.')
+  if(doc.o?.paid){
+   const mobile=db.prepare("SELECT 1 FROM stk WHERE invoice=? AND state='Paid' AND receipt=?").get(doc.id,doc.o.ref)
+   const cash=db.prepare("SELECT 1 FROM audit WHERE target=? AND action IN ('cash','recordPayment')").get(doc.id)
+   doc.o.paymentMethod=mobile?'M-Pesa':cash?'Cash':'Recorded payment'
+  }
+  const bytes=await makePDF(doc)
+  const mode=query.has('inline')?'inline':'attachment'
+  return res.writeHead(200,{'Content-Type':'application/pdf','Content-Disposition':mode+'; filename="MarvelDrive-'+doc.kind+'-'+doc.id+'.pdf"'}).end(bytes)
+ }
  return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'private, no-store'}).end(JSON.stringify(data))
  }
  res.writeHead(result.status,Object.fromEntries(result.headers))

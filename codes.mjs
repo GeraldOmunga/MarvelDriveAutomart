@@ -82,38 +82,51 @@ export async function notifyLandingRequest(reference,record){
  * or a successful state transition. The addresses are read from account storage,
  * not from user-supplied request fields. Sample listings never send email.
  */
+export function recipientsFor({buyer,seller,action}){
+ if(buyer===seller)return []
+ return ['quote','account'].includes(action)?[buyer]:['order','accept','agree','cancel','payment','agreement'].includes(action)?[buyer,seller]:[]
+}
+const escapeMail=value=>String(value??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 export async function notifyMarketplaceOrder(db,event){
- if(!transport || !event || event.buyer===event.seller)return false
- const {id,buyer,seller,action,item,state}=event
- const targets=action==='order'?[seller]
-  : action==='quote'?[buyer]
-  : action==='accept'||action==='agree'?[buyer,seller]
-  : action==='cancel'?[event.actor===buyer?seller:buyer]
-  : action==='payment'?[buyer,seller]:[]
- const headings={
-  order:'New marketplace request',
-  quote:'Your quote is ready',
-  accept:'Booking / order confirmed',
-  agree:'Booking / order confirmed',
-  cancel:'Marketplace order cancelled',
-  payment:'Payment recorded'
- }
- if(!headings[action]||!targets.length)return false
- const docs=['accept','agree','payment'].includes(action)
- const base='https://marveldriveautomart.onrender.com/marketplace#'
- const url=base+'doc/'+id
- const title=headings[action]+(docs?(action==='payment'?' · Receipt':' · Invoice'):'')
- const message=title+'\n\nReference: '+id+'\nItem: '+item+'\nStatus: '+state
- const text=message+(docs?'\n'+(event.deposit?'Reservation deposit':'Total')+': KSh '+Number(event.total).toLocaleString('en-KE')+
- '\n\nSign in with this email address to view or print your documents. Create an account with this address if needed.\nInvoice: '+url+
- (event.hire?'\nHire contract: '+url+'/contract':'')+
- (action==='payment'?'\nPayment receipt: '+url+'/paid\n\nCheck your receipt and contact support if you do not recognise this payment.':'')
- :'\n\nOrders: '+base+'orders')
- const recipients=[...new Set(targets.filter(uid=>!event.recipient||uid===event.recipient).map(uid=>uid==='guest'?event.guestEmail:db.prepare('SELECT email FROM users WHERE id=?').get(uid)?.email).filter(Boolean))]
- if(!recipients.length)return false
- const outcomes=await Promise.all(recipients.map(async email=>{
+ if(!transport||!event)return false
+ const {id,buyer,action,item,state,hire,total}=event
+ const targets=recipientsFor(event).filter(uid=>!event.recipient||uid===event.recipient)
+ if(!targets.length)return false
+ const outcomes=await Promise.all(targets.map(async uid=>{
+  const email=uid==='guest'?event.guestEmail:db.prepare('SELECT email FROM users WHERE id=?').get(uid)?.email
+  if(!email)return false
+  const client=uid===buyer
+  const admin=buyer==='guest'&&!client
+  const base='https://marveldriveautomart.com/'+(admin?'admin':'marketplace')+'#'
+  const doc=base+'doc/'+encodeURIComponent(id)
+  const invoice=['accept','agree','payment'].includes(action)
+  const [title,body]={
+   account:state==='Verified'?['Your account is verified','Thank you for completing the account check. You can now review your profile and manage your requests.']:['Account review required','Your verification status has changed. Please check your profile or contact us if you need assistance.'],
+   order:client?['Request received','Thank you for your request. We’ll email you when the provider responds. No payment has been taken.']:['New marketplace request','A client has requested your vehicle, product or service. Please review the details and confirm availability or send a quote.'],
+   quote:['Your quote is ready','Thank you for waiting. Please review the quoted amount and accept it if you wish to proceed.'],
+   accept:['Booking / order confirmed · Invoice',client?'Thank you for choosing MarvelDrive Automart. Your booking or order is confirmed. Please review your invoice before paying.':'Thank you for confirming availability. Please review the invoice and coordinate the next steps with your client.'],
+   agree:['Order confirmed · Invoice',client?'Thank you for accepting the quote. Your invoice is ready.':'Your client has accepted your quote. Please review the invoice and arrange the service with your client.'],
+   cancel:['Marketplace request cancelled','This request is now closed. If you need help with another booking, please contact us.'],
+   payment:['Payment confirmed · Receipt',client?'Thank you for your payment. We have recorded it successfully. Please keep your receipt for your records.':'Payment has been recorded for this order. Please coordinate handover or service with your client. This notice does not confirm a provider payout.'],
+   agreement:['Car hire agreement ready','The driver check and hire details are complete. Please review the agreement together before signing.']
+  }[action]
+  const links=[]
+  if(action==='payment')links.push(['Download receipt',doc+'/paid?download=1'])
+  if(invoice)links.push(['Download invoice',doc+'?download=1'])
+  if(hire&&(invoice||action==='agreement'))links.push(['Download hire agreement',doc+'/contract?download=1'])
+  links.push([action==='account'?'View account':'View order',base+(admin?'admin/Bookings':'orders')])
+  const details=[['Reference',id],['Item',item],['Status',state]]
+  if(total>0)details.push([event.deposit?'Reservation deposit':action==='quote'?'Quote':'Total','KSh '+Number(total).toLocaleString('en-KE')])
+  const note=action==='account'?'Sign in to review your account.':(hire&&invoice?'A draft agreement must be verified and completed before signing. ':'')+(action==='payment'?'Check your receipt and contact us if you do not recognise the payment. ':'')+'Sign in with this email address to access your private documents.'
+  const text=['Hello,',body,...details.map(([k,v])=>k+': '+v),...links.map(([k,v])=>(k==='Download invoice'?'Invoice':k)+': '+v),note,'Kind regards,\nMarvelDrive Automart\n'+mailbox].join('\n\n')
+  const html=`<div style="background:#edf3fb;padding:18px;font:16px/1.55 Arial,sans-serif;color:#112948"><div style="max-width:560px;margin:auto;background:white;border-radius:12px;overflow:hidden">
+  <div style="background:#081e40;padding:18px 26px"><img width="185" alt="MarvelDrive Automart" src="https://marveldriveautomart.com/logo.png"></div>
+  <div style="padding:24px"><h1 style="font-size:23px;margin:0 0 18px">${title}</h1>Hello,<p>${body}</p>
+  <table width="100%" cellpadding="7" style="font-size:14px;background:#f2f6fb">${details.map(([k,v])=>'<tr><td>'+k+'</td><td><b>'+escapeMail(v)+'</b></td></tr>').join('')}</table>
+  <p style="font-size:14px">${note}</p>${links.map(([k,url],i)=>'<a style="display:inline-block;margin:4px 6px 4px 0;background:'+(i?'#112e58':'#065aca')+';color:white;font-size:14px;font-weight:bold;text-decoration:none;padding:12px 16px;border-radius:6px" href="'+escapeMail(url)+'">'+k+'</a>').join('')}
+  <p>Kind regards,<br><b>MarvelDrive Automart</b><br><a href="mailto:${mailbox}">${mailbox}</a></p></div></div></div>`
   try{
-   await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:email,name:''},subject:title+' | MarvelDrive Automart',text})
+   await transport.sendMail({from:'MarvelDrive Automart <'+mailbox+'>',to:{address:email,name:''},subject:title+' | MarvelDrive Automart',text,html})
    return true
   }catch(err){mailFailure('order',err);return false}
  }))

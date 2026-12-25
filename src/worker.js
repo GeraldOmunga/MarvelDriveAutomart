@@ -43,7 +43,7 @@ if(b.action==='vehicle'){
 
 const g=groups[b.g]&&Number.isInteger(b.g)?b.g:fail('Select a category.')
 if(b.video&&!/^[A-Za-z0-9_-]{11}$/.test(String(b.video)))fail('Invalid YouTube video.')
-const data={id,g,video:b.video?String(b.video):'',photoCount:Array.isArray(b.photo)?b.photo.length:b.photo?1:0,photo:b.photo,hasPhoto:!!b.photo,contact:clean(b.contact,80),name:clean(b.name,65),info:clean(b.info,650),city:clean(b.city,60),price:g>1&&g!==3&&g!==11&&b.price===0?0:num(b.price)}
+const data={id,g,providerName:b.providerName,video:b.video?String(b.video):'',photoCount:Array.isArray(b.photo)?b.photo.length:b.photo?1:0,photo:b.photo,hasPhoto:!!b.photo,contact:clean(b.contact,80),name:clean(b.name,65),info:clean(b.info,650),city:clean(b.city,60),price:g>1&&g!==3&&g!==11&&b.price===0?0:num(b.price)}
 if([3,11].includes(g)&&b.stock!==undefined)data.stock=num(b.stock,1000000)
 if(g<2){
  for(const k of ['make','model','fuel','gear','condition','category','hire'])if(b[k])data[k]=clean(b[k],60)
@@ -61,7 +61,7 @@ if(item.g===1&&b.version!==undefined&&b.version!==(item.version||''))fail('Hire 
 delete item.photo
 const start=item.g===1||item.g>=4&&item.g!==11?date(b.start):'',end=item.g===1?date(b.end):''
 const qty=end?num((Date.parse(end)-Date.parse(start))/86400000,365):[3,11].includes(item.g)?num(b.qty,100):1
-const data={item,qty,customer:clean(b.customer,80),phone:clean(b.phone,30),notes:clean(b.notes,400),created:new Date().toISOString()}
+const data={item,qty,clientEmail:b.clientEmail,customer:clean(b.customer,80),phone:clean(b.phone,30),notes:clean(b.notes,400),created:new Date().toISOString()}
 result=await sql('INSERT INTO orders(id,buyer,seller,item,state,start,end,total,data) VALUES(?,?,?,?,?,?,?,?,?)',id,uid,row.owner,item.id,item.price?'Requested':'Quote requested',start,end,item.price*qty,JSON.stringify(data)).run()
 if(row)mailEvent={id,buyer:uid,seller:row.owner,actor:uid,action:'order',item:item.name,state:item.price?'Requested':'Quote requested'}
 }else{
@@ -94,10 +94,10 @@ const listings=(await sql('SELECT id,owner,json_remove(data,\'$.photo\') AS data
   const {deposit,usage,handover,cancel}=item.terms
   item.terms={deposit,usage,handover,cancel}
  }
- return {...item,contact:undefined,mine:r.owner===uid,reviews:ratings.filter(v=>v.item===r.id).map(({stars,review})=>({stars,review}))}})
+ return {...item,providerName:r.owner===uid?item.providerName:undefined,contact:undefined,mine:r.owner===uid,reviews:ratings.filter(v=>v.item===r.id).map(({stars,review})=>({stars,review}))}})
 if(!uid)return json({guest:true,groups,items:listings,orders:[],fleet:[],history:[],busy:(await sql("SELECT DISTINCT item FROM orders WHERE state IN ('Confirmed','Paid') AND buyer<>seller AND start=''").all()).results})
 const orders=(await sql('SELECT * FROM orders WHERE buyer=? OR seller=? ORDER BY rowid DESC',uid,uid).all()).results.map(({buyer,seller,data,...o})=>({...o,...JSON.parse(data),reviewed:ratings.some(r=>r.id===o.id),selling:seller===uid,buying:buyer===uid}))
-for(const o of orders)if(!['Confirmed','Paid'].includes(o.state)){delete o.item.contact;delete o.item.terms}
+for(const o of orders)if(!['Confirmed','Paid'].includes(o.state)){delete o.item.providerName;delete o.clientEmail;delete o.item.contact;delete o.item.terms}
 const busy=(await sql("SELECT item,start,end FROM orders WHERE state IN ('Confirmed','Paid') AND (buyer<>seller OR buyer=?)",uid).all()).results.map(b=>({...b,item:b.item.split(':').pop()}))
 const fleet=(await sql('SELECT id,plate,name FROM fleet WHERE owner=? ORDER BY rowid DESC',uid).all()).results
 const history=(await sql('SELECT m.* FROM maintenance m JOIN fleet f ON m.vehicle=f.id WHERE f.owner=? ORDER BY serviced DESC,m.rowid DESC',uid).all()).results

@@ -491,6 +491,7 @@ function loginPanel(mode='login',email='',message=''){
  return `<form class="panel access" data-action="${mode}">
  <div class="authTag">${adminPortal?'Private access':'MarvelDrive Automart'}</div><h2>${adminPortal&&login?'Administrator sign-in':titles[mode]}</h2><p>${hint}</p>
  <label>Email<input type="email" name="email" autocomplete="username" autocapitalize="none" required maxlength="254" value="${e(email)}" ${code?'readonly':''}></label>
+ ${mode==='register'||signup&&!verification?contactInputs():''}
  ${!adminPortal&&(mode==='register'||signup&&!verification)?roleMenu(route==='provider'?'Service provider':'Client'):''}
  ${code?'<label>8-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{8}" maxlength="8" required></label>':''}
  ${password?pass('password',login?'Password':'New password')+(login?'':'<small>Use 10–128 characters.</small>'+pass('confirm','Confirm password')):''}
@@ -576,7 +577,14 @@ if(route.startsWith('listing/')){
 }
 if(route==='agreements')return agreementDesk()
 if(route==='orders'){orders();return}
-if(route.startsWith('doc/')){documentView();return}
+if(route.startsWith('doc/')){
+ documentView()
+ if(location.hash.endsWith('?download=1')&&$('.pdfDownload')){
+  history.replaceState(null,'','#'+route)
+  $('.pdfDownload').click()
+ }
+ return
+}
 query=''
 main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${route==='2'?'<p><a class="accent" href="/importation">Request an import quote →</a></p>':''}${route==='8'?fleetIntro():''}${garage()}${route==='6'?'<p><a class="accent" href="/roadside">Find towing by Nairobi road →</a> For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialties, locations and listed fees. Confirm availability and total cost before booking.</p><p><a class="btn" href="/contact?interest=Vehicle+Service&amp;service=Mechanics">Request a mechanic &amp; quote →</a></p>':''}
 <div class="form"><input id="q" aria-label="Search" placeholder="Search make, service, specialty or city"><div class="form" style="margin:0"><input type="number" min="0" id="max" aria-label="Maximum price" placeholder="Max KSh"><select id="sort" aria-label="Sort"><option value="">Newest first</option><option value="highest">Highest price</option><option value="year">Newest model</option><option value="mileage">Lowest mileage</option><option value="price">Lowest price</option><option value="rating">Highest rated</option></select></div></div><details><summary>More filters</summary><div class="form"><label>Minimum KSh<input id="minPrice" type="number" min="0"></label><label>Maximum km<input type="number" id="maxKm" min="0"></label>${facets.map((k,i)=>'<label>'+['Location','Fuel','Transmission','Condition','Seller type','Hire type'][i]+'<select id="'+k+'">'+options(db.items.map(x=>x[k]),'Any')+'</select></label>').join('')}<label>Account<select id="verifiedOnly"><option value="">All sellers</option><option value="yes">Verified only</option></select></label></div></details><div class="row"><strong role="status" id="matchCount"></strong><button class="btn outline" id="clearSearch">Clear filters</button></div>${intro}<div id="results" class="grid"></div><button id="more" class="btn">Show more</button></section>`
@@ -608,7 +616,14 @@ ${rental||x.g>=4&&x.g!==11?field(rental?'Pickup date':'Preferred date','start','
 ${rental?field('Return date','end','type="date"'):''}${[3,11].includes(x.g)?field('Quantity','qty','type="number" min="1" max="100" value="1"'):''}
 ${notes(['Viewing location and purchase details','Pickup location and time','Model, year, part number or vehicle specifications and destination','Fitment and delivery details','Vehicle, issue and preferred time','Vehicle, address and preferred time','Pickup, destination and vehicle details','Vehicle and service details','Fleet size, vehicle types and service area','Vehicle type and tracking requirements','Vehicle model and service history needs','Delivery details','Vehicle and desired upgrade','Vehicle and repair details'][x.g])}
 <strong class="wide" id="total"></strong><button class="btn wide">${x.price?'Submit request':'Request quote'}</button></form>`)
-const f=$('dialog form');if(f.start&&preferred)f.start.value=preferred
+const f=$('dialog form')
+if(db.profile?.fullName){
+ f.elements.customer.value=db.profile.fullName
+ f.elements.phone.value=db.profile.phone
+ f.elements.customer.readOnly=f.elements.phone.readOnly=true
+ f.elements.phone.parentElement.insertAdjacentHTML('afterend','<small class="wide">From your account. Edit under <a class="accent" href="#orders">Orders → Booking details</a> before placing a request.</small>')
+}
+if(f.start&&preferred)f.start.value=preferred
 f.oninput=()=>{let q=+(f.qty?.value||1)
 if(rental){if(f.start.value)f.end.min=new Date(f.start.valueAsNumber+86400000).toISOString().slice(0,10);q=(f.end.valueAsNumber-f.start.valueAsNumber)/86400000}
 $('#total').textContent=q>0?(rental?q+' day(s) · ':'')+cash(q*x.price):'Select a later return date'}
@@ -643,10 +658,10 @@ if(kind==='listing'){
 if(!o||o.staffView&&!contract||!['','contract','paid'].includes(kind)||contract&&o.item.g!==1||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
 if(contract)return agreement(o.item,o)
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
-main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${adminPortal?link('admin/Billing','← Billing'):link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
+main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${adminPortal?link('admin/Billing','← Billing'):link('orders','← Orders')}${pdfActions(id,paid?'receipt':'invoice')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${documentWatermark()}${documentBrand()}
 ${heading((o.item.demo?'DEMO · ':'')+(paid?'Payment receipt':'Invoice'))}<small>${paid?'RCT':'INV'}-${id}</small>
 
-${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
+${line('Order date',o.created.slice(0,10))}${line('Customer',o.customer)}${line('Phone',o.phone)}${o.clientEmail?line('Email',o.clientEmail):''}${line('Provider',o.item.contact||'Demo provider')}${line('Service',categories[o.item.g])}${line(o.item.name+(dates(o)),o.qty+' × '+cash(o.total/o.qty))}${line('Total',cash(o.total))}${line('Balance',o.paid?'KSh 0':cash(o.total))}
 ${o.paid?line('Paid on (UTC)',o.paid.slice(0,10))+line('Reference',o.ref):''}
 
 <p style="margin-top:18px">${o.item.demo?'SAMPLE ONLY · No funds transferred.':o.paid?'Payment recorded.':'Awaiting payment to seller.'}</p><small>Marketplace record · Not a KRA tax invoice</small></div></section>`
@@ -744,6 +759,7 @@ if(['login','signup','forgot'].includes(act)){
 
 if(act==='vehicle')return vehicleForm()
 if(act==='service')return serviceForm(id)
+if(act==='contact')return popup('Booking details','<form class="form" data-action="contact">'+contactInputs(db.profile)+'<p class="wide">Used for future bookings. Existing records stay unchanged.</p><button class="btn">Save details</button></form>')
 if(act==='copyTerms'){
  const o=db.orders.find(v=>v.id===id&&v.selling)
  const t=o&&db.items.find(x=>x.mine&&x.id===o.item.id&&x.name===o.item.name)?.terms

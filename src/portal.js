@@ -4,11 +4,15 @@ function badge(label){
 function metrics(rows){
  return '<div class="metrics">'+rows.map(([k,v])=>'<div><small>'+e(k)+'</small><strong>'+e(v)+'</strong></div>').join('')+'</div>'
 }
+function contactInputs(u={}){
+ return `<label>Full name<input name="fullName" autocomplete="name" required minlength="2" maxlength="80" value="${e(u.fullName)}"></label>
+ <label>Mobile phone<input type="tel" name="mobile" required autocomplete="tel" placeholder="07XX XXX XXX" maxlength="24" value="${e(u.phone)}"></label>`
+}
 function profileSettings(){
  const u=db.profile
  if(!u)return ''
  return `<div class="panel profileCard"><div><small>ACCOUNT TYPE</small><h3>${e(u.role)} ${u.verified?badge('account'):''}</h3><p class="sub">${u.verified?'Verified by MarvelDrive':'Awaiting admin verification'}</p></div>
- <div><button class="btn outline" onclick="changeRole()">Change account type</button></div></div>`
+ <div><button class="btn" data-act="contact">Booking details</button> <button class="btn outline" onclick="changeRole()">Change account type</button></div></div>`
 }
 function roleMenu(role){
  return '<label>Account type<select name="role">'+['Client','Dealer','Hirer','Service provider'].map(r=>'<option '+(r===role?'selected':'')+'>'+r+'</option>').join('')+'</select></label>'

@@ -166,3 +166,9 @@ main .tabs a.active{background:#00d4f5;color:#03171e;box-shadow:0 3px 20px #00d4
 .documentMark strong{font:bold clamp(12px,3vw,26px) Arial,sans-serif;letter-spacing:.13em;color:#164568}
 .receipt>*:not(.documentMark){position:relative;z-index:1}
 @media print{.receipt .documentMark{position:fixed;inset:0}.documentMark strong{font-size:20pt}}
+.receipt .documentBrand{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;background:#092147;color:white;border-bottom:4px solid #166dde;padding:9px 14px;print-color-adjust:exact}
+.documentBrand img{width:155px;max-width:100%}
+.documentBrand span{font:12px/1.45 Arial,sans-serif;overflow-wrap:anywhere}
+.receipt .row b{overflow-wrap:anywhere}
+.receipt h2,.receipt h3{color:#092147}
+@media print{.receipt .documentBrand{padding:6px 12px}.receipt .row{break-inside:avoid}.receipt:not(.agreement){padding:0;font-size:11pt}}

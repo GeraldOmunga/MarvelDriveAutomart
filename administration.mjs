@@ -1,4 +1,4 @@
-import {notifyMarketplaceOrder} from './codes.mjs'
+import {notifyMarketplaceOrder,recipientsFor} from './codes.mjs'
 export const roles=['Client','Dealer','Hirer','Service provider']
 export function administration(db,adminEmail){
  const owner=adminEmail?.trim().toLowerCase()
@@ -6,6 +6,7 @@ export function administration(db,adminEmail){
  const all=(s,...a)=>db.prepare(s).all(...a)
  const one=(s,...a)=>db.prepare(s).get(...a)
  db.exec(`
+ CREATE TABLE IF NOT EXISTS contacts(uid TEXT PRIMARY KEY,fullName TEXT,phone TEXT);
  CREATE TABLE IF NOT EXISTS providers(uid TEXT PRIMARY KEY,business TEXT,area TEXT,specialty TEXT,reference TEXT,revision TEXT);
  CREATE TRIGGER IF NOT EXISTS provider_review AFTER UPDATE ON providers BEGIN
  UPDATE profiles SET verified=0 WHERE uid=NEW.uid;
@@ -25,7 +26,7 @@ export function administration(db,adminEmail){
  }
  function queue(event){
   if(event.buyer===event.seller)return
-  for(const recipient of new Set([event.buyer,event.seller])){
+  for(const recipient of new Set(recipientsFor(event))){
    const key=event.id+':'+event.action+':'+recipient
    run('INSERT OR IGNORE INTO deliveries(key,event) VALUES(?,?)',key,JSON.stringify({...event,recipient}))
   }
@@ -45,9 +46,18 @@ export function administration(db,adminEmail){
   finally{busy=false}
  }
  setInterval(flush,30000).unref()
- function notify(event){
-  if(['payment','accept','agree'].includes(event.action))return queue(event)
-  return notifyMarketplaceOrder(db,event)
+ function agreementReady(id){
+  if(!one('SELECT 1 FROM driver_checks WHERE ref=?',id))return
+  const o=one("SELECT * FROM orders WHERE id=? AND state IN ('Confirmed','Paid')",id)
+  if(o){
+   const {item}=JSON.parse(o.data)
+   if(item.g===1&&item.terms)queue({id,action:'agreement',state:o.state,buyer:o.buyer,seller:o.seller,item:item.name,hire:true,total:o.total})
+  }else{
+   const r=one("SELECT payload FROM landing_requests WHERE reference=? AND kind='booking'",id)
+   const v=r&&JSON.parse(r.payload)
+   const admin=one('SELECT id FROM users WHERE email=?',owner||'')
+   if(v?.hireTerms&&admin)queue({id,action:'agreement',state:v.status,buyer:'guest',seller:admin.id,guestEmail:v.email,item:v.item,hire:true,total:v.amount})
+  }
  }
  function act(user,b){
   if(!user?.admin||typeof b.id!=='string'||typeof b.enable!=='boolean')return false
@@ -65,7 +75,11 @@ export function administration(db,adminEmail){
     if(on){
      if(typeof b.suffix!=='string'||!/^([A-Za-z0-9]{4})$/.test(b.suffix)||typeof b.expiry!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.expiry)||new Date(b.expiry).toISOString().slice(0,10)!==b.expiry||b.expiry<hire.end||b.expiry<new Date().toISOString().slice(0,10))throw Error()
      run('INSERT OR REPLACE INTO driver_checks VALUES(?,?,?,?)',id,b.suffix,b.expiry,new Date().toISOString())
-    }else run('DELETE FROM driver_checks WHERE ref=?',id)
+     agreementReady(id)
+    }else{
+     run('DELETE FROM driver_checks WHERE ref=?',id)
+     run("DELETE FROM deliveries WHERE sent=0 AND json_extract(event,'$.action')='agreement' AND json_extract(event,'$.id')=?",id)
+    }
    }else if(['verifyAccount','block'].includes(b.command)){
     const target=account(id)
     if(b.command==='verifyAccount'&&on&&target?.role==='Service provider'){
@@ -74,6 +88,9 @@ export function administration(db,adminEmail){
     }
     if(!target||target.admin&&b.command==='block')throw Error()
     run('UPDATE profiles SET '+(b.command==='block'?'blocked':'verified')+'=? WHERE uid=?',on,id)
+    if(b.command==='verifyAccount'&&on!==target.verified){
+     queue({id:'PROFILE-'+one('SELECT hex(randomblob(6)) AS code').code,action:'account',buyer:id,seller:user.id,state:on?'Verified':'Review required',item:target.role})
+    }
     if(on&&b.command==='block')run('DELETE FROM sessions WHERE uid=?',id)
    }else if(['verifyPost','verifyPhoto','verifyGallery','remove'].includes(b.command)){
     const row=one("SELECT active,coalesce(json_extract(data,'$.photoCount'),json_extract(data,'$.hasPhoto'),0) n FROM listings WHERE id=?",id)
@@ -117,7 +134,8 @@ export function administration(db,adminEmail){
     if(!decline&&!pay&&v.kind==='hire'&&one(`SELECT 1 FROM landing_requests WHERE kind='booking' AND json_extract(payload,'$.id')=? AND json_extract(payload,'$.kind')='hire' AND json_extract(payload,'$.status') IN ('confirmed','paid') AND json_extract(payload,'$.start')<? AND json_extract(payload,'$.end')>?`,v.id,v.end,v.start))throw Error()
     v.status=pay?'paid':decline?'declined':'confirmed'
     run('UPDATE landing_requests SET payload=? WHERE reference=?',JSON.stringify(v),id)
-    if(!decline)queue({id,action:pay?'payment':'accept',state:pay?'Paid':'Confirmed',buyer:'guest',seller:user.id,guestEmail:v.email,item:v.item,total:v.amount,hire:v.kind==='hire',deposit:v.kind==='sale'})
+    if(decline)queue({id,action:'cancel',state:'Declined',buyer:'guest',seller:user.id,guestEmail:v.email,item:v.item})
+    else queue({id,action:pay?'payment':'accept',state:pay?'Paid':'Confirmed',buyer:'guest',seller:user.id,guestEmail:v.email,item:v.item,total:v.amount,hire:v.kind==='hire',deposit:v.kind==='sale'})
    }else throw Error()
    run('INSERT INTO audit(actor,action,target) VALUES(?,?,?)',user.email,b.command+(on?'':' off'),id+(b.command==='verifyPhoto'?' #'+(b.index+1):''))
    db.exec('COMMIT')
@@ -133,10 +151,10 @@ export function administration(db,adminEmail){
   })
   data.adminConfigured=!!owner
   if(!user)return
-  data.profile={provider:user.role==='Service provider'?one('SELECT business,area,specialty,reference FROM providers WHERE uid=?',user.id):undefined,role:user.role,verified:!!user.verified,admin:user.admin}
+  data.profile={...one('SELECT fullName,phone FROM contacts WHERE uid=?',user.id),provider:user.role==='Service provider'?one('SELECT business,area,specialty,reference FROM providers WHERE uid=?',user.id):undefined,role:user.role,verified:!!user.verified,admin:user.admin}
   const requests=all("SELECT * FROM landing_requests WHERE ? OR (kind='booking' AND lower(json_extract(payload,'$.email'))=?) ORDER BY rowid DESC",Number(user.admin),user.email).map(r=>({...JSON.parse(r.payload),reference:r.reference,created:r.created}))
   for(const r of requests.filter(r=>['confirmed','paid'].includes(r.status))){
-   data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',terms:r.hireTerms,g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
+   data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,clientEmail:r.email,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',terms:r.hireTerms,g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
   }
   // Use the original booking snapshot, even if the vehicle has since been edited.
   if(user.admin){
@@ -156,5 +174,5 @@ export function administration(db,adminEmail){
    mail:all("SELECT key,attempts,sent,json_extract(event,'$.id') id,json_extract(event,'$.action') action FROM deliveries ORDER BY sent, rowid DESC LIMIT 100")
   }
  }
- return {account,act,enrich,notify}
+ return {account,act,enrich,notify:queue,agreementReady}
 }

@@ -29,7 +29,7 @@ try:
    fill('password',value);fill('confirm',value)
   wait('login')
   fill('email',email);click('signup');submit();wait('register')
-  fill('code',box.code);password(old);submit()
+  fill('fullName','Sample Owner');fill('mobile','0712345678');fill('code',box.code);password(old);submit()
   p.wait_for_selector('[data-action=list]')
   listing=p.locator('[data-action=list]')
   listing.get_by_text('Car for hire').click()

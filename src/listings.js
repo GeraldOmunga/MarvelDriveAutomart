@@ -174,7 +174,7 @@ function editHire(id){
  <p class="wide">Updates apply to future requests. Changing the model or registration resets listing and photo verification. Post a different vehicle separately.</p>
  <label>Make, model and year<input required maxlength="65" name="name" value="${e(x.name)}"></label>
  <label>Daily rate (KSh)<input required type="number" min="1" max="1000000000" name="price" value="${x.price}"></label>
- ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${e(x.terms?.[k])}"></label>`).join('')}
+ ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${e(x.terms?.[k]||(k==='provider'?[db.profile?.fullName,db.profile?.phone].filter(Boolean).join(' · '):''))}"></label>`).join('')}
  <button class="btn wide">Save hire details</button></form>`)
 }
 function driverButton(id,driver){
@@ -190,6 +190,13 @@ function checkDriver(id){
  <button class="btn wide">Confirm driver verified</button></form>
  ${o.driver?btn('revokeDriver',id,'Revoke verification','btn outline'):''}`)
 }
+function pdfActions(id,kind){
+ const url=(adminPortal?'/admin/api':'/api')+'?document='+kind+'&amp;id='+encodeURIComponent(id)
+ return '<a class="btn pdfDownload" download href="'+url+'">Download PDF</a><a class="btn outline" target="_blank" rel="noopener" href="'+url+'&amp;inline=1">View A4 PDF</a>'
+}
+function documentBrand(){
+ return '<div class="documentBrand"><img src="/logo.png" alt="MarvelDrive Automart"><span>Village Market, Nairobi<br>+254 728 983 010<br>info@marveldriveautomart.com</span></div>'
+}
 function documentWatermark(){
  return '<div class="documentMark" aria-hidden="true"><img class="water" src="/logo.png" alt="" loading="eager"><strong>MARVELDRIVE AUTOMART</strong></div>'
 }
@@ -199,14 +206,14 @@ function agreement(x,o){
  const draft=!x.terms||rental&&!d
  const ref=(rental?'HIRE-'+o.id:'LIST-'+x.id)
  const back=adminPortal?(rental?'admin/Billing':'admin/Listings'):(rental?'orders':'sell')
- main.innerHTML=`<section><div class="row noPrint">${link(back,'← Back')}${link(adminPortal?'admin/Agreements':'agreements','Agreements','accent')}${rental?agreementActions(o,true):x.mine?btn('editHire',x.id,'Edit hire details','btn outline'):''}${btn('print','',draft?'Print draft':'Print / Save PDF')}</div>
- <div class="receipt agreement">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
+ main.innerHTML=`<section><div class="row noPrint">${link(back,'← Back')}${link(adminPortal?'admin/Agreements':'agreements','Agreements','accent')}${rental?agreementActions(o,true):x.mine?btn('editHire',x.id,'Edit hire details','btn outline'):''}${pdfActions(rental?o.id:x.id,rental?'agreement':'listing')}${btn('print','',draft?'Print draft':'Print / Save PDF')}</div>
+ <div class="receipt agreement">${documentWatermark()}${documentBrand()}
  ${heading(rental?'Vehicle hire agreement':'Vehicle listing agreement')}
  <small>${e(ref)} · ${x.demo?'DEMO ONLY':draft?'DRAFT · '+(!x.terms?'HIRE DETAILS MISSING':'DRIVER CHECK PENDING')+' · DO NOT SIGN':'FOR SIGNATURE'}</small>
  <p>${rental?'The Hirer rents this car to the Client. MarvelDrive Automart facilitates third-party bookings.':'MarvelDrive Automart (info@marveldriveautomart.com) and the vehicle owner or authorised provider (Hirer) agree to advertise this vehicle.'}</p>
- ${line('Hirer',t.provider||x.contact)}${line('Vehicle and registration',x.name+' · '+(t.plate||blank))}
+ ${line('Hirer',t.provider||x.providerName||x.contact)}${line('Vehicle and registration',x.name+' · '+(t.plate||blank))}
  ${rental?'':line('Daily rate',cash(x.price))}
- ${rental?line('Client and phone',o.customer+' · '+o.phone)+line('Driver check',d?'Verified '+d.checked.slice(0,10)+' · Licence ••••'+d.suffix+' · Expires '+d.expiry:'Pending verification')+line('Collection / return',o.start+' → '+o.end)+line('Hire total',o.qty+(o.qty===1?' day':' days')+' × '+cash(o.total/o.qty)+' = '+cash(o.total)+(o.paid?' · Paid':' · Outstanding'))+(o.notes?line('Booking notes',o.notes):''):line('Listing period', 'From signing until written withdrawal')+line('Platform fee and settlement',null)}
+ ${rental?line('Client and phone',o.customer+' · '+o.phone)+(o.clientEmail?line('Email',o.clientEmail):'')+line('Driver check',d?'Verified '+d.checked.slice(0,10)+' · Licence ••••'+d.suffix+' · Expires '+d.expiry:'Pending verification')+line('Collection / return',o.start+' → '+o.end)+line('Hire total',o.qty+(o.qty===1?' day':' days')+' × '+cash(o.total/o.qty)+' = '+cash(o.total)+(o.paid?' · Paid':' · Outstanding'))+(o.notes?line('Booking notes',o.notes):''):line('Listing period', 'From signing until written withdrawal')+line('Platform fee and settlement',null)}
  ${Object.entries(hireFields).slice(2).map(([k,label])=>line(label,t[k])).join('')}
  <h3>${rental?'Vehicle use and return':'Listing and bookings'}</h3>
  <p>The Hirer confirms authority to rent this vehicle and must maintain registration, roadworthiness and insurance for paid hire. Both parties must agree in writing to changes after signing.</p>
@@ -257,7 +264,7 @@ function completeBooking(id){
  if(!o||o.item.terms)return
  popup('Complete hire details',`<form class="form" data-action="bookingTerms" data-id="${e(id)}">
  <p class="wide">${e(o.item.name)} · ${cash(o.total)} · ${e(o.customer)}<br>Enter the terms agreed with the client. Once saved, these details are fixed for this booking.</p>
- ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${k==='provider'?e(o.item.contact):''}"></label>`).join('')}
+ ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${k==='provider'?e(o.company?o.item.contact:[db.profile?.fullName,o.item.contact].filter(Boolean).join(' · ')):''}"></label>`).join('')}
  ${o.selling&&db.items.some(x=>x.mine&&x.id===o.item.id&&x.terms&&x.name===o.item.name)?'<button type="button" class="btn outline wide" data-act="copyTerms" data-id="'+e(id)+'">Fill from my listing</button>':''}
  <button class="btn wide">Save booking terms</button></form>`)
 }

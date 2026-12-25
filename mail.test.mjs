@@ -112,7 +112,8 @@ test('real marketplace orders notify the correct accounts only after successful 
  let before=emails.length
  const {id,state}=(await call('buyer',{action:'order',id:item.id,start:'2090-01-04',end:'2090-01-07',notes:'test',phone:'test',customer:'Buyer'})).orders[0]
  assert.equal(state,'Requested')
- assert.equal(emails.length,before+1)
+ assert.equal(emails.length,before+2)
+ assert.deepEqual(emails.slice(-2).map(e=>e.to[0]).sort(),['buyer@example.test','seller@example.test'])
  assert.deepEqual(emails.at(-1).to,['seller@example.test'])
  before=emails.length
  await call('other',{action:'accept',id},400)
@@ -128,7 +129,7 @@ test('real marketplace orders notify the correct accounts only after successful 
  await call('seller',{action:'payment',id,ref:'test'})
  assert.equal(emails.length,before+2)
  assert(emails.slice(-2).every(m=>m.text.includes('/contract')&&m.text.includes('/paid')&&m.text.includes('Invoice:')))
- assert.match(emails.at(-1).text,/Check your receipt/)
+ assert.match(emails.at(-1).text,/Check your receipt/);assert(emails.slice(-2).every(m=>m.html.includes('Download receipt')&&m.html.includes('Download hire agreement')&&m.html.includes('Download invoice')))
  assert.deepEqual(events.map(e=>e.action),['order','accept','payment'])
 
  // Public illustrative inventory is not a real third-party order.
@@ -154,6 +155,12 @@ test('real marketplace orders notify the correct accounts only after successful 
  assert.equal(emails.length,before+2)
  assert(emails.slice(-2).every(e=>e.subject.includes('confirmed')))
 
+ const notice={id:'fixture',buyer:'buyer',seller:'seller',state:'Confirmed',item:'<b>Car</b>',hire:true,action:'agreement'}
+ assert(await notifyMarketplaceOrder(db,notice))
+ assert(emails.slice(-2).every(m=>m.html.includes('/contract?download=1')&&m.html.includes('&#60;b&#62;')&&!m.html.includes('/paid?')))
+ assert(await notifyMarketplaceOrder(db,{...notice,action:'account',state:'Verified',hire:false}))
+ assert.deepEqual(emails.at(-1).to,['buyer@example.test'])
+ assert(emails.at(-1).html.includes('View account'))
  // Notification failure cannot make the persisted order appear unsuccessful.
  accepted=false
  try{
