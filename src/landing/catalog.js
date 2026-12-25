@@ -36,8 +36,8 @@ export const money=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
 export const nav=[['HOME','home'],['MARKETPLACE','marketplace'],['CARS FOR SALE','vehicles'],['CAR HIRE','hire'],['SPARE PARTS','parts'],['IMPORTATION','import'],['SERVICES','services'],['CONTACT','contact']];
 
 // Shared route catalogue: both the HTTP server and the frontend use these paths.
-export const pagePaths=Object.freeze({privacy:'/privacy',home:'/',vehicles:'/cars-for-sale',hire:'/car-hire',parts:'/spare-parts',import:'/importation',services:'/services',contact:'/contact',explore:'/explore',advantages:'/about',team:'/team',reviews:'/reviews'});
-const pageTitles={privacy:'Privacy and marketplace terms',home:'Your All-in-One Automotive Marketplace',vehicles:'Cars for Sale',hire:'Car Hire',parts:'Spare Parts',import:'Car Importation',services:'Automotive Services',contact:'Contact Us',explore:'Explore MarvelDrive',advantages:'About Us',team:'Meet the Team',reviews:'Customer Reviews'};
+export const pagePaths=Object.freeze({roadside:'/roadside',company:'/marveldriveautomart',privacy:'/privacy',home:'/',vehicles:'/cars-for-sale',hire:'/car-hire',parts:'/spare-parts',import:'/importation',services:'/services',contact:'/contact',explore:'/explore',advantages:'/about',team:'/team',reviews:'/reviews'});
+const pageTitles={company:'MarvelDrive Automart catalogue',roadside:'Towing and breakdown help',privacy:'Privacy and marketplace terms',home:'Your All-in-One Automotive Marketplace',vehicles:'Cars for Sale',hire:'Car Hire',parts:'Spare Parts',import:'Car Importation',services:'Automotive Services',contact:'Contact Us',explore:'Explore MarvelDrive',advantages:'About Us',team:'Meet the Team',reviews:'Customer Reviews'};
 export function resolveLandingPage(pathname){
  const path=pathname.replace(/\/+$/,'')||'/';
  if(path==='/index.html'||path==='/landing/index.html')return {id:'home',title:pageTitles.home,path:'/'};
@@ -55,23 +55,73 @@ export function navigation(active){
 
 // Local sourcing guides are separate from bookable stock. See PRICES.md.
 export const sourcing=[
- ['prado',0,'2019 Toyota Land Cruiser Prado 2.7',5850000,'Petrol SUV · 2.7 L. Ask about trim, mileage and service history.'],
+["rav4",0,"2019 Toyota RAV4",4400000,"XA50 · Ask for available trims and mileage.",null],
+["vezel",0,"2019 Honda Vezel",2849000,"RU facelift · Ask for available trims and mileage.",null],
+["xtrail",0,"2019 Nissan X-Trail 2.0",2550000,"T32 facelift · Ask for available trims and mileage.",null],
+["forester",0,"2019 Subaru Forester",3250000,"SK · Ask for available trims and mileage.",null],
+["fielder",0,"2019 Toyota Corolla Fielder",1835000,"E160 facelift · Ask for available trims and mileage.",null],
+["c200",0,"2019 Mercedes-Benz C200",4300000,"W205 facelift · Ask for available trims and mileage.",null],
+["fit",0,"2019 Honda Fit",1480000,"GK facelift · Ask for available trims and mileage.",null],
+["engine",3,"Toyota 1NZ-FE complete engine",120000,"Confirm compatibility and delivery with our team.",0],
+["tyre",3,"185/65R15 passenger tyre",9200,"Per tyre. Check load and speed ratings.",1],
+["suv",3,"265/65R17 SUV tyre",11000,"Per tyre, up to KSh 15,600 depending on brand.",1],
+["rim",3,"15-inch alloy rim · 4×100",30000,"Confirm set quantity and offset.",1],
+["bumper",3,"Toyota Vitz front bumper 2009–11",12000,"Confirm compatibility and delivery with our team.",2],
+["mirror",3,"Vitz folding mirror · 7 wires",10000,"Confirm compatibility and delivery with our team.",2],
+["bulbs",3,"H4 halogen bulbs · 100W pair",800,"Confirm compatibility and delivery with our team.",4],
+["speakers",3,"6.5-inch door speakers · 320W",15000,"Confirm compatibility and delivery with our team.",5],
+["cone",3,"Washable sports air filter",2800,"Confirm compatibility and delivery with our team.",6],
+["mats",3,"Universal rubber floor mats",2500,"Confirm compatibility and delivery with our team.",7],
+["dash",3,"70mai A210 dash camera set",14000,"Confirm compatibility and delivery with our team.",7],
+["holder",3,"Car phone holder",700,"Confirm compatibility and delivery with our team.",7],
+["pump",3,"Ingco 12V tyre inflator",3999,"Confirm compatibility and delivery with our team.",1],
+["blades",3,"24-inch wiper blades · pair",650,"Confirm compatibility and delivery with our team.",7],
+["camera",3,"Reversing camera",999,"Confirm compatibility and delivery with our team.",7],
+["plug",3,"NGK DILFR6F11G spark plug",2372,"Confirm compatibility and delivery with our team.",0],
+["air",3,"Decose air filter · Nissan 16546-ED500",400,"Confirm compatibility and delivery with our team.",0],
+["fog",3,"Round LED fog lights · pair",2000,"Confirm compatibility and delivery with our team.",4],
+["fielder",1,"2019 Toyota Corolla Fielder",4000,"E160 facelift · Self-drive. Confirm year and dates.",null],
+["prado",1,"2019 Toyota Prado TX",15000,"J150 facelift · Self-drive. Confirm year and dates.",null],
+["cx5",1,"2019 Mazda CX-5",7000,"KF · Self-drive. Confirm year and dates.",null],
+
+ ['prado',0,'2019 Toyota Land Cruiser Prado 2.7',5850000,'J150 facelift · Petrol SUV · 2.7 L. Ask about trim, mileage and service history.'],
  ['cx5',0,'2019 Mazda CX-5',2850000,'Five-seat SUV. Tell us your preferred engine and drivetrain.'],
- ['harrier',0,'2019 Toyota Harrier 2.0',3800000,'Five-seat SUV · 2.0 L. Ask about trim and inspection options.'],
- ['vitz',1,'Toyota Vitz',3500,'Self-drive within Nairobi · 5 seats. Fuel excluded.'],
- ['noah',1,'Toyota Noah',7500,'Self-drive · 7 seats. Share your dates and pickup location.'],
- ['rav4',1,'Toyota RAV4',8000,'Self-drive · 5 seats. Share your dates and destination.'],
+ ['harrier',0,'2019 Toyota Harrier 2.0',3800000,'XU60 facelift · 2.0 L. Ask about trim and inspection options.'],
+ ['vitz',1,'2019 Toyota Vitz facelift',3500,'Self-drive within Nairobi · 5 seats. Fuel excluded.'],
+ ['noah',1,'2019 Toyota Noah facelift',7500,'Self-drive · 7 seats. Share your dates and pickup location.'],
+ ['rav4',1,'2019 Toyota RAV4',8000,'Self-drive · 5 seats. Share your dates and destination.'],
  ['pads',3,'Front brake pad set',2750,'Toyota Vitz, Probox, Platz or Yaris · SZ5143. Confirm fit by chassis code.'],
  ['filter',3,'Spin-on oil filter',850,'Toyota 90915-10001 equivalent · MFC-112. Confirm your engine code.'],
  ['battery',3,'NS40 starter battery',4500,'12 V · 35 Ah. Confirm terminal layout and tray size before fitting.']
-].map(([key,g,name,price,info])=>{
+].map(([key,g,name,price,info,category])=>{
  const interest=['Cars For Sale','Car Hire','','Spare Parts'][g]
  const request=interest+' · '+name
  const ask=g===1?'Please confirm available dates, exact vehicle photos, deposit and daily rate.':g===3?'Please confirm fitment, photos and total price.':'Please send the available units, actual photos, mileage and final prices.'
  const [year,make,...model]=name.split(' ')
- return {id:'source-'+key,g,name,price,city:'Nairobi',info,sourcing:true,
+ const gallery=g===3?['/landing/source-'+key+'.webp']:Array.from({length:8},(_,i)=>'/landing/source-'+key+'-'+i+'.webp')
+ const group=parts[category??({battery:3,filter:0,pads:6})[key]]?.[0]
+ return {id:'source-'+key+(g===1&&['fielder','prado','cx5'].includes(key)?'-hire':''),g,name,price,group,gallery,company:'MarvelDrive Automart',city:'Nairobi',info,sourcing:true,
   ...(g===0?{year:Number(year),make,model:model.join(' ')}:g===1?{hire:'Self-drive'}:{}),
-  image:'/landing/source-'+key+'.webp',
+  image:gallery[0],
   quote:'/contact?'+new URLSearchParams({interest,subject:request}).toString(),
   whatsapp:'https://wa.me/254717446017?text='+encodeURIComponent('Hello MarvelDrive, I am interested in '+request+'. '+ask)}
 })
+
+export const recovery=['Waiyaki Way','Mombasa Road','Jogoo Road','Outer Ring Road','Thika Road','Ngong Road','Langata Road','Mbagathi Way','Eastern Bypass'].map((road,i)=>{
+ const type=['Rollback flatbed','Heavy wrecker','Wheel lift','Tilt tray','Boom recovery','Low loader','Compact flatbed','Heavy recovery','Breakdown van'][i]
+ const subject=road+' · '+type+' · Please confirm availability, ETA and cost. Pickup, vehicle and destination: '
+ return {road,type,image:'/landing/source-truck'+i+'.webp',quote:'/contact?'+new URLSearchParams({interest:'Other',subject}),whatsapp:'https://wa.me/254717446017?text='+encodeURIComponent(subject)}
+})
+
+export function views(x){
+ if(x.gallery.length===1)return ''
+ return '<div class="views">'+['Front','Rear','Cabin','Side','Grille','Tailgate','Seats','Rear seats'].map((label,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-view="'+x.gallery[i]+'">'+label+'</button>').join('')+'</div>'
+}
+export function selectView(event){
+ const button=event.target.closest('[data-view]')
+ if(!button)return
+ const image=button.closest('article').querySelector('img')
+ image.src=button.dataset.view
+ image.alt=image.alt.split(' — ')[0]+' — '+button.textContent
+ for(const b of button.parentElement.children)b.setAttribute('aria-pressed',String(b===button))
+}

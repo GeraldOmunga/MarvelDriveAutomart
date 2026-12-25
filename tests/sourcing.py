@@ -14,8 +14,15 @@ try:
    t.goto(origin+'/'+page)
    cards=t.locator('.sourcing')
    cards.first.wait_for()
-   assert cards.count()==3
+   assert cards.count()=={'cars-for-sale':10,'car-hire':6,'spare-parts':21}[page]
    for card in cards.all():
+    assert card.locator('a[href="tel:+254728983010"]').count()==1
+    if page!='spare-parts':
+     assert card.locator('[data-view]').count()==8
+     for view in card.locator('[data-view]').all():
+      view.evaluate('v=>v.click()')
+      assert card.locator('img').get_attribute('src')==view.get_attribute('data-view')
+      card.locator('img').evaluate('i=>{i.loading="eager";return i.decode()}')
     card.locator('img').evaluate('i=>{i.loading="eager";return i.decode()}')
     name=card.locator('h3').inner_text()
     wa=card.locator('a[href^="https://wa.me/254717446017"]').get_attribute('href')
@@ -31,7 +38,8 @@ try:
    print(page,'passed',flush=True)
   t.goto(origin+'/marketplace#search')
   t.locator('.sourceItem').first.wait_for()
-  assert t.locator('.sourceItem').count()==9
+  t.locator('#more').click()
+  assert t.locator('.sourceItem').count()==37
   assert not t.locator('.sourceItem [data-act="order"]').count()
   t.locator('.sourceItem h3 a').first.click()
   t.locator('.singleListing .sourceItem').wait_for()

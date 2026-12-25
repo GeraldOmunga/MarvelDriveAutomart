@@ -150,6 +150,11 @@ function adminView(){
  else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),(x.g===1&&['Confirmed','Paid'].includes(x.state)?driverButton(x.id,x.driver):'')+(x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):'')))
  else if(tab==='Email')rows=a.mail.map(x=>row(x.sent?'Accepted by provider':x.attempts>=6?'Delivery failed':'Queued',x.action==='payment'?'Payment & receipt':'Invoice',e(x.id+' · '+x.attempts+' attempts'),!x.sent&&x.attempts>=6?control('retry',x.key,'Retry'):''))
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
+ if(tab==='Listings')for(const item of a.catalogue||[]){
+  rows.push(row(item.company+' · '+categories[item.g],item.name,
+    'On request · '+cash(item.price)+(item.g===1?' / day':'')+' · '+item.gallery.length+' images',
+    '<a href="/marketplace#listing/'+item.id+'" class="btn outline">View catalogue entry</a>'))
+ }
  const overview=tab==='Overview'
  const tasks=[
   ['Bookings','Booking requests',bookings.filter(r=>r.status==='pending_review').length],

@@ -10,7 +10,7 @@ try:
   errors=[]
   t.on('pageerror',lambda e:errors.append(str(e)))
   t.route('**/*',lambda r:r.continue_() if r.request.url.startswith(origin+'/') else r.abort())
-  for path in ['/','/cars-for-sale','/car-hire','/contact','/services','/privacy','/spare-parts','/importation','/marketplace#0','/marketplace#orders','/admin','/marketplace']:
+  for path in ['/','/cars-for-sale','/car-hire','/contact','/services','/roadside','/marveldriveautomart','/privacy','/spare-parts','/importation','/marketplace#0','/marketplace#orders','/admin','/marketplace']:
    t.goto(origin+path)
    t.wait_for_load_state('networkidle')
    t.evaluate("Array.from(document.images).forEach(i=>i.loading='eager')")

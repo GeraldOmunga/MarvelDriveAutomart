@@ -1,3 +1,4 @@
+import {sourcing} from "./src/landing/catalog.js"
 import {administration,roles} from './administration.mjs'
 import {challenges,mailReady,notifyLandingRequest} from './codes.mjs'
 import {createLandingHandler} from './landing.mjs'
@@ -262,12 +263,14 @@ http.createServer(async(req,res)=>{
  if(api&&result.ok){
  const data=await result.json()
  const account=staff.account(uid)
+ if(account?.admin)data.companyOwner=true
  const visible=new Set(db.prepare('SELECT id FROM approved_inventory').all().map(r=>r.id))
  data.items=data.items.filter(x=>x.mine||visible.has(x.id)).map(x=>({...x,pending:!visible.has(x.id)}))
  staff.enrich(data,account&&{...account,admin:adminPortal&&account.admin})
  const quantities=new Map(db.prepare('SELECT * FROM remaining').all().map(r=>[r.id,r.units]))
  for(const item of data.items)if(quantities.has(item.id))item.stock=quantities.get(item.id)
  data.collection=uid?db.prepare('SELECT listing,kind FROM collection WHERE uid=? ORDER BY rowid DESC').all(uid):[]
+ if(data.admin)data.admin.catalogue=sourcing.map(item=>({...item,owner:account.id}))
  if(data.admin)data.admin.integrations={email:mailReady,storage:persistent,payments:payments.enabled?process.env.MPESA_ENVIRONMENT:'Disabled'}
  data.mpesa=payments.enabled
  const latest=db.prepare('SELECT state FROM stk WHERE invoice=? ORDER BY rowid DESC LIMIT 1')

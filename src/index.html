@@ -201,7 +201,7 @@ body:not(.adminPortal) .tools>a{display:grid;place-items:center;min-width:28px;m
 
 article{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.sourceItem .studio{display:block;aspect-ratio:506/333;object-fit:contain}.sourceItem .price{font-size:17px}</style></head><body>
+.views{display:flex;flex-wrap:wrap;gap:5px;padding:10px}.views button{padding:6px 9px;border:1px solid #377182;border-radius:6px;color:#fff;background:#102532;font:inherit;font-size:13px;cursor:pointer}.views button[aria-pressed=true]{background:#00d4ed;color:#071119}.sourceItem .studio{display:block;aspect-ratio:506/333;object-fit:contain}.sourceItem .price{font-size:17px}</style></head><body>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a>
 <nav id="nav" aria-label="Main navigation"></nav><div class="tools">
 <a href="#search" aria-label="Search">ICON_search</a>
@@ -232,6 +232,8 @@ if(adminPortal){
 }
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),e=escapeHTML
 const cash=v=>v?'KSh '+v.toLocaleString('en-KE'):'Request a quote',today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10)
+/*VIEWS*/
+document.addEventListener?.('click',selectView)
 const categories=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records','Other products','Upgrades','Repairs']
 const link=(id,t,c='')=>'<a href="#'+id+'" class="'+c+'">'+t+'</a>'
 const btn=(act,id,t,c='btn')=>'<button class="'+c+'" data-act="'+act+'" data-id="'+id+'">'+t+'</button>'
@@ -294,7 +296,7 @@ function home(){
  <div class="grid marketListings">${!ready?'<p role="status">Loading listings…</p>':listings.length?listings.map(card).join(''):'<p class="wide">No listings are available yet. <a class="accent" href="/contact">Tell us what you need</a></p>'}</div>
  <details id="featured"><summary>Filter vehicles by make, year or budget</summary>${finder()}<h3 id="foundTitle">Vehicles</h3><div class="grid" id="found">${featured().map(card).join('')||'<p>No vehicles available.</p>'}</div></details>
  </section>
- <div class="marketServices"><div class="row"><a href="/services" class="accent">Explore services →</a><a href="#help" class="accent">Roadside help →</a></div>
+ <div class="marketServices"><div class="row"><a href="/services" class="accent">Explore services →</a><a href="/roadside" class="accent">Roadside help →</a></div>
 <form id="locate"><label>Service<select required name="service"><option value="">Select a service</option>${categories.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')}</select></label><label>Location<input name="area" list="cities" placeholder="All Kenya"><datalist id="cities">${options(db.items.map(x=>x.city),'')}</datalist></label><label>Preferred date<input name="when" min="${today()}" type="date"></label><button class="btn">Find services →</button></form></div>
 <section id="directory"><h2>Our services</h2><p class="sub">Find a mechanic, order parts or get roadside support in Kenya.</p><div class="serviceGrid">${[[4,'Mechanics','Diagnostics, servicing and repairs.','Find a mechanic'],[5,'Mobile services','Tinting, PPF, repairs and accessories at your location.','Request service'],[3,'Spare parts','Source parts locally or request an import quote.','Browse parts'],[6,'Towing','Arrange a flatbed or breakdown recovery.','Find towing']].map(([id,title,desc,cta],i)=>`<article><div class="servicePic" style="background-position:${i%2*100}% ${i>1?100:0}%"></div><h3>${title}</h3><p class="sub">${desc}</p>${link(id,cta+' →','btn')}</article>`).join('')}</div></section>
 <div class="owned">${garageLinks()}</div>
@@ -321,11 +323,11 @@ function card(x){
  if(x.sourcing){
   const url='#listing/'+x.id
   return `<article class="sourceItem"><a href="${url}"><img loading="lazy" class="studio" src="${x.image}" alt="${e(x.name)}"></a>
-  <small>${categories[x.g]} · Local sourcing · Nairobi</small><h3><a href="${url}">${e(x.name)}</a></h3>
+  ${views(x)}<small><a href="/marveldriveautomart">MarvelDrive Automart</a> · ${categories[x.g]} · Local sourcing · Nairobi</small><h3><a href="${url}">${e(x.name)}</a></h3>
   <div class="price">Guide price · ${cash(x.price)}${x.g===1?' / day':''}</div>
-  <p class="sub">${e(x.info)}</p><small>MarvelDrive confirms the exact ${x.g===3?'part':'vehicle'}, photos, price and availability on request.</small>
+  <p class="sub">${e(x.info)}</p><small>AI model imagery. MarvelDrive confirms the exact ${x.g===3?'part':'vehicle'}, photos, price and availability on request.</small>
   <div class="actions"><a class="btn" href="${x.whatsapp}">WhatsApp us</a><a class="btn outline" href="${x.quote}">Get a quote</a></div>
-  <a class="accent" href="tel:+254717446017">Call +254 717 446 017</a></article>`
+  <a href="tel:+254717446017">0717 446 017</a> · <a href="tel:+254728983010">0728 983 010</a></article>`
  }
 const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
 const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
@@ -457,7 +459,7 @@ if(!adminPortal&&route.startsWith('admin'))return location.replace('/admin#'+rou
 if(adminPortal){
  const signedIn=!!db.admin
  document.body.classList.toggle('adminGuest',!signedIn)
- $('#nav').innerHTML=signedIn?link('admin','Dashboard')+btn('logout','','Sign out','btn outline'):'<a href="https://marveldriveautomart.com/">Back to website</a>'
+ $('#nav').innerHTML=signedIn?link('admin','Dashboard')+'<a href="/marveldriveautomart">Company catalogue</a>'+btn('logout','','Sign out','btn outline'):'<a href="https://marveldriveautomart.com/">Back to website</a>'
  if(!ready){main.innerHTML='<section>Loading administration…</section>';return}
  if(!signedIn||route!=='sell'&&!route.startsWith('doc/')){
   if(!route.startsWith('admin'))route='admin'
@@ -472,7 +474,7 @@ $('#nav').innerHTML=/*MARKET_NAV*/
 if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
 }
 if(route==='home'){main.innerHTML=home();bindSearch();return}
-if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub">For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
+if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub"><a href="/roadside">Nairobi towing and breakdown help →</a> · For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
 if(db.guest&&(['sell','orders','collection'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
 
@@ -491,7 +493,7 @@ if(route.startsWith('listing/')){
 if(route==='orders'){orders();return}
 if(route.startsWith('doc/')){documentView();return}
 query=''
-main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${garage()}${route==='6'?'<p>Scheduled service only. For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialities and locations. Check qualifications before booking. Providers are self-listed.</p>':''}
+main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${garage()}${route==='6'?'<p><a class="accent" href="/roadside">Find towing by Nairobi road →</a> For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialities and locations. Check qualifications before booking. Providers are self-listed.</p>':''}
 <div class="form"><input id="q" aria-label="Search" placeholder="Search make, service, specialty or city"><div class="form" style="margin:0"><input type="number" min="0" id="max" aria-label="Maximum price" placeholder="Max KSh"><select id="sort" aria-label="Sort"><option value="">Newest first</option><option value="highest">Highest price</option><option value="year">Newest model</option><option value="mileage">Lowest mileage</option><option value="price">Lowest price</option><option value="rating">Highest rated</option></select></div></div><details><summary>More filters</summary><div class="form"><label>Minimum KSh<input id="minPrice" type="number" min="0"></label><label>Maximum km<input type="number" id="maxKm" min="0"></label>${facets.map((k,i)=>'<label>'+['Location','Fuel','Transmission','Condition','Seller type','Hire type'][i]+'<select id="'+k+'">'+options(db.items.map(x=>x[k]),'Any')+'</select></label>').join('')}<label>Account<select id="verifiedOnly"><option value="">All sellers</option><option value="yes">Verified only</option></select></label></div></details><div class="row"><strong role="status" id="matchCount"></strong><button class="btn outline" id="clearSearch">Clear filters</button></div>${intro}<div id="results" class="grid"></div><button id="more" class="btn">Show more</button></section>`
 const params=new URLSearchParams(location.hash.split('?')[1])
 function updateResults(){displayLimit=24;query=$('#q').value.trim();results()}
@@ -570,7 +572,7 @@ const data=await response.json()
 verification=response.headers.get('X-Email-Verification')==='yes'
 if(!response.ok)throw Object.assign(Error(data.error),{status:response.status})
 if(data.next)return data.next
-if(!adminPortal)data.items.push(.../*SOURCING*/)
+if(!adminPortal)data.items.push(.../*SOURCING*/.map(x=>({...x,mine:!!data.companyOwner})))
 db=data;ready=true
 }
 function report(err){(modal.open?$('.error'):$('#notice')).textContent=err.message}
