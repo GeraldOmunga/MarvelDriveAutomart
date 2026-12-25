@@ -623,7 +623,7 @@ if(s==='Quote requested'&&o.selling)actions+=btn('quote',id,'Set quote')
 if(s==='Quoted'&&o.buying)actions+=btn('agree',id,'Accept quote')
 if(['Quote requested','Quoted','Requested'].includes(s))actions+=btn('cancel',id,'Cancel','btn outline')
 if(['Confirmed','Paid'].includes(s))actions+=link('doc/'+id,'Invoice','btn outline')
-if(o.item.g===1&&['Confirmed','Paid'].includes(s))actions+=link('doc/'+id+'/contract','Hire contract','btn outline')
+if(o.item.g===1&&['Confirmed','Paid'].includes(s))actions+=hireButtons(id,o)
 if(s==='Confirmed'&&o.buying&&!o.company&&!o.item.demo){
  actions+='<small>'+e(o.checkout||'Awaiting payment')+'</small>'
  if(db.mpesa)actions+=o.checkout==='Pending'?btn('reconcile',id,'Check M-Pesa'):['Review','Starting'].includes(o.checkout)?'Contact support':btn('stk',id,'Pay via M-Pesa')
@@ -744,11 +744,24 @@ if(['login','signup','forgot'].includes(act)){
 
 if(act==='vehicle')return vehicleForm()
 if(act==='service')return serviceForm(id)
-if(act==='print'){
- const logo=$('.receipt .water')
- if(!logo)return
- return logo.decode().then(()=>window.print()).catch(()=>report(Error('Watermark could not load. Refresh and retry.')))
+if(act==='copyTerms'){
+ const o=db.orders.find(v=>v.id===id&&v.selling)
+ const t=o&&db.items.find(x=>x.mine&&x.id===o.item.id&&x.name===o.item.name)?.terms
+ const f=modal.querySelector('form[data-action="bookingTerms"]')
+ if(f&&t)for(const k of Object.keys(hireFields))f.elements[k].value=t[k]||''
+ return
 }
+if(act==='printHire'){
+ const o=db.orders.find(v=>v.id===id&&isHireBooking(v))
+ if(!o)return report(Error('Refresh to check this booking.'))
+ const target='doc/'+id+'/contract'
+ window.addEventListener('hashchange',()=>{
+  if(location.hash==='#'+target&&$('.receipt.agreement'))printDocument()
+ },{once:true})
+ location.hash=target
+ return
+}
+if(act==='print')return printDocument()
 if(act==='refresh')return send()
 if(db.guest&&act==='order')return popup('Sign in to continue',loginPanel())
 if(act==='order')return order(db.items.find(x=>x.id===id))

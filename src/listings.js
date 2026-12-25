@@ -203,20 +203,21 @@ function agreement(x,o){
  <div class="receipt agreement">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
  ${heading(rental?'Vehicle hire agreement':'Vehicle listing agreement')}
  <small>${e(ref)} · ${x.demo?'DEMO ONLY':draft?'DRAFT · '+(!x.terms?'HIRE DETAILS MISSING':'DRIVER CHECK PENDING')+' · DO NOT SIGN':'FOR SIGNATURE'}</small>
- <p>${rental?'The Hirer supplies the vehicle to the Client below. For third-party vehicles, MarvelDrive Automart facilitates the booking.':'MarvelDrive Automart (info@marveldriveautomart.com) and the vehicle owner or authorised provider (Hirer) agree to advertise this vehicle.'}</p>
- ${line('Hirer',t.provider||x.contact)}${line('Vehicle',x.name)}${line('Registration',t.plate)}
- ${line('Daily rate',cash(rental?o.total/o.qty:x.price))}
- ${rental?line('Client and phone',o.customer+' · '+o.phone)+line('Driver check',d?'Verified '+d.checked.slice(0,10)+' · Licence ••••'+d.suffix+' · Expires '+d.expiry:'Pending verification')+line('Collection / return',o.start+' → '+o.end)+line('Hire total',o.qty+' days · '+cash(o.total)+(o.paid?' · Paid':' · Outstanding'))+line('Booking notes',o.notes):line('Listing period', 'From signing until written withdrawal')+line('Platform fee and settlement',null)}
+ <p>${rental?'The Hirer rents this car to the Client. MarvelDrive Automart facilitates third-party bookings.':'MarvelDrive Automart (info@marveldriveautomart.com) and the vehicle owner or authorised provider (Hirer) agree to advertise this vehicle.'}</p>
+ ${line('Hirer',t.provider||x.contact)}${line('Vehicle and registration',x.name+' · '+(t.plate||blank))}
+ ${rental?'':line('Daily rate',cash(x.price))}
+ ${rental?line('Client and phone',o.customer+' · '+o.phone)+line('Driver check',d?'Verified '+d.checked.slice(0,10)+' · Licence ••••'+d.suffix+' · Expires '+d.expiry:'Pending verification')+line('Collection / return',o.start+' → '+o.end)+line('Hire total',o.qty+(o.qty===1?' day':' days')+' × '+cash(o.total/o.qty)+' = '+cash(o.total)+(o.paid?' · Paid':' · Outstanding'))+(o.notes?line('Booking notes',o.notes):''):line('Listing period', 'From signing until written withdrawal')+line('Platform fee and settlement',null)}
  ${Object.entries(hireFields).slice(2).map(([k,label])=>line(label,t[k])).join('')}
  <h3>${rental?'Vehicle use and return':'Listing and bookings'}</h3>
  <p>The Hirer confirms authority to rent this vehicle and must maintain registration, roadworthiness and insurance for paid hire. Both parties must agree in writing to changes after signing.</p>
- ${rental?`<p>Before release, check the driver’s licence and cover. Record fuel, odometer, keys, photos and existing damage at handover and return. Only approved insured drivers may drive. No subletting, racing, unlawful or impaired use. Agree extensions in writing before return.</p>
- <p>In an incident, stop safely, obtain help, notify the Hirer promptly and follow police and insurer requirements. The Hirer arranges assistance. The Client pays agreed charges and documented losses caused by misuse or negligence, less insurance recoveries. Ordinary wear and pre-existing defects remain the Hirer’s responsibility. Itemise deductions and refund the deposit balance by the agreed deadline.</p>`:
+ ${rental?`<p><b>Pickup and return.</b> Check the licence and cover. Record fuel, mileage, keys and damage with photos at both handovers. Return on time. Agree extensions in writing beforehand.</p>
+ <p><b>Driving.</b> Only approved, insured drivers may drive. No subletting, racing, impaired or illegal driving. After an accident, stop safely, get help, tell the Hirer promptly and follow police and insurer instructions. The Hirer arranges assistance.</p>
+ <p><b>Payment.</b> The Client pays agreed charges and documented losses from misuse or negligence, less insurance payments. The Hirer covers normal wear and existing faults, itemises deductions and refunds the deposit balance on time.</p>`:
  `<p>The Hirer authorises publication of photos, description and rates, must keep availability current and must disclose defects. MarvelDrive will record requests and facilitate contact. Each rental requires a separate Hirer–Client agreement. Edits apply only to future requests.</p>
  <p>The payment collector must document payments and refunds, deduct only agreed charges and settle by the agreed deadline. Either party may end the listing by written notice. MarvelDrive may suspend unsafe or inaccurate listings. Honour existing bookings or arrange refunds and notify affected clients.</p>`}
- <p>Protect personal data and use it only for lawful booking, verification and claims purposes. Raise disputes directly before seeking legal remedies. Mandatory rights remain intact.</p>
+ <p>Protect personal data. Use it only for bookings, checks and claims. Discuss disputes first. Legal rights still apply.</p>
  ${line('Governing law and forum',null)}
- <small>Complete blanks before signing. Each party keeps a copy. Printing does not sign this agreement.</small>
+ <small>Fill in any blanks before signing. Each party keeps a signed copy.</small>
  ${line('Hirer · signature and date',null)}${line((rental?'Client':'MarvelDrive representative')+' · signature and date',null)}
  </div></section>`
 }
@@ -231,9 +232,22 @@ function agreementStatus(o){
  if(!o.driver)missing.push('driver verification')
  return missing.length?'Draft · Waiting for '+missing.join(' and '):'Ready for signature'
 }
+function hireButtons(id,o=db.orders.find(v=>v.id===id)){
+ return link('doc/'+id+'/contract','Generate agreement','btn')+
+  btn('printHire',id,o?.driver&&o.item.terms?'Print / Save PDF':'Print draft','btn outline')
+}
+async function printDocument(){
+ const logo=$('.receipt .water')
+ if(!logo)return report(Error('Open the document before printing.'))
+ try{
+  await logo.decode()
+  await document.fonts.ready
+  if(logo.isConnected)window.print()
+ }catch{report(Error('Watermark could not load. Refresh and retry.'))}
+}
 function agreementActions(o,inside=false){
  if(!isHireBooking(o))return link('orders','View request','btn outline')
- let controls=inside?'':link('doc/'+o.id+'/contract','Rental agreement','btn outline')
+ let controls=inside?'':hireButtons(o.id,o)
  if(!o.item.terms&&(o.selling||adminPortal&&o.company))controls+=btn('bookingTerms',o.id,'Complete hire details','btn')
  if(adminPortal)controls+=driverButton(o.id,o.driver)
  return controls
@@ -244,6 +258,7 @@ function completeBooking(id){
  popup('Complete hire details',`<form class="form" data-action="bookingTerms" data-id="${e(id)}">
  <p class="wide">${e(o.item.name)} · ${cash(o.total)} · ${e(o.customer)}<br>Enter the terms agreed with the client. Once saved, these details are fixed for this booking.</p>
  ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${k==='provider'?e(o.item.contact):''}"></label>`).join('')}
+ ${o.selling&&db.items.some(x=>x.mine&&x.id===o.item.id&&x.terms&&x.name===o.item.name)?'<button type="button" class="btn outline wide" data-act="copyTerms" data-id="'+e(id)+'">Fill from my listing</button>':''}
  <button class="btn wide">Save booking terms</button></form>`)
 }
 function agreementDesk(){

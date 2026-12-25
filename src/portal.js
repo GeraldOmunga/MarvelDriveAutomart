@@ -137,7 +137,7 @@ function adminView(){
   e([r.name||r.firstName+' '+r.lastName,r.phone,r.email,r.start,r.end,r.amount?cash(r.amount):'',r.ref,r.message||r.notes].filter(Boolean).join(' · ')),
   r.status==='pending_review'?control('confirmBooking',r.reference,'Confirm & invoice')+control('declineBooking',r.reference,'Decline'):
   ['confirmed','paid'].includes(r.status)?link('doc/'+r.reference,'Invoice','btn outline')+
-  (r.kind==='hire'?link('doc/'+r.reference+'/contract','Hire contract','btn outline')+driverButton(r.reference,db.orders.find(o=>o.id===r.reference)?.driver):'')+
+  (r.kind==='hire'?hireButtons(r.reference)+driverButton(r.reference,db.orders.find(o=>o.id===r.reference)?.driver):'')+
   (r.status==='confirmed'?(r.payment==='cash'?control('recordPayment',r.reference,'Record cash'):'Contact support to reconcile'):link('doc/'+r.reference+'/paid','Receipt','btn')):
   r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
@@ -154,7 +154,7 @@ function adminView(){
   }).join('')+'</div>',(count(x)&&x.active?control('verifyGallery',x.id,approved(x)?'Revoke photo approval':'Approve all photos ('+count(x)+')',!approved(x),count(x)):'')+(x.g===1?link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+control('verifyPost',x.id,x.verified?'Revoke approval':'Approve listing',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
  else if(tab==='Bookings')rows=bookings.map(requests)
  else if(tab==='Enquiries')rows=enquiries.map(requests)
- else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),(x.g===1&&['Confirmed','Paid'].includes(x.state)?link('doc/'+x.id+'/contract','Rental agreement','btn outline')+driverButton(x.id,x.driver):'')+(x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):'')))
+ else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),(x.g===1&&['Confirmed','Paid'].includes(x.state)?hireButtons(x.id)+driverButton(x.id,x.driver):'')+(x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):'')))
  else if(tab==='Email')rows=a.mail.map(x=>row(x.sent?'Accepted by provider':x.attempts>=6?'Delivery failed':'Queued',x.action==='payment'?'Payment & receipt':'Invoice',e(x.id+' · '+x.attempts+' attempts'),!x.sent&&x.attempts>=6?control('retry',x.key,'Retry'):''))
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
  if(tab==='Listings')for(const item of a.catalogue||[]){
