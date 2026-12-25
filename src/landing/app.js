@@ -123,7 +123,7 @@ function showInventory(){
   const category=g===3&&page.id==='parts'&&new URLSearchParams(location.search).get('category')
   const selected=parts.find(([n])=>n===category)
   if(selected)grid.insertAdjacentHTML('beforebegin','<p>'+selected[0]+' · <a href="/spare-parts">All parts</a></p>')
-  const items=inventory.filter(x=>x.g===g&&(page.id!=='company'||x.sourcing)&&(!selected||x.group===category)).slice(0,page.id==='home'?6:60)
+  const items=inventory.filter(x=>(x.g===g||g===3&&x.g===11)&&(page.id!=='company'||x.sourcing)&&(!selected||x.group===category||x.info?.split(' · ')[0]===category)).slice(0,page.id==='home'?6:60)
   grid.innerHTML=items.map(sourceCard).join('')||
   `<div><p class="listing-note">${status||'No approved listings in this category yet.'}</p>${btn('Tell us what you need',contactHref(['Cars For Sale','Car Hire','','Spare Parts'][g]))}</div>`
  }

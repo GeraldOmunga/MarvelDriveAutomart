@@ -210,7 +210,7 @@ body:not(.adminPortal) .tools>a{display:grid;place-items:center;min-width:28px;m
 
 article{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style></head><body>
+</style><script src="/landing/theme.js"></script><link rel="stylesheet" href="/landing/theme.css"></head><body>
 <svg width="0" height="0" aria-hidden="true" class="galleryEffects">
  <defs><filter id="catalogue-focus" color-interpolation-filters="sRGB">
   <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" edgeMode="duplicate" result="soft"/>
@@ -257,7 +257,9 @@ const pic=i=>i<3?'<img class="tilepic" style="width:100%;object-fit:cover;backgr
 const demo=x=>x.demo?'Sample · ':''
 const heading=t=>'<h2>'+t+'</h2>'
 const intro='<p class="sub">Requests are subject to confirmation. Confirm availability and payment directly with your provider.</p>'
-const tabs=()=>'<div class="tabs">'+categories.map((n,i)=>link(i,n,route==i?'active':'')).join('')+link('help','Emergency calls','accent')+'</div>'
+const displayGroup=x=>x.g===11?3:x.g
+const displayCategory=x=>x.g===11?'Spare Parts · '+(x.info?.split(' · ')[0]==='Accessories'?'Accessories':'Products'):categories[x.g]
+const tabs=()=>'<div class="tabs">'+categories.map((n,i)=>i===11?'':link(i,n,route==i?'active':'')).join('')+link('help','Emergency calls','accent')+'</div>'
 
 const vehicleName=x=>x.name.replace(/^(?:19|20)\d{2} +/,'')
 const makes=x=>x.make||(vehicleName(x).startsWith('Range Rover')?'Range Rover':vehicleName(x).startsWith('Aston Martin')?'Aston Martin':vehicleName(x).split(' ')[0])
@@ -301,14 +303,17 @@ let preferred='',area=''
 function home(){
  const live=db.items.filter(x=>!x.pending&&x.stock!==0&&!(x.g===0&&db.busy.some(b=>b.item===x.id)))
  const shortcuts=[[0,'ICON_car'],[1,'ICON_key'],[3,'ICON_package'],[4,'ICON_wrench'],[6,'ICON_truck']]
- const listings=live.slice(0,12)
+ const groups=[0,1,3,4,6,2,5,7,8,9,10,12,13].map(g=>{
+  const items=live.filter(x=>displayGroup(x)===g)
+  if(!items.length)return ''
+  return `<div class="categoryShelf"><div class="row"><h2>${categories[g]}</h2>${link(g,'View all →','accent')}</div><div class="grid marketListings">${items.slice(0,3).map(card).join('')}</div></div>`
+ }).join('')
  return `<section class="marketHub">
  <div class="row"><div><div class="eyebrow"><a href="/">Home</a> / Marketplace</div><h1>Marketplace</h1></div>
- <div class="actions">${link('orders',db.guest?'Sign in':'Orders','btn outline')}${link('sell','+ List a vehicle','btn')}</div></div>
+ <div class="actions">${link('orders',db.guest?'Sign in':'Orders','btn outline')}${link('sell','+ Create listing','btn')}</div></div>
  <form id="discover"><label>ICON_search<input aria-label="Search marketplace" type="search" name="term" placeholder="Search listings" maxlength="120"></label><button class="btn">Search</button></form>
- <div class="marketCategories">${shortcuts.map(([g,symbol])=>link(g,symbol+'<span>'+categories[g]+'</span>')).join('')}<a href="/importation">ICON_globe<span>Importation</span></a></div>
- <div class="row"><h2>Marketplace listings</h2>${link('search','View all →','accent')}</div>
- <div class="grid marketListings">${!ready?'<p role="status">Loading listings…</p>':listings.length?listings.map(card).join(''):'<p class="wide">No listings are available yet. <a class="accent" href="/contact">Tell us what you need</a></p>'}</div>
+ <div class="marketCategories">${shortcuts.map(([g,symbol])=>link(g,symbol+'<span>'+categories[g]+'</span>')).join('')}<a href="#2">ICON_globe<span>Importation</span></a></div>
+ ${ready?groups||'<p>No listings available.</p>':'<p role="status">Loading listings…</p>'}
  <details id="featured"><summary>Filter vehicles by make, year or budget</summary>${finder()}<h3 id="foundTitle">Vehicles</h3><div class="grid" id="found">${featured().map(card).join('')||'<p>No vehicles available.</p>'}</div></details>
  </section>
  <div class="marketServices"><div class="row"><a href="/services" class="accent">Explore services →</a><a href="/roadside" class="accent">Roadside help →</a></div>
@@ -371,7 +376,7 @@ function card(x){
  return `<article class="mdCard ${x.sourcing?'sourceItem':''} ${photos?'hasMedia':''}">
  ${photos|| (x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':'')}
  <div class="mdBody">
- <div class="mdMeta">${x.pending?'Pending review · ':''}${demo(x)}${categories[x.g]} · ${e(x.city)}</div>
+ <div class="mdMeta">${x.pending?'Pending review · ':''}${demo(x)}${displayCategory(x)} · ${e(x.city)}</div>
  <h3>${link('listing/'+x.id,e(name))}</h3>
  ${price}
  ${identity?'<div class="accountIdentity">'+identity+'</div>':''}
@@ -395,7 +400,7 @@ const value=k=>$('#'+k).value
 const params=new URLSearchParams()
 for(const k of fields)if(value(k))params.set(k,value(k))
 if(typeof history!=='undefined'&&location.pathname)history.replaceState(null,'',location.pathname+'#'+route+(params.size?'?'+params:''))
-let list=db.items.filter(x=>(route==='search'||x.g==route)&&[x.name,x.business,x.city,x.info,categories[x.g]].join(' ').toLowerCase().includes(query.toLowerCase())&&(!$('#max').value||x.price&&x.price<=+$('#max').value))
+let list=db.items.filter(x=>(route==='search'||displayGroup(x)==route||x.g==route)&&[x.name,x.business,x.city,x.info,displayCategory(x)].join(' ').toLowerCase().includes(query.toLowerCase())&&(!$('#max').value||x.price&&x.price<=+$('#max').value))
 list=list.filter(x=>facets.every(k=>!value(k)||x[k]===value(k))&&(!value('minPrice')||x.price>=Number(value('minPrice')))&&(!value('maxKm')||x.km!=null&&x.km<=Number(value('maxKm')))&&(!value('verifiedOnly')||x.accountVerified))
 if(value('sort')==='highest')list.sort((a,b)=>b.price-a.price)
 if(value('sort')==='mileage')list.sort((a,b)=>(a.km??Infinity)-(b.km??Infinity))
@@ -566,13 +571,13 @@ if(route.startsWith('listing/')){
  const item=db.items.find(x=>x.id===route.slice(8))
 
  if(item&&!item.pending&&!db.guest&&!adminPortal)fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'collect',kind:'recent',id:item.id})}).then(r=>r.json()).then(d=>{if(d.collection&&!db.guest)db.collection=d.collection}).catch(()=>{})
- main.innerHTML='<section class="singleListing">'+link(item?.g??'search','← Browse listings','accent')+(item?card(item):heading('Listing unavailable'))+'</section>'
+ main.innerHTML='<section class="singleListing">'+link(item?displayGroup(item):'search','← Browse listings','accent')+(item?card(item):heading('Listing unavailable'))+'</section>'
  return
 }
 if(route==='orders'){orders();return}
 if(route.startsWith('doc/')){documentView();return}
 query=''
-main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${route==='8'?fleetIntro():''}${garage()}${route==='6'?'<p><a class="accent" href="/roadside">Find towing by Nairobi road →</a> For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialties, locations and listed fees. Confirm availability and total cost before booking.</p><p><a class="btn" href="/contact?interest=Vehicle+Service&amp;service=Mechanics">Request a mechanic &amp; quote →</a></p>':''}
+main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${route==='2'?'<p><a class="accent" href="/importation">Request an import quote →</a></p>':''}${route==='8'?fleetIntro():''}${garage()}${route==='6'?'<p><a class="accent" href="/roadside">Find towing by Nairobi road →</a> For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialties, locations and listed fees. Confirm availability and total cost before booking.</p><p><a class="btn" href="/contact?interest=Vehicle+Service&amp;service=Mechanics">Request a mechanic &amp; quote →</a></p>':''}
 <div class="form"><input id="q" aria-label="Search" placeholder="Search make, service, specialty or city"><div class="form" style="margin:0"><input type="number" min="0" id="max" aria-label="Maximum price" placeholder="Max KSh"><select id="sort" aria-label="Sort"><option value="">Newest first</option><option value="highest">Highest price</option><option value="year">Newest model</option><option value="mileage">Lowest mileage</option><option value="price">Lowest price</option><option value="rating">Highest rated</option></select></div></div><details><summary>More filters</summary><div class="form"><label>Minimum KSh<input id="minPrice" type="number" min="0"></label><label>Maximum km<input type="number" id="maxKm" min="0"></label>${facets.map((k,i)=>'<label>'+['Location','Fuel','Transmission','Condition','Seller type','Hire type'][i]+'<select id="'+k+'">'+options(db.items.map(x=>x[k]),'Any')+'</select></label>').join('')}<label>Account<select id="verifiedOnly"><option value="">All sellers</option><option value="yes">Verified only</option></select></label></div></details><div class="row"><strong role="status" id="matchCount"></strong><button class="btn outline" id="clearSearch">Clear filters</button></div>${intro}<div id="results" class="grid"></div><button id="more" class="btn">Show more</button></section>`
 const params=new URLSearchParams(location.hash.split('?')[1])
 function updateResults(){displayLimit=24;query=$('#q').value.trim();results()}

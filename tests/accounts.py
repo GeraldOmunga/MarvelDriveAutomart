@@ -58,7 +58,7 @@ try:
   p.click('[aria-label="Photo 2"]')
   p.wait_for_function("()=>document.querySelector('.studio').src.endsWith('/1')&&document.querySelector('.studio').naturalWidth>0")
   guest.close()
-  for title in ['Car for sale','Spare parts','Repairs','Upgrades','Other products','Importation','List a service']:
+  for title in ['Car for sale','Spare parts','Repairs','Upgrades','Accessories & products','Importation','List a service']:
    listing.get_by_text(title,exact=True).click()
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    for control in listing.locator('select').all():

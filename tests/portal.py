@@ -47,7 +47,14 @@ try:
   act('verifyAccount',uid)
   act('verifyPhoto',index=19)
   assert not call(guest)['items']
-  for i in range(19):act('verifyPhoto',index=i)
+  gallery=dict(action='admin',command='verifyGallery',id=lid,enable=True,index=20)
+  call(seller,gallery,403)
+  call(admin,dict(gallery,index=19),400,path='/admin/api')
+  act('verifyGallery',index=20)
+  assert guest.request.get(url+'/photo/'+lid+'/19').ok
+  act('verifyGallery',enable=False,index=20)
+  assert not call(guest)['items']
+  act('verifyGallery',index=20)
   assert guest.request.get(url+'/photo/'+lid+'/19').ok
   assert guest.request.get(url+'/api/inventory').json()[0]['id']==lid
   assert call(buyer,dict(action='collect',id=lid,kind='saved'))['collection']
@@ -70,7 +77,7 @@ try:
   call(seller,terms)
   assert not call(guest)["items"]
   act("verifyPost")
-  for i in range(20):act("verifyPhoto",index=i)
+  act("verifyGallery",index=20)
   assert 'plate' not in call(guest)['items'][0]['terms']
   ownerpage=seller.new_page()
   ownerpage.set_default_timeout(8000)
@@ -162,8 +169,8 @@ try:
    page.wait_for_selector('.receipt h2:text-is("'+title+'")')
    page.click('a[href="#admin/Billing"]')
   go('Listings')
-  page.get_by_text('Revoke',exact=True).first.click()
-  page.wait_for_selector('#decision img')
+  page.get_by_text('Revoke photo approval',exact=True).first.click()
+  page.wait_for_selector('#decision:has-text("Withdraw approval for all 20 photos")')
   page.keyboard.press('Escape')
   page.wait_for_selector('#decision',state='hidden')
   go('Overview')

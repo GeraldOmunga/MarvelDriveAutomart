@@ -1,0 +1,69 @@
+html[data-theme=dark]{color-scheme:dark}
+[data-theme=light] .dayIcon,[data-theme=dark] .nightIcon{display:none}
+header #appearance{display:grid;place-items:center;width:36px;height:36px;min-height:36px;flex:none;background:#172332;border:1px solid #324457;border-radius:50%;color:#e2f7ff}
+header #appearance:hover,header #appearance:focus-visible{color:#00d4f5;background:#133142;border-color:#00bad6}
+@media(prefers-reduced-motion:no-preference){
+ header #appearance,header #appearance svg{transition:transform .2s,background .2s,border-color .2s,color .2s}
+ header #appearance:hover svg{transform:rotate(16deg)}
+}
+@media(max-width:560px){
+ body:not(.adminPortal) header .mark,#header .logo img{width:min(148px,calc(100vw - 224px))}
+ #header .logo,body:not(.adminPortal) header .brand{min-width:0;flex-shrink:1}
+ #header .nav-actions,body:not(.adminPortal) .tools{flex-shrink:0;gap:0}
+ header #appearance,#header .nav-actions #appearance{min-width:32px;min-height:32px;width:32px;height:32px}
+ .adminPortal header{flex-wrap:wrap}
+ .adminPortal header #nav{order:3;width:100%;flex-wrap:wrap}
+}
+@media screen{
+ html[data-theme=light]{
+  color-scheme:light;--background:#f4f7fa;--obsidian:#f4f7fa;--carbon:white;--text:#11253a;
+  --muted:#50647a;--border:#d6e0e9;--signal:#006d83;--c:#006d83;--line:#d6e0e9;--n:#f4f7fa
+ }
+ html[data-theme=light] :is(header,#footer,.market-footer,.hero,.photo-banner,.mall){
+  --background:#0b0e14;--obsidian:#0a0c12;--carbon:#131720;--signal:#00d4f5;--text:#f9fcff;--muted:#bbcada;--border:#273849;color:var(--text)
+ }
+ html[data-theme=light] :is(.alternate,.map-link,.country-list span,.icon-box,.review-person>span,.mdManage,.payment-summary,#buyer,.choices button,.upload,.photoStrip button){background:#eaf1f6;border-color:var(--border);color:var(--text)}
+ html[data-theme=light] :is(.tile,.vehicle-card,.panel,article,.contact-form,.review-card,dialog,.adminEntry form.access,.kpis a,.trend,.queue,.console .reviewRow,.billingTotal,#decision .subject){
+  color:var(--text);background:#fff;border-color:var(--border);box-shadow:0 5px 18px #18385509
+ }
+ html[data-theme=light] :is(.mdCard,.tile,.vehicle-card):hover{border-color:#75bcc9;box-shadow:0 8px 25px #18385514}
+ html[data-theme=light] :is(.mdInfo,.mdMeta,.mdPrice span,.mdPrice small,.mdSpecs small,.mdManage small,.accountIdentity,.mdTools a,.mdTools button,.mdExtras a,.sourcing p,.review-card blockquote,.quickLinks a,.metrics small,.desk small,.reviewRow small,.profileCard small,.overviewGrid p,.console .sub,#decision p,.authStatus){color:#445d74}
+ html[data-theme=light] :is(.mdSpecs,.mdTools,.quickLinks){border-color:var(--border)}
+ html[data-theme=light] :is(input,select,textarea,#portalSearch,.adminEntry .access input,.access input[readonly]){color:#132c42;background:#fff;border-color:#bacbd9}
+ html[data-theme=light] :is(input,textarea)::placeholder{color:#62748a}
+ html[data-theme=light] :is(#discover,main .tabs){border-color:var(--border);background:#fff}
+ html[data-theme=light] :is(main .tabs a,.console .desk .btn,.console .desk button){color:#26425c;background:#edf3f7;border-color:var(--border)}
+ html[data-theme=light] :is(main .tabs a.active,main .tabs a:hover,.btn:not(.outline,.rescue),.mdLanding .source-actions .btn.primary,.console .desk .btn:hover){background:#006d83;border-color:#006d83;color:#fff}
+ html[data-theme=light] .btn:not(.outline,.rescue):hover{background:#005369;color:white}
+ html[data-theme=light] .btn.outline{border-color:#75b3c1;color:#006478;background:white}
+ html[data-theme=light] .btn.outline:hover{background:#def4f8}
+ html[data-theme=light] :is(.hero,.photo-banner,.mall,header) .btn.primary{background:#00d4f5;color:#061220;border-color:#00d4f5}
+ html[data-theme=light] :is(.hero,.photo-banner,.mall) .btn.outline{background:#0a101bbe;color:white;border-color:#ffffff88}
+ html[data-theme=light] :is(.quickLinks a:first-child,.authTag,.metrics strong,.kpis strong,.trend strong,.billingTotal strong,.console .verifiedLabel,#decision strong,.choices button:hover){color:#00667b}
+ html[data-theme=light] :is(.mdWithdraw,.error,.authStatus.bad,.console .badState){color:#aa243d}
+ html[data-theme=light] .console .good{color:#086747}
+ html[data-theme=light] .console .waiting{color:#8c5005}
+ html[data-theme=light] :is(.adminPortal #sections,.queue a){background:#fff;color:#254059;border-color:var(--border)}
+ html[data-theme=light] #sections a{color:#254059}
+ html[data-theme=light] :is(#sections a[aria-current],#sections a:hover,.queue a:hover,.kpis a:hover){background:#dcf3f8;color:#005a6e}
+ html[data-theme=light] .favorite{color:white}
+ html[data-theme=light] .mdStep{color:white}
+ html[data-theme=light] .mdStep:hover{color:#071119}
+}
+@media print{#appearance{display:none!important}}
+@media screen{
+ html[data-theme=light] .adminPortal:not(.adminGuest){background:var(--background);color:var(--text)}
+ html[data-theme=light] .adminEntry>h2,html[data-theme=light] #notice{color:white}
+ html[data-theme=light] #home.hero{--signal:#006c84;color:#11253a;background:#f4f7fa}
+ html[data-theme=light] #home .hero-copy p{color:#354f66}
+ html[data-theme=light] #home .hero-overlay{background:linear-gradient(90deg,#f4f7fa 0%,#f4f7faf7 30%,#f4f7fa00 77%)}
+ html[data-theme=light] #home .btn.primary{background:#006c84;color:white;border-color:#006c84}
+ html[data-theme=light] #home .btn.outline{background:#fffffff5;color:#005368;border-color:#88afba}
+}
+@media screen and (max-aspect-ratio:1/1),screen and (max-width:760px){
+ html[data-theme=light] #home .hero-overlay{background:linear-gradient(to top,#f4f7fa,transparent 20vw,transparent 36vw,#f4f7fa 65vw)}
+}
+@media screen{
+ html[data-theme=light] #header{background:#0b111a;border-bottom:1px solid #25394a}
+ html[data-theme=light] header #appearance{background:#173746;border-color:#31718a;color:#a5efff}
+}

@@ -75,7 +75,7 @@ export function administration(db,adminEmail){
     if(!target||target.admin&&b.command==='block')throw Error()
     run('UPDATE profiles SET '+(b.command==='block'?'blocked':'verified')+'=? WHERE uid=?',on,id)
     if(on&&b.command==='block')run('DELETE FROM sessions WHERE uid=?',id)
-   }else if(['verifyPost','verifyPhoto','remove'].includes(b.command)){
+   }else if(['verifyPost','verifyPhoto','verifyGallery','remove'].includes(b.command)){
     const row=one("SELECT active,coalesce(json_extract(data,'$.photoCount'),json_extract(data,'$.hasPhoto'),0) n FROM listings WHERE id=?",id)
     if(!row)throw Error()
     run('INSERT OR IGNORE INTO moderation(id) VALUES(?)',id)
@@ -85,7 +85,10 @@ export function administration(db,adminEmail){
      run('UPDATE moderation SET removed=? WHERE id=?',on,id)
      run('UPDATE listings SET active=? WHERE id=?',1-on,id)
     }else if(b.command==='verifyPost')run('UPDATE moderation SET verified=? WHERE id=?',on,id)
-    else{
+    else if(b.command==='verifyGallery'){
+     if(!row.active||!Number.isInteger(row.n)||row.n<1||row.n>20||b.index!==row.n)throw Error()
+     run('UPDATE moderation SET photos=? WHERE id=?',on?((1<<row.n)-1):0,id)
+    }else{
      if(!Number.isInteger(b.index)||b.index<0||b.index>=row.n)throw Error()
      const bit=1<<b.index
      run('UPDATE moderation SET photos=(photos & ?) | ? WHERE id=?',~bit,on*bit,id)

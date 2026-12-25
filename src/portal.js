@@ -28,7 +28,7 @@ function adminAction(button,command,id,enable,index){
   verifyAccount:enable?'Show the verified badge on this account.':'Remove the verified badge from this account.',
   block:enable?'Sign this user out and hide their listings.':'Allow this user to sign in again.',
   verifyPost:enable?'Approve the listing details. Photos are reviewed separately.':'Withdraw approval and hide this listing.',
-  verifyPhoto:enable?'Approve this photo for publication.':'Withdraw approval for this photo.',
+  verifyGallery:enable?'Approve all '+index+' photos for this listing?':'Withdraw approval for all '+index+' photos?',
   remove:enable?'Hide this listing from the marketplace.':'Make this listing public again.',
   confirmBooking:'Confirm availability and queue the invoice email for this customer.',
   declineBooking:'Decline this request. No invoice will be issued.',
@@ -38,10 +38,9 @@ function adminAction(button,command,id,enable,index){
  }
  const detail=request?[request.item||request.interest,request.name||request.email,request.start,request.end,id]:
  listing?[listing.name,listing.city,listing.email]:[user?.email||a.mail.find(x=>x.key===id)?.id||id]
- const photo=command==='verifyPhoto'?'<img class="proof" alt="Photo '+(index+1)+'" src="/admin/photo/'+e(id)+'/'+index+'">':''
  const amount=request?.amount?'<strong>'+cash(request.amount)+' · '+(request.payment==='mpesa'?'M-Pesa':'Cash')+'</strong>':''
  const danger=['remove','block','declineBooking'].includes(command)&&enable
- popup(e(title),`<form id="decision">${photo}<div class="subject">${detail.filter(Boolean).map(e).join(' · ')}${amount}</div>
+ popup(e(title),`<form id="decision"><div class="subject">${detail.filter(Boolean).map(e).join(' · ')}${amount}</div>
  <p>${effects[command]}</p>
  ${command==='commission'?'<label>Commission (KSh)<input required name="amount" type="number" min="1" max="'+a.orders.find(o=>o.id===id).total+'"></label><label>Agreement reference<input required name="ref" maxlength="80"></label>':''}
  ${command==='verifyAccount'&&enable&&user?.role==='Service provider'?'<label><input type="checkbox" required> I checked the business identity and supporting reference.</label>':''}
@@ -66,7 +65,7 @@ let feedbackTimer
 function adminFeedback(b){
  const messages={
   commission:['','Agreed commission recorded'],driverCheck:['Driver check revoked','Driver verified'],
-  verifyAccount:['Verification removed','Account verified'],verifyPhoto:['Photo verification removed','Photo verified'],
+  verifyAccount:['Verification removed','Account verified'],verifyGallery:['Gallery approval removed','All photos approved'],
   verifyPost:['Listing verification removed','Listing verified'],remove:['Listing restored','Listing taken down'],
   block:['Access restored','Account suspended'],confirmBooking:['','Booking confirmed · Invoice queued'],
   declineBooking:['','Booking declined'],cash:['','Cash recorded'],recordPayment:['','Payment recorded · Receipt queued'],
@@ -130,7 +129,8 @@ function adminView(){
  const enquiries=a.requests.filter(r=>r.reference.startsWith('MD-IN-'))
  const active=a.listings.filter(x=>x.active)
  const count=x=>x.photoCount||Number(!!x.hasPhoto)
- const pendingPhotos=active.reduce((sum,x)=>sum+Array.from({length:count(x)},(_,i)=>!(x.photos&(1<<i))).filter(Boolean).length,0)
+ const approved=x=>x.photos===(1<<count(x))-1
+ const pendingPhotos=active.filter(x=>count(x)&&!approved(x)).length
  const row=(label,title,body,buttons='')=>`<article class="reviewRow"><small class="${/declined|suspended|failed|removed/i.test(label)?'badState':/pending|queued|confirmed|new/i.test(label)?'waiting':/paid|live|active|resolved|accepted/i.test(label)?'good':''}">${e(label.replaceAll('_',' '))}</small><h3>${e(title)}</h3><div class="sub">${body}</div><div class="reviewActions">${buttons}</div></article>`
  const requests=r=>row(r.status+' · '+r.reference,r.item||r.interest,
   e([r.name||r.firstName+' '+r.lastName,r.phone,r.email,r.start,r.end,r.amount?cash(r.amount):'',r.ref,r.message||r.notes].filter(Boolean).join(' · ')),
@@ -142,12 +142,11 @@ function adminView(){
  let rows=[]
  if(tab==='Billing')rows=bookings.filter(r=>['paid','confirmed'].includes(r.status)).map(requests)
  else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,(u.verified?badge('account')+' Verified':'Unverified')+(u.role==='Service provider'?'<p>'+e(u.business?[u.business,u.area,u.specialty,'Private reference '+u.reference].join(' · '):'Awaiting business profile')+'</p>':''),(u.role==='Service provider'&&!u.business&&!u.verified?'':control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified))+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
- else if(tab==='Listings')rows=a.listings.map(x=>row(categories[x.g]+' · '+(x.active?(x.verified&&(!count(x)||x.photos===(1<<count(x))-1)?'Reviewed':'Pending review'):x.removed?'Removed':'Withdrawn'),x.name,
-  (x.verified?'<span class="verifiedLabel">Approved listing</span>':'<span class="waiting">Awaiting verification</span>')+'<br>'+e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
+ else if(tab==='Listings')rows=a.listings.map(x=>row(displayCategory(x)+' · '+(x.active?(x.verified&&(!count(x)||x.photos===(1<<count(x))-1)?'Reviewed':'Pending review'):x.removed?'Removed':'Withdrawn'),x.name,
+  (x.verified?'<span class="verifiedLabel">Listing details approved</span>':'<span class="waiting">Awaiting verification</span>')+'<br>'+e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
-   const ok=x.photos&(1<<i)
-   return `<div><a href="/admin/photo/${x.id}/${i}" target="_blank" rel="noopener"><img loading="lazy" alt="Photo ${i+1}" src="/admin/photo/${x.id}/${i}"></a>${control('verifyPhoto',x.id,ok?'Revoke':'Approve photo',!ok,i)}</div>`
-  }).join('')+'</div>',(x.g===1?link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+control('verifyPost',x.id,x.verified?'Revoke approval':'Approve listing',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
+   return `<div><a href="/admin/photo/${x.id}/${i}" target="_blank" rel="noopener"><img loading="lazy" alt="Photo ${i+1}" src="/admin/photo/${x.id}/${i}"></a></div>`
+  }).join('')+'</div>',(count(x)&&x.active?control('verifyGallery',x.id,approved(x)?'Revoke photo approval':'Approve all photos ('+count(x)+')',!approved(x),count(x)):'')+(x.g===1?link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+control('verifyPost',x.id,x.verified?'Revoke approval':'Approve listing',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
  else if(tab==='Bookings')rows=bookings.map(requests)
  else if(tab==='Enquiries')rows=enquiries.map(requests)
  else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),(x.g===1&&['Confirmed','Paid'].includes(x.state)?driverButton(x.id,x.driver):'')+(x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):'')))
@@ -168,7 +167,7 @@ function adminView(){
  const overview=tab==='Overview'
  const tasks=[
   ['Bookings','Booking requests',bookings.filter(r=>r.status==='pending_review').length],
-  ['Listings','Photos to verify',pendingPhotos],
+  ['Listings','Galleries to review',pendingPhotos],
   ['Accounts','Accounts to verify',a.users.filter(x=>!x.verified&&!x.blocked).length],
   ['Enquiries','Open enquiries',enquiries.filter(x=>x.status==='new').length],
   ['Email','Failed emails',a.mail.filter(x=>!x.sent&&x.attempts>=6).length]
