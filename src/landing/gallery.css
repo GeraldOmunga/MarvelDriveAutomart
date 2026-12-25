@@ -13,3 +13,10 @@
 .mdRail button{flex:0 0 clamp(56px,11%,90px);aspect-ratio:1.27;border:2px solid transparent;border-radius:9px;padding:2px;overflow:hidden;cursor:pointer}
 .mdRail button[aria-pressed=true]{border-color:#00d4ed}
 .mdRail button img{display:block;width:100%;height:100%;border-radius:5px;object-fit:cover}
+.galleryEffects{position:absolute;pointer-events:none}
+.mdGallery.catalogueMedia .mdStage .mdCover img.studio{
+ object-fit:contain;
+ filter:url("#catalogue-focus") contrast(1.025);
+}
+.catalogueMedia .mdStage{aspect-ratio:1.52}
+.mdCard:has(.catalogueMedia) .mdPrimary .btn{padding-inline:10px}

@@ -96,7 +96,7 @@ export const sourcing=[
 ].map(([key,g,name,price,info,category])=>{
  const interest=['Cars For Sale','Car Hire','','Spare Parts'][g]
  const request=interest+' · '+name
- const ask=g===1?'Please confirm available dates, exact vehicle photos, deposit and daily rate.':g===3?'Please confirm fitment, photos and total price.':'Please send the available units, actual photos, mileage and final prices.'
+ const ask='Please send me more photos.'
  const [year,make,...model]=name.split(' ')
  const gallery=g===3?['/landing/source-'+key+'.webp']:Array.from({length:8},(_,i)=>'/landing/source-'+key+'-'+i+'.webp')
  const group=parts[category??({battery:3,filter:0,pads:6})[key]]?.[0]
@@ -118,7 +118,7 @@ export function views(x,href,detail=false){
  if(!photos.length)return ''
  const attr=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
  const step=(direction,label)=>`<button type="button" class="mdStep" data-step="${direction}" aria-label="${label} photo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="${direction<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`
- return `<div class="mdGallery">
+ return `<div class="mdGallery${x.sourcing?' catalogueMedia':''}">
  <div class="mdStage">
  <a class="mdCover" href="${detail?photos[0]:href}" ${detail?'target="_blank" rel="noopener"':''}><img draggable="false" loading="lazy" class="studio" src="${photos[0]}" alt="${attr(x.name)}"></a>
  ${photos.length>1?step(-1,'Previous')+step(1,'Next')+'<span class="mdCount" aria-live="polite">1 / '+photos.length+'</span>':''}

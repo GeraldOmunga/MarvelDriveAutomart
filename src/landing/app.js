@@ -113,7 +113,7 @@ function sourceCard(x){
  ${x.sourcing?'<small><a href="/marveldriveautomart">MarvelDrive Automart</a> · On request</small>':''}
  <p>${escapeText(x.info)}</p>
  <div class="source-actions">${btn('View details →',href,'primary')}${x.sourcing?btn('Get a quote',x.quote):''}</div>
- ${x.sourcing?`<div class="quickLinks"><a href="${x.whatsapp}">WhatsApp</a><a href="tel:+254717446017">0717 446 017</a><a href="tel:+254728983010">0728 983 010</a></div>`:''}</div></article>`
+ ${x.sourcing?`<div class="quickLinks"><a href="${x.whatsapp}">Request more photos</a><a href="tel:+254717446017">0717 446 017</a><a href="tel:+254728983010">0728 983 010</a></div>`:''}</div></article>`
 }
 function showInventory(){
  for(const g of [0,1,3]){

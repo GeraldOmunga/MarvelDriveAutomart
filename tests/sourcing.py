@@ -26,6 +26,8 @@ try:
     card.locator('img').evaluate('i=>{i.loading="eager";return i.decode()}')
     name=card.locator('h3').inner_text()
     wa=card.locator('a[href^="https://wa.me/254717446017"]').get_attribute('href')
+    assert 'more photos' in parse_qs(urlparse(wa).query)['text'][0]
+    assert card.get_by_text('Request more photos').count()==1
     assert name in parse_qs(urlparse(wa).query)['text'][0]
     assert card.locator('a[href="tel:+254717446017"]').count()==1
     assert interest==parse_qs(urlparse(card.get_by_text('Get a quote').get_attribute('href')).query)['interest'][0]

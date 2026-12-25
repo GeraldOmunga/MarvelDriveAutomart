@@ -211,6 +211,12 @@ body:not(.adminPortal) .tools>a{display:grid;place-items:center;min-width:28px;m
 article{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
+<svg width="0" height="0" aria-hidden="true" class="galleryEffects">
+ <defs><filter id="catalogue-focus" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceGraphic" stdDeviation="1.1" edgeMode="duplicate" result="soft"/>
+  <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1.46" k3="-0.46"/>
+ </filter></defs>
+</svg>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a>
 <nav id="nav" aria-label="Main navigation"></nav><div class="tools">
 <a href="#search" aria-label="Search">ICON_search</a>
@@ -358,8 +364,8 @@ function card(x){
  const price=`<div class="mdPrice">${x.sourcing?'<small>Guide</small> ':''}${cash(x.price)}${x.g===1&&x.price?'<span> / day</span>':''}</div>`
  const primary=x.sourcing?'<a class="btn" href="'+e(x.quote)+'">Get a quote</a>':
   x.stock===0?'Out of stock':sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Request booking','','Order part'][x.g]||'Request booking')
- const whatsapp=x.whatsapp||'https://wa.me/254717446017?text='+encodeURIComponent('Enquiry about '+x.name+' '+x.id)
- const contacts=`<a class="btn outline" href="${e(whatsapp)}">WhatsApp</a><a class="btn outline" href="tel:+254717446017">Call</a>`
+ const whatsapp=x.whatsapp||'https://wa.me/254717446017?text='+encodeURIComponent((x.g<2?'Please send more photos of ':'Enquiry about ')+x.name+' '+x.id)
+ const contacts=`<a class="btn outline" href="${e(whatsapp)}">${x.g<2||x.sourcing?"Request more photos":"WhatsApp"}</a><a class="btn outline" href="tel:+254717446017">Call</a>`
  const manage=owner?`<div class="mdManage"><small>Manage listing</small><div class="actions">${x.g===1?btn('editHire',x.id,'Edit hire details','btn outline')+link('doc/'+x.id+'/listing','Listing agreement','btn outline'):''}${btn('hide',x.id,'Withdraw listing','mdWithdraw')}</div></div>`:''
  const utility=detail||route==='sell'||route==='collection'
  return `<article class="mdCard ${x.sourcing?'sourceItem':''} ${photos?'hasMedia':''}">
@@ -372,10 +378,9 @@ function card(x){
  ${specs.length?'<div class="mdSpecs">'+specs.map(([k,v])=>'<div><small>'+k+'</small>'+e(v)+'</div>').join('')+'</div>':''}
  ${info?'<p class="mdInfo">'+e(info)+'</p>':''}
  ${x.stock!=null?'<small>'+x.stock+' in stock</small>':''}
- ${detail&&x.sourcing?'<small>We confirm the exact '+(x.g===3?'part':'vehicle')+', photos and final price before you commit.</small>':''}
  ${detail&&x.terms?'<details><summary>Hire terms</summary>'+['deposit','usage','handover','cancel'].map(k=>'<p>'+e(hireFields[k])+' · '+e(x.terms[k])+'</p>').join('')+'</details>':''}
  ${reviews.length?'<details><summary>★ '+(reviews.reduce((a,v)=>a+v.stars,0)/reviews.length).toFixed(1)+' · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':''}
- <div class="mdPrimary">${detail?(owner?'':primary+contacts):link('listing/'+x.id,'View details →','btn')+(owner?'':primary)}</div>
+ <div class="mdPrimary">${detail?(owner?'':primary+contacts):link('listing/'+x.id,'View details →','btn')+(owner?'':x.sourcing?'<a class="btn outline" href="'+e(whatsapp)+'">Request more photos</a>':primary)}</div>
  ${detail&&!owner?'<small>MarvelDrive · <a href="tel:+254717446017">0717 446 017</a> or <a href="tel:+254728983010">0728 983 010</a></small>':''}
  ${utility?'<div class="mdTools">'+toolsFor(x)+listingTools(x)+'</div>':''}
  ${utility?manage:''}
