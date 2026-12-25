@@ -34,7 +34,7 @@ function seller(){
  <div class="choices">${listingTypes.map(([g,title,symbol])=>'<button type="button" onclick="pickType(this.form,'+g+')">'+listingIcon(symbol,26)+title+'</button>').join('')}</div>
  <div id="editorBody"></div>
  </form></div>
- <div id="myListings" class="row">${heading('My listings')}${link('orders','Orders & invoices','accent')}</div>
+ <div id="myListings" class="row">${heading('My listings')}${link('agreements','Agreements','btn outline')}${link('orders','Orders & invoices','accent')}</div>
  <div class="grid">${db.items.filter(x=>x.mine).map(card).join('')||'No active listings.'}</div>
  <p class="sub">Other services include Mechanics, Mobile Services, Roadside, Workshop, Fleet Management, Vehicle Tracking and Service Records.</p></section>`
 }
@@ -196,13 +196,13 @@ function documentWatermark(){
 function agreement(x,o){
  const rental=!!o,d=o?.driver,t=x.terms||{},blank='____________________'
  const line=(k,v)=>'<div class="row"><span>'+e(k)+'</span><b>'+e(v||blank)+'</b></div>'
- const draft=rental&&!d
+ const draft=!x.terms||rental&&!d
  const ref=(rental?'HIRE-'+o.id:'LIST-'+x.id)
  const back=adminPortal?(rental?'admin/Billing':'admin/Listings'):(rental?'orders':'sell')
- main.innerHTML=`<section><div class="row noPrint">${link(back,'← Back')}${btn('print','',draft?'Print draft':'Print / Save PDF')}</div>
+ main.innerHTML=`<section><div class="row noPrint">${link(back,'← Back')}${link(adminPortal?'admin/Agreements':'agreements','Agreements','accent')}${rental?agreementActions(o,true):x.mine?btn('editHire',x.id,'Edit hire details','btn outline'):''}${btn('print','',draft?'Print draft':'Print / Save PDF')}</div>
  <div class="receipt agreement">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
  ${heading(rental?'Vehicle hire agreement':'Vehicle listing agreement')}
- <small>${e(ref)} · ${x.demo?'DEMO ONLY':draft?'DRAFT · DRIVER CHECK PENDING · DO NOT SIGN':'FOR SIGNATURE'}</small>
+ <small>${e(ref)} · ${x.demo?'DEMO ONLY':draft?'DRAFT · '+(!x.terms?'HIRE DETAILS MISSING':'DRIVER CHECK PENDING')+' · DO NOT SIGN':'FOR SIGNATURE'}</small>
  <p>${rental?'The Hirer supplies the vehicle to the Client below. For third-party vehicles, MarvelDrive Automart facilitates the booking.':'MarvelDrive Automart (info@marveldriveautomart.com) and the vehicle owner or authorised provider (Hirer) agree to advertise this vehicle.'}</p>
  ${line('Hirer',t.provider||x.contact)}${line('Vehicle',x.name)}${line('Registration',t.plate)}
  ${line('Daily rate',cash(rental?o.total/o.qty:x.price))}
@@ -219,4 +219,41 @@ function agreement(x,o){
  <small>Complete blanks before signing. Each party keeps a copy. Printing does not sign this agreement.</small>
  ${line('Hirer · signature and date',null)}${line((rental?'Client':'MarvelDrive representative')+' · signature and date',null)}
  </div></section>`
+}
+
+function isHireBooking(o){
+ return o.item.g===1&&!o.item.demo&&['Confirmed','Paid'].includes(o.state)
+}
+function agreementStatus(o){
+ if(!isHireBooking(o))return 'Awaiting booking confirmation'
+ const missing=[]
+ if(!o.item.terms)missing.push('provider details')
+ if(!o.driver)missing.push('driver verification')
+ return missing.length?'Draft · Waiting for '+missing.join(' and '):'Ready for signature'
+}
+function agreementActions(o,inside=false){
+ if(!isHireBooking(o))return link('orders','View request','btn outline')
+ let controls=inside?'':link('doc/'+o.id+'/contract','Rental agreement','btn outline')
+ if(!o.item.terms&&(o.selling||adminPortal&&o.company))controls+=btn('bookingTerms',o.id,'Complete hire details','btn')
+ if(adminPortal)controls+=driverButton(o.id,o.driver)
+ return controls
+}
+function completeBooking(id){
+ const o=db.orders.find(o=>o.id===id)
+ if(!o||o.item.terms)return
+ popup('Complete hire details',`<form class="form" data-action="bookingTerms" data-id="${e(id)}">
+ <p class="wide">${e(o.item.name)} · ${cash(o.total)} · ${e(o.customer)}<br>Enter the terms agreed with the client. Once saved, these details are fixed for this booking.</p>
+ ${Object.entries(hireFields).map(([k,label])=>`<label class="wide">${label}<input name="${k}" required maxlength="120" value="${k==='provider'?e(o.item.contact):''}"></label>`).join('')}
+ <button class="btn wide">Save booking terms</button></form>`)
+}
+function agreementDesk(){
+ const cars=db.items.filter(x=>x.mine&&x.g===1)
+ const hires=db.orders.filter(o=>isHireBooking(o)||o.item.g===1&&o.state==='Requested')
+ main.innerHTML=`<section><div class="row">${heading('Hire agreements')}${btn('refresh','','Refresh','btn outline')}</div>
+ <p class="sub">Check the details, then print or save a PDF. Sign only after the provider has completed the terms and staff have verified the driver.</p>
+ <h3>Rental agreements</h3>
+ <div class="grid">${hires.map(o=>`<article><small>${e(agreementStatus(o))}</small><h3>${e(o.item.name)}</h3><p>${e(o.customer)} · ${cash(o.total)}</p><p>${e(o.start)} → ${e(o.end)}</p><div class="actions">${agreementActions(o)}</div></article>`).join('')||'<p>No hire bookings on this account. '+link('1','Browse cars for hire','accent')+'</p>'}</div>
+ <h3>Listing agreements</h3>
+ <div class="grid">${cars.map(x=>`<article><small>${x.terms?'Ready for signature':'Draft · Complete hire details'}</small><h3>${e(x.name)}</h3><p>${cash(x.price)} / day</p><div class="actions">${btn('editHire',x.id,'Edit hire details')}${link('doc/'+x.id+'/listing','Listing agreement','btn outline')}</div></article>`).join('')||'<p>No active hire listings. '+link('sell','List a vehicle','accent')+'</p>'}</div>
+ <p>${link('orders','← Orders & invoices','accent')}</p></section>`
 }

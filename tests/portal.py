@@ -81,7 +81,7 @@ try:
   assert 'plate' not in call(guest)['items'][0]['terms']
   ownerpage=seller.new_page()
   ownerpage.set_default_timeout(8000)
-  ownerpage.goto(url+'/marketplace#sell')
+  ownerpage.goto(url+'/marketplace#agreements')
   ownerpage.get_by_text('Edit hire details',exact=True).first.click()
   ownerpage.fill('#inside input[name=price]','4700')
   ownerpage.get_by_text('Save hire details',exact=True).click()
@@ -143,6 +143,20 @@ try:
   page.fill('input[name=expiry]','2091-01-01')
   page.get_by_text('Confirm driver verified',exact=True).click()
   page.wait_for_selector('#adminFeedback:text("Driver verified")')
+  page.click('#sectionsToggle')
+  page.click('a[href="#admin/Agreements"]')
+  page.click('a[href="#doc/'+order+'/contract"]')
+  page.wait_for_selector('.agreement:has-text("AB12")')
+  page.click('a[href="#admin/Agreements"]')
+  page.click('a[href="#doc/'+booking+'/contract"]')
+  page.get_by_text('Complete hire details',exact=True).click()
+  for key in ['plate','cover','deposit','usage','handover','cancel']:
+   page.fill('#inside input[name='+key+']',terms[key])
+  page.get_by_text('Save booking terms',exact=True).click()
+  page.wait_for_selector('.agreement:has-text("TEST123")')
+  call(admin,dict(terms,action='bookingTerms',id=booking),403,path='/admin/api')
+  call(buyer,dict(terms,action='bookingTerms',id=order),403)
+  page.click('a[href="#admin/Agreements"]')
   for tab in ['Accounts','Listings','Bookings','Email','Activity']:
    page.click('#sectionsToggle')
    page.click('a[href="#admin/'+tab+'"]')
@@ -180,6 +194,12 @@ try:
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),width
   page=buyer.new_page()
   page.set_default_timeout(9000)
+  page.goto(url+'/marketplace#agreements')
+  page.click('a[href="#doc/'+order+'/contract"]')
+  page.wait_for_selector('.agreement:has-text("AB12")')
+  page.evaluate("window.print=()=>window.didPrint=true")
+  page.click('button[data-act=print]')
+  page.wait_for_function('window.didPrint===true')
   for ref in [order,booking]:
    for kind in ['','/contract','/paid']:
     page.goto(url+'/marketplace#doc/'+ref+kind)

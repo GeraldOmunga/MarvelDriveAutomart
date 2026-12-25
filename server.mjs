@@ -204,6 +204,22 @@ http.createServer(async(req,res)=>{
  db.prepare('INSERT OR REPLACE INTO collection(uid,listing,kind) VALUES(?,?,?)').run(uid,b.id,b.kind)
  db.prepare("DELETE FROM collection WHERE rowid IN (SELECT rowid FROM collection WHERE uid=? AND kind='recent' ORDER BY rowid DESC LIMIT -1 OFFSET 12)").run(uid)
  }
+ }else if(b.action==='bookingTerms'){
+ if(!uid||typeof b.id!=='string')return error(403,'Sign in to manage this booking.')
+ const terms={}
+ for(const key of ['provider','plate','cover','deposit','usage','handover','cancel']){
+  if(typeof b[key]!=='string'||!b[key].trim()||b[key].length>120)return error(400,'Complete the hire details.')
+  terms[key]=b[key].trim()
+ }
+ // Fill missing terms once. Never replace an agreed price, vehicle or saved terms.
+ const changes=adminPortal&&staff.account(uid)?.admin&&b.id.startsWith('MD-BK-')
+  ?db.prepare(`UPDATE landing_requests SET payload=json_set(payload,'$.hireTerms',json(?))
+    WHERE reference=? AND kind='booking' AND json_extract(payload,'$.kind')='hire'
+    AND json_extract(payload,'$.status') IN ('confirmed','paid') AND json_extract(payload,'$.hireTerms') IS NULL`).run(JSON.stringify(terms),b.id).changes
+  :db.prepare(`UPDATE orders SET data=json_set(data,'$.item.terms',json(?))
+    WHERE id=? AND seller=? AND state IN ('Confirmed','Paid') AND json_extract(data,'$.item.g')=1
+    AND json_extract(data,'$.item.terms') IS NULL`).run(JSON.stringify(terms),b.id,uid).changes
+ if(!changes)return error(403,'Only the provider can complete missing terms. Refresh to check the booking.')
  }else if(b.action==='hireTerms'){
  const owner=staff.account(uid)
  if(!owner||owner.blocked)return error(403,'Sign in to manage your vehicle.')

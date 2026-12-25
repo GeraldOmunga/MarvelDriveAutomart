@@ -555,7 +555,7 @@ if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
 if(route==='home'){main.innerHTML=home();bindSearch();return}
 if(route==='help'){main.innerHTML=`<section>${heading('Emergency calls · Kenya')}<p class="sub"><a href="/roadside">Nairobi towing and breakdown help →</a> · For immediate danger, injury or fire, call Kenya’s emergency services now. Ask for an ambulance, police or fire response and give your exact location. Outside Kenya use the local emergency number.</p><div class="actions"><a class="btn" href="tel:999">Call 999</a><a class="btn outline" href="tel:112">Call 112</a></div><p class="sub">These links open your phone dialler. MarvelDrive does not dispatch responders or transmit your location.</p><div class="panel"><h3>Non-emergency towing</h3><p class="sub">For scheduled vehicle recovery only. Requests are not monitored for emergencies.</p>${link(6,'Browse recovery services →','accent')}</div></section>`;return}
 if(!ready){main.innerHTML='<section>Loading marketplace…</section>';return}
-if(db.guest&&(['sell','orders','collection'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
+if(db.guest&&(['sell','orders','collection','agreements'].includes(route)||route.startsWith('doc/'))){main.innerHTML='<section>'+loginPanel()+'</section>';return}
 
 if(route==='provider')return providerDesk()
 if(route==='providers'){
@@ -574,6 +574,7 @@ if(route.startsWith('listing/')){
  main.innerHTML='<section class="singleListing">'+link(item?displayGroup(item):'search','← Browse listings','accent')+(item?card(item):heading('Listing unavailable'))+'</section>'
  return
 }
+if(route==='agreements')return agreementDesk()
 if(route==='orders'){orders();return}
 if(route.startsWith('doc/')){documentView();return}
 query=''
@@ -615,7 +616,7 @@ f.oninput()
 }
 const dates=o=>o.start?' · '+o.start+(o.end?' → '+o.end:''):''
 function orders(){
-main.innerHTML='<section><div class="row">'+heading('Orders & invoices')+btn('refresh','','Refresh','accent')+'</div>'+profileSettings()+'<p class="sub">Incoming and outgoing requests · '+link('sell','Seller centre','accent')+' · '+link('collection','My lists','accent')+'</p><div class="grid">'+(db.orders.map(o=>{
+main.innerHTML='<section><div class="row">'+heading('Orders & invoices')+link('agreements','Agreements','btn outline')+btn('refresh','','Refresh','accent')+'</div>'+profileSettings()+'<p class="sub">Incoming and outgoing requests · '+link('sell','Seller centre','accent')+' · '+link('collection','My lists','accent')+'</p><div class="grid">'+(db.orders.map(o=>{
 let actions='',s=o.state,id=o.id
 if(s==='Requested'&&o.selling)actions+=btn('accept',id,'Confirm order')
 if(s==='Quote requested'&&o.selling)actions+=btn('quote',id,'Set quote')
@@ -637,9 +638,9 @@ function documentView(){
 const [,id,kind='']=route.split('/'),paid=kind==='paid',contract=kind==='contract',o=db.orders.find(x=>x.id===id)
 if(kind==='listing'){
  const x=db.items.find(v=>v.id===id&&v.mine)||db.admin?.listings.find(v=>v.id===id)
- if(x?.g===1)return agreement(x)
+ if(x?.g===1)return agreement(adminPortal?db.admin.listings.find(v=>v.id===id)||x:x)
 }
-if(!o||!['','contract','paid'].includes(kind)||contract&&o.item.g!==1||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
+if(!o||o.staffView&&!contract||!['','contract','paid'].includes(kind)||contract&&o.item.g!==1||!['Confirmed','Paid'].includes(o.state)||paid&&o.state!=='Paid'){main.innerHTML='<section>Document unavailable.</section>';return}
 if(contract)return agreement(o.item,o)
 const line=(a,b)=>'<div class="row"><span>'+e(a)+'</span><b>'+e(b)+'</b></div>'
 main.innerHTML=`<section><div class="row noPrint" style="margin-bottom:22px">${adminPortal?link('admin/Billing','← Billing'):link('orders','← Orders')}${btn('print','','Print / Save PDF')}</div><div class="receipt">${documentWatermark()}<div class="brand">${$('.brand').innerHTML}</div>
@@ -723,6 +724,7 @@ if(act==='stk'){
  if(confirm('Request M-Pesa payment of '+cash(order.total)+' on '+order.phone+'?'))return send({action:act,id})
  return
 }
+if(act==='bookingTerms')return completeBooking(id)
 if(act==='editHire')return editHire(id)
 if(act==='driverCheck')return checkDriver(id)
 if(act==='revokeDriver')return send({action:'admin',command:'driverCheck',id,enable:false})

@@ -136,7 +136,14 @@ export function administration(db,adminEmail){
   data.profile={provider:user.role==='Service provider'?one('SELECT business,area,specialty,reference FROM providers WHERE uid=?',user.id):undefined,role:user.role,verified:!!user.verified,admin:user.admin}
   const requests=all("SELECT * FROM landing_requests WHERE ? OR (kind='booking' AND lower(json_extract(payload,'$.email'))=?) ORDER BY rowid DESC",Number(user.admin),user.email).map(r=>({...JSON.parse(r.payload),reference:r.reference,created:r.created}))
   for(const r of requests.filter(r=>['confirmed','paid'].includes(r.status))){
-   data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
+   data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',terms:r.hireTerms,g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
+  }
+  // Use the original booking snapshot, even if the vehicle has since been edited.
+  if(user.admin){
+   const seen=new Set(data.orders.map(o=>o.id))
+   for(const {id,state,start,end,total,data:payload} of all("SELECT id,state,start,end,total,data FROM orders WHERE buyer<>seller AND state IN ('Confirmed','Paid') AND json_extract(data,'$.item.g')=1")){
+    if(!seen.has(id))data.orders.push({id,state,start,end,total,...JSON.parse(payload),staffView:true})
+   }
   }
   const check=id=>one('SELECT suffix,expiry,checked FROM driver_checks WHERE ref=?',id)
   for(const o of data.orders)if(o.item.g===1&&['Paid','Confirmed'].includes(o.state))o.driver=check(o.id)

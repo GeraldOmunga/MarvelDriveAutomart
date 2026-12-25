@@ -80,6 +80,7 @@ function adminFeedback(b){
  feedbackTimer=setTimeout(()=>status.textContent='',4000)
 }
 const adminIcons={
+ Agreements:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h4',
  Overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
  Listings:'M3 17v-6l3-6h12l3 6v6H3z M3 11h18 M6 14h2m8 0h2 M5 17v2m14-2v2',
  Accounts:'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0',
@@ -123,7 +124,7 @@ function adminView(){
   main.innerHTML='<section class="adminEntry">'+(db.adminConfigured?loginPanel():'<h2>Administrator setup pending</h2>')+'</section>'
   return
  }
- const pages=['Overview','Listings','Accounts','Bookings','Enquiries','Orders','Billing','Email','Activity']
+ const pages=['Overview','Listings','Accounts','Bookings','Enquiries','Orders','Agreements','Billing','Email','Activity']
  const tab=pages.includes(route.split('/')[1])?route.split('/')[1]:'Overview'
  const bookings=a.requests.filter(r=>r.reference.startsWith('MD-BK-'))
  const enquiries=a.requests.filter(r=>r.reference.startsWith('MD-IN-'))
@@ -140,7 +141,11 @@ function adminView(){
   (r.status==='confirmed'?(r.payment==='cash'?control('recordPayment',r.reference,'Record cash'):'Contact support to reconcile'):link('doc/'+r.reference+'/paid','Receipt','btn')):
   r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
- if(tab==='Billing')rows=bookings.filter(r=>['paid','confirmed'].includes(r.status)).map(requests)
+ if(tab==='Agreements'){
+  for(const o of db.orders.filter(isHireBooking))rows.push(row(agreementStatus(o),o.item.name,e(o.customer+' · '+o.id+' · '+o.start+' → '+o.end),agreementActions(o)))
+  for(const x of a.listings.filter(x=>x.g===1&&x.active))rows.push(row('Listing agreement',x.name,e(x.email+' · '+cash(x.price)+' / day'),link('doc/'+x.id+'/listing','View listing agreement','btn outline')))
+ }
+ else if(tab==='Billing')rows=bookings.filter(r=>['paid','confirmed'].includes(r.status)).map(requests)
  else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,(u.verified?badge('account')+' Verified':'Unverified')+(u.role==='Service provider'?'<p>'+e(u.business?[u.business,u.area,u.specialty,'Private reference '+u.reference].join(' · '):'Awaiting business profile')+'</p>':''),(u.role==='Service provider'&&!u.business&&!u.verified?'':control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified))+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
  else if(tab==='Listings')rows=a.listings.map(x=>row(displayCategory(x)+' · '+(x.active?(x.verified&&(!count(x)||x.photos===(1<<count(x))-1)?'Reviewed':'Pending review'):x.removed?'Removed':'Withdrawn'),x.name,
   (x.verified?'<span class="verifiedLabel">Listing details approved</span>':'<span class="waiting">Awaiting verification</span>')+'<br>'+e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
@@ -149,7 +154,7 @@ function adminView(){
   }).join('')+'</div>',(count(x)&&x.active?control('verifyGallery',x.id,approved(x)?'Revoke photo approval':'Approve all photos ('+count(x)+')',!approved(x),count(x)):'')+(x.g===1?link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+control('verifyPost',x.id,x.verified?'Revoke approval':'Approve listing',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
  else if(tab==='Bookings')rows=bookings.map(requests)
  else if(tab==='Enquiries')rows=enquiries.map(requests)
- else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),(x.g===1&&['Confirmed','Paid'].includes(x.state)?driverButton(x.id,x.driver):'')+(x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):'')))
+ else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),(x.g===1&&['Confirmed','Paid'].includes(x.state)?link('doc/'+x.id+'/contract','Rental agreement','btn outline')+driverButton(x.id,x.driver):'')+(x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):'')))
  else if(tab==='Email')rows=a.mail.map(x=>row(x.sent?'Accepted by provider':x.attempts>=6?'Delivery failed':'Queued',x.action==='payment'?'Payment & receipt':'Invoice',e(x.id+' · '+x.attempts+' attempts'),!x.sent&&x.attempts>=6?control('retry',x.key,'Retry'):''))
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
  if(tab==='Listings')for(const item of a.catalogue||[]){
