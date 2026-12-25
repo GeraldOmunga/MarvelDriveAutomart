@@ -96,7 +96,16 @@ summary{cursor:pointer;padding:8px 0}
 .serviceGrid article{padding:0 0 20px;gap:12px}
 .serviceGrid article>*:not(.servicePic){margin-inline:18px}
 .serviceGrid article .accent{margin-top:4px;font-size:14px}
-.servicePic{background:url(/services.webp) 0 0/200% 200%;aspect-ratio:1.25}
+#directory{scroll-margin-top:100px}.serviceGrid article{position:relative}
+.serviceGrid a.btn::after{z-index:1;content:"";position:absolute;inset:0}
+.serviceGrid article:focus-within,.serviceGrid article:hover{border-color:#00cee8}
+.servicePic{aspect-ratio:1.25;overflow:hidden}
+.servicePic>*{width:100%;height:100%;display:block;object-fit:cover}
+.servicePic>div{background:url(/services.webp) 0 0/200% 200%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .servicePic>*{transition:transform .35s ease}
+ .serviceGrid article:hover .servicePic>*{transform:scale(1.045)}
+}
 .owned{padding:26px var(--gutter);background:#10151d;border-block:1px solid var(--border)}
 .garageLinks{margin:18px 0}.owned .garageLinks{margin:0}
 .garageLinks .panel:hover{border-color:var(--signal)}
@@ -298,7 +307,22 @@ function home(){
  </section>
  <div class="marketServices"><div class="row"><a href="/services" class="accent">Explore services →</a><a href="/roadside" class="accent">Roadside help →</a></div>
 <form id="locate"><label>Service<select required name="service"><option value="">Select a service</option>${categories.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')}</select></label><label>Location<input name="area" list="cities" placeholder="All Kenya"><datalist id="cities">${options(db.items.map(x=>x.city),'')}</datalist></label><label>Preferred date<input name="when" min="${today()}" type="date"></label><button class="btn">Find services →</button></form></div>
-<section id="directory"><h2>Our services</h2><p class="sub">Find a mechanic, order parts or get roadside support in Kenya.</p><div class="serviceGrid">${[[4,'Mechanics','Diagnostics, servicing and repairs.','Find a mechanic'],[5,'Mobile services','Tinting, PPF, repairs and accessories at your location.','Request service'],[3,'Spare parts','Source parts locally or request an import quote.','Browse parts'],[6,'Towing','Arrange a flatbed or breakdown recovery.','Find towing']].map(([id,title,desc,cta],i)=>`<article><div class="servicePic" style="background-position:${i%2*100}% ${i>1?100:0}%"></div><h3>${title}</h3><p class="sub">${desc}</p>${link(id,cta+' →','btn')}</article>`).join('')}</div></section>
+<section id="directory"><div class="row"><h2>Our services</h2><a href="/roadside" class="btn outline">Request immediate assistance →</a></div>
+<p class="sub">Find a mechanic, order parts or get roadside support in Kenya.</p>
+<div class="serviceGrid">${[
+ ['Mechanics','Diagnostics, servicing and repairs.','Find a mechanic','#4'],
+ ['Mobile services','Choose a service, location and preferred time.','Request service'],
+ ['Spare parts','Compare prices and check fitment for your car.','Browse parts','/spare-parts'],
+ ['Towing','Request a flatbed or breakdown recovery by road.','Find towing','/roadside'],
+ ['Car detailing','Interior deep cleaning, paint correction and ceramic coating.','Get a quote'],
+ ['Vehicle inspection','Request a pre-purchase condition and mechanical check.','Plan inspection'],
+ ['Car insurance','Ask about third-party and comprehensive cover.','Enquire'],
+ ['GPS tracking','Compare tracker installation and monitoring options.','Get a quote'],
+ ['Tyre assistance','Request puncture repairs or replacement tyres.','Request tyre help'],
+ ['Battery assistance','Arrange a jump-start or battery delivery.','Get battery help'],
+ ['Vehicle imports','Explore sourcing, shipping and customs clearance.','Explore imports','/importation'],
+ ['Car hire','Compare daily rates and request your preferred dates.','Browse cars','/car-hire']
+].map(([title,desc,cta,href],i)=>`<article><div class="servicePic">${i<4?`<div style="background-position:${i%2*100}% ${i>1?100:0}%"></div>`:`<img src="/landing/service-${i}.webp" loading="lazy" alt="">`}</div><h3>${title}</h3><p class="sub">${desc}</p><a class="btn" href="${href||'/contact?interest=Vehicle+Service&amp;service='+encodeURIComponent(title)}">${cta} →</a></article>`).join('')}</div></section>
 <div class="owned">${garageLinks()}</div>
 `
 }
@@ -493,7 +517,7 @@ if(route.startsWith('listing/')){
 if(route==='orders'){orders();return}
 if(route.startsWith('doc/')){documentView();return}
 query=''
-main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${garage()}${route==='6'?'<p><a class="accent" href="/roadside">Find towing by Nairobi road →</a> For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialities and locations. Check qualifications before booking. Providers are self-listed.</p>':''}
+main.innerHTML=`<section><div class="row">${heading(categories[route]||'Search all listings')}${link('sell','+ Create listing','accent')}</div>${tabs()}${garage()}${route==='6'?'<p><a class="accent" href="/roadside">Find towing by Nairobi road →</a> For urgent help '+link('help','call emergency services','accent')+'.</p>':''}${route==='4'?'<p>Compare specialties, locations and listed fees. Confirm availability and total cost before booking.</p><p><a class="btn" href="/contact?interest=Vehicle+Service&amp;service=Mechanics">Request a mechanic &amp; quote →</a></p>':''}
 <div class="form"><input id="q" aria-label="Search" placeholder="Search make, service, specialty or city"><div class="form" style="margin:0"><input type="number" min="0" id="max" aria-label="Maximum price" placeholder="Max KSh"><select id="sort" aria-label="Sort"><option value="">Newest first</option><option value="highest">Highest price</option><option value="year">Newest model</option><option value="mileage">Lowest mileage</option><option value="price">Lowest price</option><option value="rating">Highest rated</option></select></div></div><details><summary>More filters</summary><div class="form"><label>Minimum KSh<input id="minPrice" type="number" min="0"></label><label>Maximum km<input type="number" id="maxKm" min="0"></label>${facets.map((k,i)=>'<label>'+['Location','Fuel','Transmission','Condition','Seller type','Hire type'][i]+'<select id="'+k+'">'+options(db.items.map(x=>x[k]),'Any')+'</select></label>').join('')}<label>Account<select id="verifiedOnly"><option value="">All sellers</option><option value="yes">Verified only</option></select></label></div></details><div class="row"><strong role="status" id="matchCount"></strong><button class="btn outline" id="clearSearch">Clear filters</button></div>${intro}<div id="results" class="grid"></div><button id="more" class="btn">Show more</button></section>`
 const params=new URLSearchParams(location.hash.split('?')[1])
 function updateResults(){displayLimit=24;query=$('#q').value.trim();results()}
@@ -686,6 +710,6 @@ $('#notice').onclick=()=>$('#notice').textContent=''
 onhashchange=()=>{modal.close();render();scrollTo(0,0)}
 window.addEventListener('storage',ev=>{if(ev.key===(adminPortal?'md-admin-auth':'md-auth'))location.reload()})
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
-render();api().then(render).catch(report)
+render();api().then(()=>{render();if(location.search==="?services")document.getElementById("directory")?.scrollIntoView()}).catch(report)
 </script></body></html>
 
