@@ -224,6 +224,13 @@ http.createServer(async(req,res)=>{
   if(changed)db.prepare('UPDATE moderation SET verified=0,photos=0 WHERE id=?').run(b.id)
   db.exec('COMMIT')
  }catch(err){db.exec('ROLLBACK');throw err}
+ }else if(b.action==='provider'){
+ if(!uid||staff.account(uid)?.role!=='Service provider')return error(403,'Choose the service provider account type first.')
+ const fields=['business','area','specialty','reference'].map(k=>typeof b[k]==='string'?b[k].trim():'')
+ if(fields.some(v=>v.length<2||v.length>120))return error(400,'Complete each business field using 2 to 120 characters.')
+ db.prepare(`INSERT INTO providers VALUES(?,?,?,?,?,?)
+ ON CONFLICT(uid) DO UPDATE SET business=excluded.business,area=excluded.area,specialty=excluded.specialty,reference=excluded.reference,revision=excluded.revision`).run(uid,...fields,random())
+ db.prepare('UPDATE profiles SET verified=0 WHERE uid=?').run(uid)
  }else if(b.action==='profile'){
  if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
  db.prepare('UPDATE profiles SET role=?,verified=0 WHERE uid=? AND role<>?').run(b.role,uid,b.role)

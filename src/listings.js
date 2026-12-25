@@ -1,7 +1,7 @@
 const vehicleBrands='Abarth|Acura|Alfa Romeo|Alpine|Aston Martin|Audi|BAIC|Bajaj|Bentley|BMW|Bugatti|Buick|BYD|Cadillac|Changan|Chery|Chevrolet|Chrysler|Citroën|Cupra|Dacia|Daewoo|DAF|Daihatsu|Datsun|Dodge|Dongfeng|Ferrari|Fiat|Ford|Foton|Fuso|GAC|Geely|Genesis|GMC|Great Wall|Haval|Hino|Honda|Hyundai|Infiniti|Isuzu|Iveco|JAC|Jaguar|Jeep|Jetour|Kia|Lamborghini|Land Rover|Lexus|Lotus|Mahindra|MAN|Maserati|Mazda|McLaren|Mercedes-Benz|MG|MINI|Mitsubishi|Nissan|Opel|Peugeot|Porsche|Proton|RAM|Renault|Rolls-Royce|Scania|Škoda|Smart|SsangYong|Subaru|Suzuki|Tata|Tesla|Toyota|Volkswagen|Volvo|Wuling|XPeng|Zeekr'
 const partGroups='Accessories|Air conditioning|Audio & electronics|Axles & drivetrain|Batteries|Belts & hoses|Body panels|Brakes|Cooling|Electrical & ignition|Engine|EV & charging|Exhaust|Filters|Fuel system|Glass & mirrors|Interior|Lighting|Lubricants|Safety|Sensors|Steering|Suspension|Transmission|Tyres & wheels|Wipers|Other'
 const moreBrands='Aion|Aixam|Alpina|Arcfox|Ashok Leyland|Aston Martin|Auburn|Austin|Avatr|Baojun|Beijing|Bestune|Borgward|Brilliance|Bufori|Caterham|Chrysler|Citroen|Cupra|Daewoo|Deepal|Denza|DeLorean|Dodge|Dongfeng|DS|Eicher|FAW|Farizon|Fisker|Force|Forthing|Freightliner|GAC|Geely|Ginetta|Gonow|Great Wall Motors|GWM|Haima|Higer|Holden|Hongqi|Hummer|Ineos|International|Jaecoo|JMC|Jinbei|KAMAZ|Kenworth|King Long|Koenigsegg|Lada|Lancia|Leapmotor|Li Auto|Lifan|Lincoln|Lucid|Lynk & Co|Mack|Mahindra|MAN|Maruti Suzuki|Maxus|Maybach|Mercury|Mitsubishi Fuso|Morgan|Neta|NIO|Oldsmobile|Omoda|Ora|Pagani|Perodua|Peterbilt|Peugeot|Plymouth|Polestar|Pontiac|RAM|Range Rover|Rivian|Rover|Saab|Saturn|Scion|SEAT|Shacman|Sinotruk|Skywell|Solaris|SsangYong|Tank|Tata Daewoo|Tazzari|UD Trucks|Vauxhall|VinFast|Wey|Wiesmann|Yangwang|Yutong|Zotye'
-const listingTypes=[[0,'Car for sale','car'],[1,'Car for hire','key'],[3,'Spare parts','settings'],[11,'Other products','package'],[13,'Repairs','wrench'],[12,'Upgrades','sparkles'],[2,'Importation','globe'],[4,'Other services','truck']]
+const listingTypes=[[0,'Car for sale','car'],[1,'Car for hire','key'],[3,'Spare parts','settings'],[11,'Other products','package'],[13,'Repairs','wrench'],[12,'Upgrades','sparkles'],[2,'Importation','globe'],[4,'List a service','truck']]
 function reviewId(value){
  if(!value)return ''
  try{
@@ -31,7 +31,7 @@ async function shareListing(button){
  }catch(err){if(err.name!=='AbortError')prompt('Copy this listing link',url)}
 }
 function seller(){
- main.innerHTML=`<section><div class="editor panel"><small class="accent" id="progress">STEP 1 OF 4</small>
+ main.innerHTML=`<section><p class="sub">${link('provider','Service provider registration & verification →','accent')}</p><div class="editor panel"><small class="accent" id="progress">STEP 1 OF 4</small>
  <h2 id="stepTitle">What are you listing?</h2>
  <form data-action="list" novalidate oninput="updateListing(this)">
  <div class="choices">${listingTypes.map(([g,title,symbol])=>'<button type="button" onclick="pickType(this.form,'+g+')">'+listingIcon(symbol,26)+title+'</button>').join('')}</div>

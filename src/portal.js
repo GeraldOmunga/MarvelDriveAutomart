@@ -24,6 +24,7 @@ function adminAction(button,command,id,enable,index){
  const pay=command==='recordPayment'||command==='cash'
  const title=button.textContent
  const effects={
+  commission:'Record the agreed commission for this paid order. This does not transfer funds or mark a commission collected.',
   verifyAccount:enable?'Show the verified badge on this account.':'Remove the verified badge from this account.',
   block:enable?'Sign this user out and hide their listings.':'Allow this user to sign in again.',
   verifyPost:enable?'Approve the listing details. Photos are reviewed separately.':'Withdraw approval and hide this listing.',
@@ -42,6 +43,8 @@ function adminAction(button,command,id,enable,index){
  const danger=['remove','block','declineBooking'].includes(command)&&enable
  popup(e(title),`<form id="decision">${photo}<div class="subject">${detail.filter(Boolean).map(e).join(' · ')}${amount}</div>
  <p>${effects[command]}</p>
+ ${command==='commission'?'<label>Commission (KSh)<input required name="amount" type="number" min="1" max="'+a.orders.find(o=>o.id===id).total+'"></label><label>Agreement reference<input required name="ref" maxlength="80"></label>':''}
+ ${command==='verifyAccount'&&enable&&user?.role==='Service provider'?'<label><input type="checkbox" required> I checked the business identity and supporting reference.</label>':''}
  ${pay?'<label>Payment reference<input name="ref" required maxlength="80" pattern=".*[^ ].*" autocomplete="off" placeholder="Transaction or receipt number"></label>':''}
  <div class="reviewActions"><button type="button" class="btn outline" onclick="modal.close()">Cancel</button>
  <button class="btn ${danger?'danger':''}">${e(title)}</button></div></form>`)
@@ -54,7 +57,7 @@ function adminAction(button,command,id,enable,index){
   if(pay&&!ref){$('.error').textContent='Enter the payment reference.';return}
   const submit=form.querySelector('button:last-child')
   submit.disabled=true
-  await send({action:'admin',command,id,enable,index,ref})
+  await send({action:'admin',command,id,enable,index,ref,revision:user?.revision,amount:Number(form.elements.amount?.value)})
   submit.disabled=false
  }
  if(pay)form.elements.ref.focus()
@@ -62,7 +65,7 @@ function adminAction(button,command,id,enable,index){
 let feedbackTimer
 function adminFeedback(b){
  const messages={
-  driverCheck:['Driver check revoked','Driver verified'],
+  commission:['','Agreed commission recorded'],driverCheck:['Driver check revoked','Driver verified'],
   verifyAccount:['Verification removed','Account verified'],verifyPhoto:['Photo verification removed','Photo verified'],
   verifyPost:['Listing verification removed','Listing verified'],remove:['Listing restored','Listing taken down'],
   block:['Access restored','Account suspended'],confirmBooking:['','Booking confirmed · Invoice queued'],
@@ -138,7 +141,7 @@ function adminView(){
   r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
  if(tab==='Billing')rows=bookings.filter(r=>['paid','confirmed'].includes(r.status)).map(requests)
- else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,u.verified?badge('account')+' Verified':'Unverified',control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified)+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
+ else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,(u.verified?badge('account')+' Verified':'Unverified')+(u.role==='Service provider'?'<p>'+e(u.business?[u.business,u.area,u.specialty,'Private reference '+u.reference].join(' · '):'Awaiting business profile')+'</p>':''),(u.role==='Service provider'&&!u.business&&!u.verified?'':control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified))+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
  else if(tab==='Listings')rows=a.listings.map(x=>row(categories[x.g]+' · '+(x.active?(x.verified&&(!count(x)||x.photos===(1<<count(x))-1)?'Reviewed':'Pending review'):x.removed?'Removed':'Withdrawn'),x.name,
   (x.verified?'<span class="verifiedLabel">Approved listing</span>':'<span class="waiting">Awaiting verification</span>')+'<br>'+e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
@@ -154,6 +157,13 @@ function adminView(){
   rows.push(row(item.company+' · '+categories[item.g],item.name,
     'On request · '+cash(item.price)+(item.g===1?' / day':'')+' · '+item.gallery.length+' images',
     '<a href="/marketplace#listing/'+item.id+'" class="btn outline">View catalogue entry</a>'))
+ }
+ if(tab==='Billing'){
+  const fees=new Map((a.commissions||[]).map(c=>[c.order_id,c]))
+  for(const order of a.orders.filter(o=>o.state==='Paid')){
+   const fee=fees.get(order.id)
+   rows.push(row('Paid order · '+order.id,order.name,e(cash(order.total)+(fee?' · Agreed commission '+cash(fee.amount)+' · '+fee.agreement:' · No commission recorded')),fee?'':control('commission',order.id,'Record agreed commission')))
+  }
  }
  const overview=tab==='Overview'
  const tasks=[
@@ -173,7 +183,7 @@ function adminView(){
  const overviewBody=!overview?'':`<p class="sub">Configuration · Email ${a.integrations?.email?'configured':'off'} · M-Pesa ${e(a.integrations?.payments)} · Storage ${a.integrations?.storage?'available':'offline'}</p><div class="kpis">${metricsList.map(([page,title,n])=>link('admin/'+page,adminIcon(page)+'<strong>'+n+'</strong><span>'+title+'</span>')).join('')}</div>
  <div class="overviewGrid"><div><h3>Booking activity</h3><p>Last 7 days · Nairobi time</p>${trends(bookings)}</div>
  <div class="queue"><h3>Needs attention</h3>${queue||'<p>All caught up</p>'}</div></div>`
- const billing=tab==='Billing'?`<div class="billingTotal">Direct bookings outstanding · ${due.length} invoices <strong>KSh ${due.reduce((n,r)=>n+r.amount,0).toLocaleString('en-KE')}</strong></div>`:''
+ const billing=tab==='Billing'?`<div class="billingTotal">Agreed commissions · KSh ${(a.commissions||[]).reduce((n,c)=>n+c.amount,0).toLocaleString('en-KE')} (excludes payment collection)<br>Direct bookings outstanding · ${due.length} invoices <strong>KSh ${due.reduce((n,r)=>n+r.amount,0).toLocaleString('en-KE')}</strong></div>`:''
  main.innerHTML=`<section class="console">
  <aside id="sections" aria-label="Administration">${sidebar}</aside>
  <div class="workspace">

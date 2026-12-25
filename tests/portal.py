@@ -86,7 +86,12 @@ try:
   order=call(buyer,dict(action='order',id=lid,start='2090-01-04',end='2090-01-07',customer='Test',phone='0712345678',notes='Pickup'))['orders'][0]['id']
   call(seller,dict(action='accept',id=order))
   call(seller,dict(action='payment',id=order,ref='EXAMPLE'),403)
+  fee=dict(action='admin',command='commission',enable=True,id=order,amount=300,ref='Agreement 1')
+  call(admin,fee,400,path='/admin/api')
   act('cash',order,ref='TESTCASH')
+  call(admin,dict(fee,amount=999999),400,path='/admin/api')
+  assert call(admin,fee,path='/admin/api')['admin']['commissions'][0]['amount']==300
+  call(admin,fee,400,path='/admin/api')
   call(seller,dict(terms,price=5000))
   assert call(buyer)['orders'][0]['total']==14100
   verify=dict(action='admin',command='driverCheck',enable=True,id=order,suffix='AB12',expiry='2091-01-01')
@@ -177,6 +182,37 @@ try:
      assert 'AB12' in page.inner_text('.agreement')
      page.pdf(path='/tmp/md-rental.pdf',format='A4')
     page.pdf(path='/tmp/md-'+ref[:5]+'-'+(kind[1:] or 'invoice')+'.pdf',format='A4')
+  provider=browser.new_context(viewport={'width':360,'height':800})
+  pp=provider.new_page()
+  pp.set_default_timeout(6000)
+  pp.goto(url+'/marketplace#provider')
+  pp.wait_for_selector('select[name=role]')
+  assert pp.input_value('select[name=role]')=='Service provider'
+  register(provider,'garage','Service provider')
+  business=dict(action='provider',business='Garage Ltd',specialty='Diagnostics',area='Nairobi',reference='PRIVATE-01234')
+  call(buyer,business,403)
+  assert not call(provider,dict(business,verified=True))['profile']['verified']
+  account=next(x for x in call(admin,path='/admin/api')['admin']['users'] if x['email']=='garage@example.test')
+  sid=account['id']
+  service=call(provider,dict(action='list',g=8,price=0,name='Fleet care',info='Maintenance',city='Nairobi',contact='Garage'))['items'][0]
+  public_service=lambda:next(x for x in call(guest)['items'] if x['id']==service['id'])
+  act('verifyPost',service['id'])
+  assert not public_service()['accountVerified']
+  check=dict(action='admin',command='verifyAccount',id=sid,enable=True,revision=account['revision'])
+  call(provider,check,403)
+  call(admin,check,path='/admin/api')
+  assert public_service()['accountVerified'] and public_service()['business']=='Garage Ltd'
+  assert 'PRIVATE-01234' not in str(call(guest))
+  pp.goto(url+'/marketplace#providers')
+  pp.reload()
+  pp.wait_for_selector('.accountIdentity .verifiedSeal')
+  pp.goto(url+'/marketplace#8')
+  pp.get_by_text('Request a fleet quote').click()
+  pp.wait_for_selector('select[name=service]')
+  call(provider,dict(business,business='Changed name'))
+  call(admin,check,400,path='/admin/api')
+  assert not public_service()['accountVerified']
+  print('Provider onboarding, private references, verification and fleet requests passed')
   act('block',uid)
   assert call(seller)['guest']
   print('Admin rights, moderation, private documents, gallery, payment queue and mobile tabs passed')
