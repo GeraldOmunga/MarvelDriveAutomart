@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
 import {recovery,sourcing,pagePaths,resolveLandingPage} from './src/landing/catalog.js'
 
-const fileNames=[...Array.from({length:8},(_,i)=>"service-"+(i+4)+".webp"),...[...sourcing.flatMap(x=>x.gallery),...recovery.map(x=>x.image)].map(x=>x.split('/').pop()),'port.webp','shipping.webp','customs.webp','parts.webp','workshop.webp','repair.webp','detail.webp','index.html','app.js','catalog.js','icons.js','styles.css']
+const fileNames=[...Array.from({length:8},(_,i)=>"service-"+(i+4)+".webp"),...[...sourcing.flatMap(x=>x.gallery),...recovery.map(x=>x.image)].map(x=>x.split('/').pop()),'port.webp','shipping.webp','customs.webp','parts.webp','workshop.webp','repair.webp','detail.webp','index.html','app.js','catalog.js','icons.js','gallery.css','styles.css']
 const files=new Map(fileNames.map(name=>['/landing/'+name,readFileSync(new URL('./src/landing/'+name,import.meta.url))]))
 // Self-host the hero artwork instead of depending on the old remote image.
 files.set('/landing/hero-bugatti.webp',Buffer.from(readFileSync(new URL('./src/landing/hero-bugatti.webp.b64',import.meta.url),'utf8').trim(),'base64'))
@@ -42,7 +42,7 @@ export function createLandingHandler({db,persistent,production,notify=async()=>f
   const site='https://marveldriveautomart.com'
   if(path==='/api/inventory'){
    if(!['GET','HEAD'].includes(req.method)){json(res,405,{error:'Method not allowed'});return true}
-   const rows=db.prepare(`SELECT id,json_extract(data,'$.g') g,json_extract(data,'$.name') name,
+   const rows=db.prepare(`SELECT id,json_extract(data,'$.photoCount') photoCount,json_extract(data,'$.hasPhoto') hasPhoto,json_extract(data,'$.g') g,json_extract(data,'$.name') name,
     json_extract(data,'$.city') city,json_extract(data,'$.info') info,json_extract(data,'$.price') price
     FROM approved_inventory l WHERE NOT EXISTS(SELECT 1 FROM remaining WHERE id=l.id AND units<=0) AND (json_extract(data,'$.g')<>0 OR NOT EXISTS
     (SELECT 1 FROM orders WHERE item=l.id AND state IN ('Confirmed','Paid'))) ORDER BY l.id`).all()

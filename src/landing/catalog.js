@@ -113,15 +113,56 @@ export const recovery=['Waiyaki Way','Mombasa Road','Jogoo Road','Outer Ring Roa
  return {road,type,image:'/landing/source-truck'+i+'.webp',quote:'/contact?'+new URLSearchParams({interest:'Other',subject}),whatsapp:'https://wa.me/254717446017?text='+encodeURIComponent(subject)}
 })
 
-export function views(x){
- if(x.gallery.length===1)return ''
- return '<div class="views">'+['Front','Rear','Cabin','Side','Grille','Tailgate','Seats','Rear seats'].map((label,i)=>'<button type="button" aria-pressed="'+(i===0)+'" data-view="'+x.gallery[i]+'">'+label+'</button>').join('')+'</div>'
+export function views(x,href,detail=false){
+ const photos=x.gallery||Array.from({length:x.photoCount||Number(!!x.hasPhoto)},(_,i)=>'/photo/'+encodeURIComponent(x.id)+'/'+i)
+ if(!photos.length)return ''
+ const attr=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;')
+ const step=(direction,label)=>`<button type="button" class="mdStep" data-step="${direction}" aria-label="${label} photo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="${direction<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`
+ return `<div class="mdGallery">
+ <div class="mdStage">
+ <a class="mdCover" href="${detail?photos[0]:href}" ${detail?'target="_blank" rel="noopener"':''}><img draggable="false" loading="lazy" class="studio" src="${photos[0]}" alt="${attr(x.name)}"></a>
+ ${photos.length>1?step(-1,'Previous')+step(1,'Next')+'<span class="mdCount" aria-live="polite">1 / '+photos.length+'</span>':''}
+ ${x.sourcing?'<span class="mdTag">AI illustration</span>':''}</div>
+ ${photos.length>1?'<div class="mdRail" '+(detail?'':'hidden')+'>'+photos.map((src,i)=>`<button type="button" aria-label="Photo ${i+1}" aria-pressed="${i===0}" data-view="${src}">${detail?'<img loading="lazy" alt="" src="'+src+'">':''}</button>`).join('')+'</div>':''}</div>`
 }
-export function selectView(event){
- const button=event.target.closest('[data-view]')
- if(!button)return
- const image=button.closest('article').querySelector('img')
- image.src=button.dataset.view
- image.alt=image.alt.split(' — ')[0]+' — '+button.textContent
- for(const b of button.parentElement.children)b.setAttribute('aria-pressed',String(b===button))
+export function selectView(){
+ let start
+ const move=(gallery,step,chosen)=>{
+  const buttons=Array.from(gallery.querySelectorAll('[data-view]'))
+  if(!buttons.length)return
+  const index=chosen?buttons.indexOf(chosen):(buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true')+step+buttons.length)%buttons.length
+  const button=buttons[index],cover=gallery.querySelector('.mdCover')
+  cover.querySelector('img').src=button.dataset.view
+  if(cover.target)cover.href=button.dataset.view
+  gallery.querySelector('.mdCount').textContent=(index+1)+' / '+buttons.length
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+  const rail=button.parentElement
+  if(!rail.hidden)rail.scrollLeft=button.offsetLeft-(rail.clientWidth-button.offsetWidth)/2
+ }
+ document.addEventListener?.('click',event=>{
+  const b=event.target.closest('[data-view],[data-step]')
+  if(b)move(b.closest('.mdGallery'),Number(b.dataset.step),b.dataset.view?b:null)
+ })
+ document.addEventListener?.('keydown',event=>{
+  const g=event.target.closest('.mdGallery')
+  if(g&&['ArrowLeft','ArrowRight'].includes(event.key)){event.preventDefault();move(g,event.key==='ArrowLeft'?-1:1)}
+ })
+ document.addEventListener?.('touchstart',event=>{
+  const stage=event.target.closest('.mdStage')
+  start=stage&&event.touches.length===1?{stage,t:event.touches[0]}:null
+ },{passive:true})
+ document.addEventListener?.('touchend',event=>{
+  if(!start)return
+  const {stage,t}=start,point=event.changedTouches[0],dx=point.clientX-t.clientX
+  start=null
+  if(Math.abs(dx)>44&&Math.abs(dx)>Math.abs(point.clientY-t.clientY)*1.4)move(stage.parentElement,dx<0?1:-1)
+ },{passive:true})
+ document.addEventListener?.('load',event=>{
+  const img=event.target
+  if(img.matches?.('.mdCover img')){
+   const portrait=img.naturalHeight>img.naturalWidth
+   img.parentElement.classList.toggle('portrait',portrait)
+   img.parentElement.style.setProperty('--photo','url("'+img.src+'")')
+  }
+ },true)
 }

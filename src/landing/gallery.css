@@ -1,0 +1,16 @@
+.mdGallery,.mdStage,.mdCover{min-width:0;position:relative;display:block;width:100%;overflow:hidden}
+.mdStage{aspect-ratio:1.55;background:#080f17;touch-action:pan-y pinch-zoom}
+.mdCover{height:100%}
+.mdGallery .mdStage .mdCover img.studio{display:block;position:relative;width:100%;height:100%;max-height:none;object-fit:cover;margin:0;border-radius:0;aspect-ratio:auto}
+.mdGallery .mdStage .mdCover.portrait img.studio,.singleListing .mdGallery .mdStage .mdCover img.studio{object-fit:contain}
+.mdCover.portrait:before{content:"";position:absolute;inset:-24px;background:var(--photo) center/cover;filter:blur(18px) brightness(.46)}
+.mdStage .mdStep,.mdCount,.mdTag{position:absolute;display:grid;place-items:center;color:white;background:#07101bca;border:1px solid #ffffff40;border-radius:30px;backdrop-filter:blur(8px)}
+.mdStage .mdStep{top:50%;transform:translateY(-50%);width:38px;height:38px;padding:0;cursor:pointer;left:10px}
+.mdStage .mdStep[data-step="1"]{left:auto;right:10px}
+.mdStage .mdStep:is(:hover,:focus-visible){background:#00d4ed;color:#08131c}
+.mdCount,.mdTag{pointer-events:none;bottom:12px;right:12px;font:600 12px/1.3 system-ui;padding:5px 10px;font-variant-numeric:tabular-nums}
+.mdTag{left:12px;right:auto}
+.mdRail:not([hidden]){position:relative;display:flex;gap:8px;padding:10px 0;overflow:auto;scrollbar-width:thin;scrollbar-color:#36536a transparent}
+.mdRail button{flex:0 0 clamp(56px,11%,90px);aspect-ratio:1.27;border:2px solid transparent;border-radius:9px;padding:2px;overflow:hidden;cursor:pointer}
+.mdRail button[aria-pressed=true]{border-color:#00d4ed}
+.mdRail button img{display:block;width:100%;height:100%;border-radius:5px;object-fit:cover}

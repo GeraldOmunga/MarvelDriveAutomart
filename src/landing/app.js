@@ -100,15 +100,20 @@ function message(t){const el=$('#toast');el.textContent=t;el.classList.add('visi
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let inventory=sourcing,status='Loading listings…'
 const listingURL=x=>'/marketplace#listing/'+encodeURIComponent(x.id)
-document.addEventListener('click',selectView)
+selectView()
 function sourceCard(x){
- return `<article class="vehicle-card sourcing"><div class="vehicle-image"><a href="${listingURL(x)}"><img loading="lazy" src="${x.image}" alt="${x.name}"></a>
- <button class="favorite" data-fav="${x.id}" aria-label="Save listing" aria-pressed="${favoriteIds.has(x.id)}">${icon('heart',18)}</button></div>
- ${views(x)}<div class="card-content"><small><a href="/marveldriveautomart">MarvelDrive Automart</a> · ${x.g===1?'Self-drive hire':'Local sourcing'} · Nairobi</small>
- <h3><a href="${listingURL(x)}">${x.name}</a></h3>
- <strong>Guide price · ${money(x.price)}${x.g===1?' / day':''}</strong>
- <p>${x.info}</p><p>AI model imagery. We confirm the exact ${x.g===3?'part':'vehicle'}, photos and price on request.</p>
- <div class="source-actions">${btn('WhatsApp us',x.whatsapp,'primary')}${btn('Get a quote',x.quote)}<a href="tel:+254717446017">0717 446 017</a> <a href="tel:+254728983010">0728 983 010</a></div></div></article>`
+ const href=listingURL(x)
+ return `<article class="vehicle-card mdLanding ${x.sourcing?'sourcing':''}">
+ ${views(x,href)}
+ <button class="favorite" data-fav="${x.id}" aria-label="Save listing" aria-pressed="${favoriteIds.has(x.id)}">${icon('heart',18)}</button>
+ <div class="card-content">
+ <small>${x.g===1?'Car hire':x.g===3?'Spare parts':'For sale'} · ${escapeText(x.city)}</small>
+ <h3><a href="${href}">${escapeText(x.name)}</a></h3>
+ <strong>${x.sourcing?'Guide · ':''}${x.price?money(x.price):'Request a quote'}${x.g===1&&x.price?' / day':''}</strong>
+ ${x.sourcing?'<small><a href="/marveldriveautomart">MarvelDrive Automart</a> · On request</small>':''}
+ <p>${escapeText(x.info)}</p>
+ <div class="source-actions">${btn('View details →',href,'primary')}${x.sourcing?btn('Get a quote',x.quote):''}</div>
+ ${x.sourcing?`<div class="quickLinks"><a href="${x.whatsapp}">WhatsApp</a><a href="tel:+254717446017">0717 446 017</a><a href="tel:+254728983010">0728 983 010</a></div>`:''}</div></article>`
 }
 function showInventory(){
  for(const g of [0,1,3]){
@@ -118,7 +123,7 @@ function showInventory(){
   const selected=parts.find(([n])=>n===category)
   if(selected)grid.insertAdjacentHTML('beforebegin','<p>'+selected[0]+' · <a href="/spare-parts">All parts</a></p>')
   const items=inventory.filter(x=>x.g===g&&(page.id!=='company'||x.sourcing)&&(!selected||x.group===category)).slice(0,page.id==='home'?6:60)
-  grid.innerHTML=items.map(x=>x.sourcing?sourceCard(x):`<article class="vehicle-card"><div class="vehicle-image"><img loading="lazy" alt="${escapeText(x.name).replaceAll('"','&quot;')}" src="/photo/${encodeURIComponent(x.id)}"><button class="favorite" data-fav="${encodeURIComponent(x.id)}" aria-label="Save vehicle" aria-pressed="${favoriteIds.has(x.id)}">${icon('heart',18)}</button></div><div class="card-content"><small>${escapeText(x.city)}</small><h3>${escapeText(x.name)}</h3><p>${money(x.price)}${g===1?' / day':''}</p>${btn('View listing',listingURL(x),'primary')}</div></article>`).join('')||
+  grid.innerHTML=items.map(sourceCard).join('')||
   `<div><p class="listing-note">${status||'No approved listings in this category yet.'}</p>${btn('Tell us what you need',contactHref(['Cars For Sale','Car Hire','','Spare Parts'][g]))}</div>`
  }
 }

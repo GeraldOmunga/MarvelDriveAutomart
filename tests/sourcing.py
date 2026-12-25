@@ -43,6 +43,13 @@ try:
   assert not t.locator('.sourceItem [data-act="order"]').count()
   t.locator('.sourceItem h3 a').first.click()
   t.locator('.singleListing .sourceItem').wait_for()
+  detail=t.locator('.singleListing')
+  detail.locator('[data-step="1"]').click()
+  assert detail.locator('.mdCount').inner_text()=='2 / 8'
+  detail.locator('[data-step="1"]').press('ArrowLeft')
+  assert detail.locator('.mdCount').inner_text()=='1 / 8'
+  detail.locator('[data-step="-1"]').click()
+  assert detail.locator('.mdCount').inner_text()=='8 / 8'
   assert not errors,errors
   print('Search and sourcing detail passed')
   b.close()

@@ -54,11 +54,11 @@ try:
   guest.goto(p.locator('a[href^="#listing/"]').first.evaluate('a=>a.href'))
   guest.wait_for_selector('text=Listing unavailable')
   assert email not in guest.inner_text('main')
-  assert p.locator('main article a[target="_blank"]').first.get_attribute('href')=='https://youtu.be/abcdefghijk'
+  assert p.locator('main article .listingLinks a[target="_blank"]').first.get_attribute('href')=='https://youtu.be/abcdefghijk'
   p.click('[aria-label="Photo 2"]')
   p.wait_for_function("()=>document.querySelector('.studio').src.endsWith('/1')&&document.querySelector('.studio').naturalWidth>0")
   guest.close()
-  for title in ['Car for sale','Spare parts','Repairs','Upgrades','Other products','Importation','Other services']:
+  for title in ['Car for sale','Spare parts','Repairs','Upgrades','Other products','Importation','List a service']:
    listing.get_by_text(title,exact=True).click()
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    for control in listing.locator('select').all():

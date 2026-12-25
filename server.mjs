@@ -199,7 +199,7 @@ http.createServer(async(req,res)=>{
  if(!uid||typeof b.id!=='string'||!['saved','recent','compare'].includes(b.kind))return error(400,'Invalid selection')
  if(b.remove)db.prepare('DELETE FROM collection WHERE uid=? AND listing=? AND kind=?').run(uid,b.id,b.kind)
  else{
- if(!db.prepare('SELECT 1 FROM approved_inventory WHERE id=?').get(b.id))return error(400,'Listing unavailable')
+ if(!sourcing.some(x=>x.id===b.id)&&!db.prepare('SELECT 1 FROM approved_inventory WHERE id=?').get(b.id))return error(400,'Listing unavailable')
  if(b.kind==='compare'&&db.prepare("SELECT count(*) n FROM collection WHERE uid=? AND kind='compare'").get(uid).n>=4)return error(400,'Compare up to four listings.')
  db.prepare('INSERT OR REPLACE INTO collection(uid,listing,kind) VALUES(?,?,?)').run(uid,b.id,b.kind)
  db.prepare("DELETE FROM collection WHERE rowid IN (SELECT rowid FROM collection WHERE uid=? AND kind='recent' ORDER BY rowid DESC LIMIT -1 OFFSET 12)").run(uid)

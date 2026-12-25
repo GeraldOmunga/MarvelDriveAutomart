@@ -15,10 +15,7 @@ function reviewId(value){
  return null
 }
 function listingTools(x){
- const photos=x.photoCount>1?'<div class="photoStrip">'+Array.from({length:x.photoCount},(_,i)=>{
-  return `<button type="button" aria-label="Photo ${i+1}" onclick="selectPhoto(this)"><img loading="lazy" alt="" src="/photo/${x.id}/${i}"></button>`
- }).join('')+'</div>':''
- return photos+'<div class="listingLinks">'+(route!=='listing/'+x.id?link('listing/'+x.id,'View listing'):'')+
+ return '<div class="listingLinks">'+
  (x.video?'<a target="_blank" rel="noopener" href="https://youtu.be/'+e(x.video)+'">▶ Watch review</a>':'')+
  '<button type="button" onclick="shareListing(this)" value="'+e(x.id)+'">Share link ↗</button></div>'
 }
@@ -168,11 +165,6 @@ const listingPaths={
  package:'<path d="m12 2 10 5v10l-10 5-10-5V7zM2 7l10 5 10-5M12 12v10m-5-17 10 5"/>',
 }
 function listingIcon(name,size=18){return '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+(listingPaths[name]||listingPaths.arrow)+'</svg>'}
-
-function selectPhoto(button){
- const frame=button.closest('article').querySelector('.coverFrame')
- frame.querySelector('img').src=button.firstChild.src
-}
 
 const hireFields={provider:'Hirer legal name and contact',plate:'Registration',cover:'Insurance, expiry and excess',deposit:'Deposit and refund deadline',usage:'Fuel, mileage, territory and extra charges',handover:'Collection, return and late charges',cancel:'Cancellation and refund policy'}
 function editHire(id){

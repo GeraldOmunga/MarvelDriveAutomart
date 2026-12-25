@@ -128,15 +128,15 @@ summary{cursor:pointer;padding:8px 0}
 .marketListings,#found{margin-top:18px}
 .marketListings .coverFrame{margin:-22px -22px 4px}
 .marketListings .coverFrame .studio{border-radius:0}
-.marketListings article:only-child{grid-column:1/-1}
-.marketListings article:only-child:not(:has(.coverFrame)){max-width:640px}
+.marketListings article:not(.mdCard):only-child{grid-column:1/-1}
+.marketListings article:not(.mdCard):only-child:not(:has(.coverFrame)){max-width:640px}
 .accountIdentity{display:flex;align-items:center;gap:5px}
 @media(min-width:800px){
- .marketListings article:only-child:has(.coverFrame){position:relative;padding:26px 26px 26px calc(50% + 28px);min-height:340px;justify-content:center}
- .marketListings article:only-child .coverFrame{position:absolute;inset:0 50% 0 0;margin:0}
- .marketListings article:only-child .coverFrame .studio{height:100%;display:block}
- .marketListings article:only-child h3{font-size:clamp(22px,2vw,30px)}
- .marketListings article:only-child .sub{flex:none}
+ .marketListings article:not(.mdCard):only-child:has(.coverFrame){position:relative;padding:26px 26px 26px calc(50% + 28px);min-height:340px;justify-content:center}
+ .marketListings article:not(.mdCard):only-child .coverFrame{position:absolute;inset:0 50% 0 0;margin:0}
+ .marketListings article:not(.mdCard):only-child .coverFrame .studio{height:100%;display:block}
+ .marketListings article:not(.mdCard):only-child h3{font-size:clamp(22px,2vw,30px)}
+ .marketListings article:not(.mdCard):only-child .sub{flex:none}
 }
 @media(min-width:961px){.marketListings:has(article:nth-child(2):last-child){grid-template-columns:1fr 1fr}}
 .marketServices{padding:24px var(--gutter) 0;border-top:1px solid var(--border)}
@@ -210,7 +210,7 @@ body:not(.adminPortal) .tools>a{display:grid;place-items:center;min-width:28px;m
 
 article{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-.views{display:flex;flex-wrap:wrap;gap:5px;padding:10px}.views button{padding:6px 9px;border:1px solid #377182;border-radius:6px;color:#fff;background:#102532;font:inherit;font-size:13px;cursor:pointer}.views button[aria-pressed=true]{background:#00d4ed;color:#071119}.sourceItem .studio{display:block;aspect-ratio:506/333;object-fit:contain}.sourceItem .price{font-size:17px}</style></head><body>
+</style></head><body>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a>
 <nav id="nav" aria-label="Main navigation"></nav><div class="tools">
 <a href="#search" aria-label="Search">ICON_search</a>
@@ -242,7 +242,7 @@ if(adminPortal){
 const $=s=>document.querySelector(s),main=$('main'),modal=$('dialog'),escapeHTML=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),e=escapeHTML
 const cash=v=>v?'KSh '+v.toLocaleString('en-KE'):'Request a quote',today=()=>new Date(Date.now()+10800000).toISOString().slice(0,10)
 /*VIEWS*/
-document.addEventListener?.('click',selectView)
+selectView()
 const categories=['Cars for Sale','Car Hire','Importation','Spare Parts','Mechanics','Mobile Services','Roadside','Workshop','Fleet Management','Vehicle Tracking','Service Records','Other products','Upgrades','Repairs']
 const link=(id,t,c='')=>'<a href="#'+id+'" class="'+c+'">'+t+'</a>'
 const btn=(act,id,t,c='btn')=>'<button class="'+c+'" data-act="'+act+'" data-id="'+id+'">'+t+'</button>'
@@ -345,18 +345,42 @@ function collection(){
  main.innerHTML='<section>'+link('search','Browse listings','accent')+sections.join('')+'</section>'
 }
 function card(x){
- if(x.sourcing){
-  const url='#listing/'+x.id
-  return `<article class="sourceItem"><a href="${url}"><img loading="lazy" class="studio" src="${x.image}" alt="${e(x.name)}"></a>
-  ${views(x)}<small><a href="/marveldriveautomart">MarvelDrive Automart</a> · ${categories[x.g]} · Local sourcing · Nairobi</small><h3><a href="${url}">${e(x.name)}</a></h3>
-  <div class="price">Guide price · ${cash(x.price)}${x.g===1?' / day':''}</div>
-  <p class="sub">${e(x.info)}</p><small>AI model imagery. MarvelDrive confirms the exact ${x.g===3?'part':'vehicle'}, photos, price and availability on request.</small>
-  <div class="actions"><a class="btn" href="${x.whatsapp}">WhatsApp us</a><a class="btn outline" href="${x.quote}">Get a quote</a></div>
-  <a href="tel:+254717446017">0717 446 017</a> · <a href="tel:+254728983010">0728 983 010</a></article>`
- }
-const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
-const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
-return `<article>${x.hasPhoto?'<div class="coverFrame"><img class="studio" alt="Listing photo" src="/photo/'+x.id+'"></div>':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${x.pending?"Pending review · ":""}${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))}</h3>${x.role?'<small class="accountIdentity">'+(x.g===1?'Hirer':e(x.business||x.role))+' '+(x.accountVerified?badge('account')+' Verified account':'')+'</small>':''}${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.stock!=null?'<p>'+x.stock+' in stock</p>':''}${toolsFor(x)}${x.mine?(x.g===1?btn('editHire',x.id,'Edit hire details','btn outline')+link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+btn('hide',x.id,'Withdraw listing','btn outline'):x.stock===0?'Out of stock':sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
+ const detail=route==='listing/'+x.id,owner=x.mine&&!x.sourcing
+ const href='#listing/'+x.id,photos=views(x,href,detail||route==='sell')
+ const reviews=x.reviews||[],sold=x.g===0&&db.busy.some(b=>b.item===x.id)
+ const name=x.name.replace(/TOYOTA LAND CRU[I]?SER 200/i,'Toyota Land Cruiser 200')
+ const segments=x.info.split(' · ')
+ const legacy=values=>x.g<2&&segments.find(s=>values.includes(s))||''
+ const identity=x.sourcing?'<a href="/marveldriveautomart">MarvelDrive Automart</a> · On request':
+  x.role?e(x.business||(x.g===1?'Hirer':x.role))+(x.accountVerified?' '+badge('account')+' Verified account':''):''
+ const specs=[['Transmission',x.gear||legacy(['Automatic','Manual','CVT'])],['Fuel',x.fuel||legacy(['Petrol','Diesel','Hybrid','Electric'])],['Hire',x.hire||legacy(['Self-drive','With driver'])],['Mileage',x.km!=null?x.km.toLocaleString()+' km':'']].filter(pair=>pair[1])
+ const info=segments.filter(s=>!specs.some(([,v])=>v===s)).join(' · ')
+ const price=`<div class="mdPrice">${x.sourcing?'<small>Guide</small> ':''}${cash(x.price)}${x.g===1&&x.price?'<span> / day</span>':''}</div>`
+ const primary=x.sourcing?'<a class="btn" href="'+e(x.quote)+'">Get a quote</a>':
+  x.stock===0?'Out of stock':sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Request booking','','Order part'][x.g]||'Request booking')
+ const whatsapp=x.whatsapp||'https://wa.me/254717446017?text='+encodeURIComponent('Enquiry about '+x.name+' '+x.id)
+ const contacts=`<a class="btn outline" href="${e(whatsapp)}">WhatsApp</a><a class="btn outline" href="tel:+254717446017">Call</a>`
+ const manage=owner?`<div class="mdManage"><small>Manage listing</small><div class="actions">${x.g===1?btn('editHire',x.id,'Edit hire details','btn outline')+link('doc/'+x.id+'/listing','Listing agreement','btn outline'):''}${btn('hide',x.id,'Withdraw listing','mdWithdraw')}</div></div>`:''
+ const utility=detail||route==='sell'||route==='collection'
+ return `<article class="mdCard ${x.sourcing?'sourceItem':''} ${photos?'hasMedia':''}">
+ ${photos|| (x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':'')}
+ <div class="mdBody">
+ <div class="mdMeta">${x.pending?'Pending review · ':''}${demo(x)}${categories[x.g]} · ${e(x.city)}</div>
+ <h3>${link('listing/'+x.id,e(name))}</h3>
+ ${price}
+ ${identity?'<div class="accountIdentity">'+identity+'</div>':''}
+ ${specs.length?'<div class="mdSpecs">'+specs.map(([k,v])=>'<div><small>'+k+'</small>'+e(v)+'</div>').join('')+'</div>':''}
+ ${info?'<p class="mdInfo">'+e(info)+'</p>':''}
+ ${x.stock!=null?'<small>'+x.stock+' in stock</small>':''}
+ ${detail&&x.sourcing?'<small>We confirm the exact '+(x.g===3?'part':'vehicle')+', photos and final price before you commit.</small>':''}
+ ${detail&&x.terms?'<details><summary>Hire terms</summary>'+['deposit','usage','handover','cancel'].map(k=>'<p>'+e(hireFields[k])+' · '+e(x.terms[k])+'</p>').join('')+'</details>':''}
+ ${reviews.length?'<details><summary>★ '+(reviews.reduce((a,v)=>a+v.stars,0)/reviews.length).toFixed(1)+' · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':''}
+ <div class="mdPrimary">${detail?(owner?'':primary+contacts):link('listing/'+x.id,'View details →','btn')+(owner?'':primary)}</div>
+ ${detail&&!owner?'<small>MarvelDrive · <a href="tel:+254717446017">0717 446 017</a> or <a href="tel:+254728983010">0728 983 010</a></small>':''}
+ ${utility?'<div class="mdTools">'+toolsFor(x)+listingTools(x)+'</div>':''}
+ ${utility?manage:''}
+ ${detail&&!x.sourcing?'<div class="mdExtras">'+[...(x.g===0?['Test drive','Inspection','Trade-in','Financing']:[]),'Report listing'].map(label=>'<a href="/contact?interest=Other&subject='+encodeURIComponent(label+' · '+x.name+' · '+x.id)+'">'+label+'</a>').join('')+'</div>':''}
+ </div></article>`
 }
 let displayLimit=24
 const facets=['city','fuel','gear','condition','role','hire']
@@ -535,12 +559,9 @@ if(route==='collection')return collection()
 if(route==='sell'){seller();return}
 if(route.startsWith('listing/')){
  const item=db.items.find(x=>x.id===route.slice(8))
- if(item?.sourcing){
-  main.innerHTML='<section class="singleListing">'+link(item.g,'← Browse listings','accent')+card(item)+'</section>'
-  return
- }
+
  if(item&&!item.pending&&!db.guest&&!adminPortal)fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'collect',kind:'recent',id:item.id})}).then(r=>r.json()).then(d=>{if(d.collection&&!db.guest)db.collection=d.collection}).catch(()=>{})
- main.innerHTML='<section class="singleListing">'+link(item?.g??'search','← Browse listings','accent')+(item?card(item)+'<div class="actions"><a class="btn outline" href="https://wa.me/254717446017?text='+encodeURIComponent('Enquiry about '+item.name+' '+item.id)+'">WhatsApp MarvelDrive</a>'+[...(item.g===0?['Test drive','Inspection','Trade-in','Financing']:[]),'Report listing'].map(label=>'<a class="btn outline" href="/contact?interest=Other&subject='+encodeURIComponent(label+' · '+item.name+' · '+item.id)+'">'+label+'</a>').join('')+'</div>':heading('Listing unavailable'))+'</section>'
+ main.innerHTML='<section class="singleListing">'+link(item?.g??'search','← Browse listings','accent')+(item?card(item):heading('Listing unavailable'))+'</section>'
  return
 }
 if(route==='orders'){orders();return}
