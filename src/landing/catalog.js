@@ -33,7 +33,7 @@ export const reviews=[
  ['KO','Kevin Otieno','Spare Parts Customer','Got genuine parts for my Mazda CX-5 at the best price in Nairobi. The team really knows their stuff and delivery was next day.']
 ];
 export const money=n=>'KSh '+Math.round(n).toLocaleString('en-KE');
-export const nav=[['HOME','home'],['CARS FOR SALE','vehicles'],['CAR HIRE','hire'],['SPARE PARTS','parts'],['IMPORTATION','import'],['SERVICES','services'],['CONTACT','contact']];
+export const nav=[['HOME','home'],['MARKETPLACE','marketplace'],['CARS FOR SALE','vehicles'],['CAR HIRE','hire'],['SPARE PARTS','parts'],['IMPORTATION','import'],['SERVICES','services'],['CONTACT','contact']];
 
 // Shared route catalogue: both the HTTP server and the frontend use these paths.
 export const pagePaths=Object.freeze({privacy:'/privacy',home:'/',vehicles:'/cars-for-sale',hire:'/car-hire',parts:'/spare-parts',import:'/importation',services:'/services',contact:'/contact',explore:'/explore',advantages:'/about',team:'/team',reviews:'/reviews'});
@@ -44,4 +44,11 @@ export function resolveLandingPage(pathname){
  const id=Object.keys(pagePaths).find(key=>pagePaths[key]===path);
  if(id)return {id,title:pageTitles[id],path};
  return null;
+}
+
+export function navigation(active){
+ return nav.map(([label,id])=>{
+  const href=id==='marketplace'?'/marketplace':pagePaths[id]
+  return `<a href="${href}" ${active===id?'class="active" aria-current="page"':''}>${label}</a>`
+ }).join('')
 }

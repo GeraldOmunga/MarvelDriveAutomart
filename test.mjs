@@ -49,6 +49,9 @@ await call('seller',{action:'list',g:0,price:1200,contact:'test',name:'BMW M4',c
 run(doc,{origin:'https://test'},()=>({matches:true}),null,{},await call('owner'),(r,h)=>{
 if(r==='home'||r==='sell')for(const n of ['Fleet Management','Service Records','Vehicle Tracking'])assert(h.includes(n))
 if(r==='home'){
+ assert(h.includes('id="discover"')&&h.includes('Marketplace listings'))
+ assert(!/Every auto|class="benz"/i.test(h))
+ assert(nodes['#nav'].innerHTML.includes('href="/marketplace" class="active"'))
  assert(h.includes('Explore services')&&h.includes('Roadside help')&&h.includes('BMW M4'))
  doc.querySelector('#featured').scrollIntoView=()=>{}
  doc.querySelector('#limit').value='100'

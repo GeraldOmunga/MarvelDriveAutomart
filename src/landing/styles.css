@@ -102,3 +102,8 @@ html{scroll-padding-top:0}.hero-content{max-width:1280px}.hero-overlay{backgroun
 #privacy h2{font-size:1.4rem;margin-top:2rem}
 #privacy a,.contact-form small a{color:var(--signal);text-decoration:underline}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+#header .nav-wrap nav{gap:clamp(12px,1.45vw,21px)}
+#header .nav-wrap nav a{font-weight:650;color:#b9c7d7}
+#header .nav-wrap nav a:is(.active,:hover){color:var(--signal)}
+@media(min-width:931px) and (max-width:1170px){#header .nav-wrap{padding-inline:16px;gap:12px}#header .logo{width:127px}#header .nav-wrap nav{gap:10px}#header .nav-wrap nav a{font-size:11px}}

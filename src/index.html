@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="image" href="/landing-logo.webp" fetchpriority="high"><title>MarvelDrive Automart | Your All-in-One Automotive Marketplace</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="preload" as="image" href="/landing-logo.webp" fetchpriority="high"><title>MarvelDrive Automart | Marketplace</title>
 <style>
 .editor,.singleListing{max-width:760px;margin:20px auto;scroll-margin-top:112px}
 .editor [hidden]{display:none!important}
@@ -90,11 +90,7 @@ label{display:grid;gap:7px;font-size:14px;font-weight:700;min-width:0}
 summary{cursor:pointer;padding:8px 0}
 .entry{padding:14px 0;border-top:1px solid var(--border)}
 .eyebrow,.authTag{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--signal);font-weight:800}
-.benz{position:relative;isolation:isolate;min-height:clamp(420px,42vw,620px);padding:clamp(35px,5vw,80px) var(--gutter) 100px;background:#0a0c12;color:var(--text)}
-.benz:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0a0c12f0 0%,#0a0c12c0 29%,#0a0c1220 75%),url(/mercedes.webp) center/cover no-repeat}
-.benz h1{max-width:540px;text-transform:uppercase;letter-spacing:-.055em}
-.benz h1:after{content:'';display:block;height:4px;width:68px;margin:24px 0;background:var(--signal)}
-.benz .rescue{background:#0a0c12a0}
+
 #locate{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;align-items:end;width:min(90%,1280px);margin:-45px auto 0;padding:22px;background:var(--carbon);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 14px 36px #0004}
 .serviceGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 .serviceGrid article{padding:0 0 20px;gap:12px}
@@ -106,7 +102,38 @@ summary{cursor:pointer;padding:8px 0}
 .garageLinks .panel:hover{border-color:var(--signal)}
 .garageLinks .sub{margin:8px 0 0}
 .garageLinks svg{width:30px;height:30px;fill:none;stroke:var(--signal);stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;margin-bottom:10px}
-#featured details{margin:12px 0}
+#featured{margin:22px 0 0;border-top:1px solid var(--border);padding-top:12px}
+.marketHub h1{font-size:clamp(32px,4vw,50px);margin-top:9px}
+.marketHub h2{font-size:clamp(24px,2.5vw,32px)}
+.marketHub .eyebrow{font-weight:800}
+.marketHub .eyebrow a{color:var(--muted)}
+#discover{display:flex;align-items:center;gap:6px;padding:6px 6px 6px 16px;margin:24px 0 16px;border:1px solid #354152;background:var(--carbon);border-radius:14px}
+#discover label{display:flex;align-items:center;flex:1;color:var(--muted)}
+#discover input{border:none;background:none;font-size:16px;padding-inline:6px}
+#discover input:focus{outline:none}
+#discover:focus-within{border-color:var(--signal)}
+.marketCategories{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:36px}
+.marketCategories a{display:flex;align-items:center;gap:10px;justify-content:center;background:var(--carbon);border:1px solid var(--border);border-radius:12px;padding:18px 6px;text-align:center;font-size:14px}
+.marketCategories svg{color:var(--signal);flex:none}
+.marketCategories a:hover{border-color:var(--signal)}
+.marketListings,#found{margin-top:18px}
+.marketListings .coverFrame{margin:-22px -22px 4px}
+.marketListings .coverFrame .studio{border-radius:0}
+.marketListings article:only-child{grid-column:1/-1}
+.marketListings article:only-child:not(:has(.coverFrame)){max-width:640px}
+.accountIdentity{display:flex;align-items:center;gap:5px}
+@media(min-width:800px){
+ .marketListings article:only-child:has(.coverFrame){position:relative;padding:26px 26px 26px calc(50% + 28px);min-height:340px;justify-content:center}
+ .marketListings article:only-child .coverFrame{position:absolute;inset:0 50% 0 0;margin:0}
+ .marketListings article:only-child .coverFrame .studio{height:100%;display:block}
+ .marketListings article:only-child h3{font-size:clamp(22px,2vw,30px)}
+ .marketListings article:only-child .sub{flex:none}
+}
+@media(min-width:961px){.marketListings:has(article:nth-child(2):last-child){grid-template-columns:1fr 1fr}}
+.marketServices{padding:24px var(--gutter) 0;border-top:1px solid var(--border)}
+.marketServices #locate{margin:18px 0 0;width:100%}
+@media(max-width:1020px){.marketCategories{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.marketCategories a{flex-direction:column;font-size:12px;padding:12px 3px;gap:6px}.marketCategories{gap:7px;margin-bottom:26px}#discover{padding-left:10px}#discover button{padding-inline:12px}.marketListings .coverFrame{margin:-17px -17px 0}}
 #finder{padding:18px;margin:6px 0 16px;background:var(--carbon);border:1px solid var(--border);border-radius:12px}
 .filters,.budget{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:end}
 .budget{margin-top:18px;grid-template-columns:auto minmax(100px,1fr) auto auto;align-items:center}
@@ -154,29 +181,33 @@ dialog .access{box-shadow:none;margin:0 auto;border:0;background:none;padding:12
 .contactIcons a:hover{color:#fff;transform:translateY(-2px)}
 .contactIcons a[aria-label=Facebook]{background:#1877f2}.contactIcons a[aria-label=Instagram]{background:linear-gradient(140deg,#833ab4,#e1306c,#f77737)}.contactIcons a[aria-label=TikTok]{background:#090909}.contactIcons a[aria-label=YouTube]{background:red}.contactIcons a[aria-label=X]{background:#16191d}.contactIcons a[aria-label=WhatsApp]{background:#20bb59}
 .footer-bottom{border-top:1px solid #26363f;margin-top:34px;padding-top:18px;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;font-size:12px}
-/* Retain the dormant alternate vehicle showcase styling. */
-.showcase{position:relative;isolation:isolate;display:flex;align-items:center;min-height:440px;padding:60px var(--gutter);background:#070d14 url(/camaro.webp) center/cover no-repeat}
-.showcase:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#070d14f0,transparent 85%)}
-.showcase.garage{background-image:url(/ferrari.webp)}
-.showcase video{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover}
-.pitch{max-width:540px}.pitch h1{margin:18px 0}.pitch h1 span{color:var(--signal)}.pitch p{margin-bottom:24px}.pitch svg{width:18px}
-.controls{position:absolute;bottom:20px;display:flex;align-items:center;gap:12px}.controls svg{width:18px}.arrow,#motion{padding:10px;border:1px solid var(--border);border-radius:50%;background:var(--carbon)}#motion{position:absolute;bottom:20px;right:20px}
 @media(max-width:1240px){#menu{display:block}header{flex-wrap:wrap;gap:10px}#nav{display:none;order:5;width:100%;margin:0}#nav.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:12px 0;border-top:1px solid var(--border)}#nav a.active{box-shadow:none}#nav details div{position:static;width:100%;box-shadow:none}#nav>a,#nav summary,#nav>button{white-space:normal;padding:8px}#nav>button{text-align:left}.tools{margin-left:auto}}
 @media(max-width:960px){.grid,.serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}#locate{grid-template-columns:repeat(2,minmax(0,1fr))}.garageLinks{grid-template-columns:repeat(3,minmax(0,1fr))}.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}}
-@media(max-width:620px){:root{--gutter:5%}header{min-height:66px;padding-block:10px}.brand .mark{width:129px}.tools{gap:10px}.tools .list{font-size:0;min-height:36px;padding:8px;gap:0}.tools .list svg{width:18px;height:18px}#menu{width:36px;height:36px}.tools>a:first-child{display:none}#account{font-size:13px}section{padding-block:30px}.benz{min-height:auto;padding:30px var(--gutter) 52vw}.benz:before{background:linear-gradient(180deg,#0a0c12 5%,#0a0c12bd 37%,transparent 70%),url(/mercedes.webp) right bottom/auto 66vw no-repeat}.benz h1{font-size:clamp(32px,9vw,48px)}.benz h1 br:nth-child(3){display:none}.benz h1:after{margin:16px 0}.benz .btn{padding:11px 13px;min-height:42px}#locate{width:90%;margin-top:-30px;padding:16px;gap:12px}#locate label{font-size:13px}#locate input,#locate select{font-size:14px;padding:9px 6px}.grid,.serviceGrid,.garageLinks,.form{grid-template-columns:1fr}.form{gap:13px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.budget{grid-template-columns:1fr 1fr}.budget label,#limit{grid-column:1/-1}.budget .see{font-size:13px}.tabs a{font-size:12px;padding:7px 10px}.panel,article{padding:17px}.access{padding:24px;gap:15px}.access h2{font-size:30px}main>section:has(>.access){min-height:calc(100svh - 66px);padding-block:32px}dialog{padding:25px 19px}.footer-grid{grid-template-columns:1fr;gap:26px}.market-footer{padding-top:32px}.footer-bottom{margin-top:26px}.receipt{padding:22px}.receipt .mark{width:180px}.showcase{min-height:440px}}
+@media(max-width:620px){:root{--gutter:5%}header{min-height:66px;padding-block:10px}.brand .mark{width:129px}.tools{gap:10px}.tools .list{font-size:0;min-height:36px;padding:8px;gap:0}.tools .list svg{width:18px;height:18px}#menu{width:36px;height:36px}.tools>a:first-child{display:none}#account{font-size:13px}section{padding-block:30px}#locate{width:90%;margin-top:-30px;padding:16px;gap:12px}#locate label{font-size:13px}#locate input,#locate select{font-size:14px;padding:9px 6px}.grid,.serviceGrid,.garageLinks,.form{grid-template-columns:1fr}.form{gap:13px}.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.budget{grid-template-columns:1fr 1fr}.budget label,#limit{grid-column:1/-1}.budget .see{font-size:13px}.tabs a{font-size:12px;padding:7px 10px}.panel,article{padding:17px}.access{padding:24px;gap:15px}.access h2{font-size:30px}main>section:has(>.access){min-height:calc(100svh - 66px);padding-block:32px}dialog{padding:25px 19px}.footer-grid{grid-template-columns:1fr;gap:26px}.market-footer{padding-top:32px}.footer-bottom{margin-top:26px}.receipt{padding:22px}.receipt .mark{width:180px}.showcase{min-height:440px}}
 @media(max-width:360px){.brand .mark{width:105px}.tools{gap:7px}#locate{grid-template-columns:1fr}.access{padding:19px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}}
 @media print{html{color-scheme:light}header,footer,.noPrint,#notice,dialog{display:none!important}body,main{display:block;background:white;color:#15232e}section{padding:0;border:0}.receipt{border:none;border-radius:0;box-shadow:none;max-width:none;print-color-adjust:exact}}
 :focus-visible{outline:3px solid #00d4f5;outline-offset:4px}
+body:not(.adminPortal) header{padding-inline:max(20px,calc((100% - 1216px)/2));gap:12px}
+body:not(.adminPortal) #nav{color:#b9c7d7;gap:clamp(12px,1.45vw,21px)}
+body:not(.adminPortal) #nav a{font-weight:650}
+body:not(.adminPortal) #nav a.active{box-shadow:none}
+.tools .list,.tools .list:hover,#menu{border:none;background:none;color:var(--signal);padding:0;font-size:24px}
+body:not(.adminPortal) .tools>a{display:grid;place-items:center;min-width:28px;min-height:40px}
+@media(min-width:1161px){body:not(.adminPortal) #nav{display:flex;order:0;width:auto}body:not(.adminPortal) #menu{display:none}body:not(.adminPortal) header{flex-wrap:nowrap}}
+@media(min-width:1161px) and (max-width:1230px){body:not(.adminPortal) #nav{gap:12px;font-size:11px}.tools{gap:8px}}
+@media(max-width:1160px){body:not(.adminPortal) #nav.open{max-height:65vh;overflow:auto}}
+@media(max-width:560px){body:not(.adminPortal) header{padding-inline:10px;gap:0}body:not(.adminPortal) header .mark{width:min(150px,calc(100vw - 202px))}.tools{gap:1px}body:not(.adminPortal) .tools>a{min-width:32px}}
+
 article{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a>
-<nav id="nav"></nav><div class="tools">
-<a href="#search" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="8"/><path d="m16 16 7 7"/></svg></a>
-<a href="#orders" id="account">Sign in</a>
-<a href="#sell" class="list" aria-label="List a vehicle, part or service"><svg aria-hidden="true" class="lucide lucide-plus"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="M12 5v14" /> </svg>List a vehicle</a>
-<button id="menu" aria-label="Menu">☰</button></div></header>
+<nav id="nav" aria-label="Main navigation"></nav><div class="tools">
+<a href="#search" aria-label="Search">ICON_search</a>
+<a href="#orders" id="account" aria-label="Account and orders">ICON_user</a><a href="#collection" aria-label="My lists">ICON_heart</a>
+<a href="#sell" class="list" aria-label="List a vehicle or service">+</a>
+<button id="menu" aria-label="Toggle navigation" aria-controls="nav" aria-expanded="false">ICON_menu</button></div></header>
 <main id="main"></main>
 <a class="accent noPrint" href="/privacy">Privacy and marketplace terms</a><footer id="contact" class="market-footer"><div class="footer-grid">
 <div class="footer-brand"><a href="/"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a><p>Your all-in-one automotive marketplace for buying, hiring, importing, repairing and upgrading vehicles in Kenya.</p></div>
@@ -210,24 +241,15 @@ const demo=x=>x.demo?'Sample · ':''
 const heading=t=>'<h2>'+t+'</h2>'
 const intro='<p class="sub">Requests are subject to confirmation. Confirm availability and payment directly with your provider.</p>'
 const tabs=()=>'<div class="tabs">'+categories.map((n,i)=>link(i,n,route==i?'active':'')).join('')+link('help','Emergency calls','accent')+'</div>'
-let slide=0
+
 const vehicleName=x=>x.name.replace(/^(?:19|20)\d{2} +/,'')
 const makes=x=>x.make||(vehicleName(x).startsWith('Range Rover')?'Range Rover':vehicleName(x).startsWith('Aston Martin')?'Aston Martin':vehicleName(x).split(' ')[0])
 const model=x=>x.model||vehicleName(x).slice(makes(x).length).trim()
-const vehicles=()=>db.items.filter(x=>x.g<2)
+const vehicles=()=>db.items.filter(x=>x.g<2&&!x.pending&&!(x.g===0&&db.busy.some(b=>b.item===x.id)))
 const options=(values,first)=>'<option value="">'+first+'</option>'+[...new Set(values.filter(Boolean))].sort().map(v=>'<option>'+e(v)+'</option>').join('')
 
 const gallery={'Range Rover Sport':'rover','Toyota Land Cruiser Prado':'prado','Ford Mustang':'mustang','Chevrolet Camaro':'camaro','BMW M4':'m4','Mercedes-Benz E-Class':'benz'}
-function cover(){
 
- return `<div class="showcase ${slide===1?'night':slide===2?'garage':'road'}">
- ${slide===1?'<video muted loop playsinline preload="none" aria-hidden="true" poster="/hero.png" src="/hero.mp4"></video><button id="motion" aria-label="Play vehicle lights">▶</button>':''}
- <div class="pitch"><div class="eyebrow">Automotive services in Kenya</div>
- <h1>${slide===2?'Parts, imports<br>and workshop care':slide?'Care for your car<br>or your fleet':'Every auto service.<br><span>One destination.</span>'}</h1>
- <p>${slide===2?'Source spare parts, request an import quote or find a workshop for your next service.':slide?'Book a mobile mechanic, arrange towing or manage fleet tracking and service records.':'Buy, sell or hire a car, source spare parts and book a mechanic or roadside recovery.'}</p>
- <div class="actions">${slide===2?link(3,'Spare parts <svg aria-hidden="true" class="lucide lucide-arrow-right"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="m12 5 7 7-7 7" /> </svg>','see'):slide?link(5,'Mobile services <svg aria-hidden="true" class="lucide lucide-arrow-right"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="m12 5 7 7-7 7" /> </svg>','see'):btn('directory','','Explore services <svg aria-hidden="true" class="lucide lucide-arrow-right"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="m12 5 7 7-7 7" /> </svg>','see')}${slide===2?link(2,'Import a vehicle'):slide?link(8,'Fleet management'):link(6,'<svg aria-hidden="true" class="lucide lucide-truck"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />   <path d="M15 18H9" />   <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />   <circle cx="17" cy="18" r="2" />   <circle cx="7" cy="18" r="2" /> </svg>Roadside help')}</div></div>
- <div class="controls"><button class="arrow" data-step="back" aria-label="Previous slide" data-act="slide"><svg aria-hidden="true" class="lucide lucide-arrow-left"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="m12 19-7-7 7-7" />   <path d="M19 12H5" /> </svg></button><button class="arrow" aria-label="Next slide" data-act="slide"><svg aria-hidden="true" class="lucide lucide-arrow-right"   xmlns="http://www.w3.org/2000/svg"   width="24"   height="24"   viewBox="0 0 24 24"   fill="none"   stroke="currentColor"   stroke-width="2"   stroke-linecap="round"   stroke-linejoin="round" >   <path d="M5 12h14" />   <path d="m12 5 7 7-7 7" /> </svg></button><span aria-live="polite">0${slide+1} / 03</span>${[0,1,2].map(i=>'<b class="'+(i===slide?'on':'')+'"></b>').join('')}</div></div>`
-}
 function finder(){
  const years=vehicles().map(x=>x.year||x.info.match(/\b(?:19|20)\d{2}\b/)?.[0])
  return `<form id="finder"><div class="filters">
@@ -259,13 +281,26 @@ function bindSearch(){
  }
 }
 let preferred='',area=''
-const home=()=>`<div class="benz"><h1>Every auto<br>service.<br>One <br>destination.</h1><div class="actions"><a class="btn" href="/services">Explore services →</a><a class="btn rescue" href="#6">Roadside help</a></div></div>
-<form id="locate"><label>Service<select required name="service"><option value="">Select a service</option>${categories.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')}</select></label><label>Location<input name="area" list="cities" placeholder="All Kenya"><datalist id="cities">${options(db.items.map(x=>x.city),'')}</datalist></label><label>Preferred date<input name="when" min="${today()}" type="date"></label><button class="btn">Find services →</button></form>
+function home(){
+ const live=db.items.filter(x=>!x.pending&&x.stock!==0&&!(x.g===0&&db.busy.some(b=>b.item===x.id)))
+ const shortcuts=[[0,'ICON_car'],[1,'ICON_key'],[3,'ICON_package'],[4,'ICON_wrench'],[6,'ICON_truck']]
+ const listings=live.slice(0,6)
+ return `<section class="marketHub">
+ <div class="row"><div><div class="eyebrow"><a href="/">Home</a> / Marketplace</div><h1>Marketplace</h1></div>
+ <div class="actions">${link('orders',db.guest?'Sign in':'Orders','btn outline')}${link('sell','+ List a vehicle','btn')}</div></div>
+ <form id="discover"><label>ICON_search<input aria-label="Search marketplace" type="search" name="term" placeholder="Search listings" maxlength="120"></label><button class="btn">Search</button></form>
+ <div class="marketCategories">${shortcuts.map(([g,symbol])=>link(g,symbol+'<span>'+categories[g]+'</span>')).join('')}<a href="/importation">ICON_globe<span>Importation</span></a></div>
+ <div class="row"><h2>Marketplace listings</h2>${link('search','View all →','accent')}</div>
+ <div class="grid marketListings">${!ready?'<p role="status">Loading listings…</p>':listings.length?listings.map(card).join(''):'<p class="wide">No listings are available yet. <a class="accent" href="/contact">Tell us what you need</a></p>'}</div>
+ <details id="featured"><summary>Filter vehicles by make, year or budget</summary>${finder()}<h3 id="foundTitle">Vehicles</h3><div class="grid" id="found">${featured().map(card).join('')||'<p>No vehicles available.</p>'}</div></details>
+ </section>
+ <div class="marketServices"><div class="row"><a href="/services" class="accent">Explore services →</a><a href="#help" class="accent">Roadside help →</a></div>
+<form id="locate"><label>Service<select required name="service"><option value="">Select a service</option>${categories.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')}</select></label><label>Location<input name="area" list="cities" placeholder="All Kenya"><datalist id="cities">${options(db.items.map(x=>x.city),'')}</datalist></label><label>Preferred date<input name="when" min="${today()}" type="date"></label><button class="btn">Find services →</button></form></div>
 <section id="directory"><h2>Our services</h2><p class="sub">Find a mechanic, order parts or get roadside support in Kenya.</p><div class="serviceGrid">${[[4,'Mechanics','Diagnostics, servicing and repairs.','Find a mechanic'],[5,'Mobile services','Tinting, PPF, repairs and accessories at your location.','Request service'],[3,'Spare parts','Source parts locally or request an import quote.','Browse parts'],[6,'Towing','Arrange a flatbed or breakdown recovery.','Find towing']].map(([id,title,desc,cta],i)=>`<article><div class="servicePic" style="background-position:${i%2*100}% ${i>1?100:0}%"></div><h3>${title}</h3><p class="sub">${desc}</p>${link(id,cta+' →','btn')}</article>`).join('')}</div></section>
 <div class="owned">${garageLinks()}</div>
-<section id="featured"><div class="row"><h2 id="foundTitle">Featured vehicles</h2>${link(0,'All vehicles →','accent')}</div>
-<details><summary>Filter vehicles by make, year or budget</summary>${finder()}</details>
-<div class="grid" id="found">${featured().map(card).join('')}</div></section>`
+`
+}
+
 const selected=(id,kind)=>db.collection?.some(v=>v.listing===id&&v.kind===kind)
 function toolsFor(x){
  if(x.pending)return ''
@@ -306,7 +341,7 @@ $('#matchCount').textContent=list.length+' matching listings'
 $('#results').innerHTML=list.slice(0,displayLimit).map(card).join('')||'<p>No matches. Try a different city or budget, or <a href="/contact">request help finding an item</a>.</p>'
 $('#more').hidden=list.length<=displayLimit
 }
-let pauseMotion=matchMedia('(prefers-reduced-motion: reduce)').matches||navigator.connection?.saveData
+
 const garageTools=[
  ['Fleet Management','Register vehicles, review costs and plan maintenance.','M2 17V11L5 5H17L20 11V17H2ZM3 11H19M5 14H7M15 14H17M5 17V20M17 17V20'],
  ['Vehicle Tracking','Request GPS installation and fleet tracking services.','M20 10C20 16 12 22 12 22S4 16 4 10A8 8 0 1 1 20 10ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10'],
@@ -349,21 +384,6 @@ function serviceForm(id){
  <button class="btn wide">Save service record</button></form>`)
 }
 
-
-function setupMotion(){
- const v=$('.showcase video'),button=$('#motion')
- function sync(){
-  button.textContent=v.paused?'▶':'Ⅱ'
-  button.setAttribute('aria-label',(v.paused?'Play':'Pause')+' vehicle lights')
- }
- v.onplay=v.onpause=sync
- button.onclick=()=>{
-  pauseMotion=!v.paused
-  if(pauseMotion)v.pause()
-  else v.play().catch(sync)
- }
- if(!pauseMotion)v.play().catch(sync)
-}
 function broadcastAuth(){
  try{localStorage.setItem((adminPortal?'md-admin-auth':'md-auth'),String(Date.now()))}catch{}
 }
@@ -436,9 +456,9 @@ if(adminPortal){
  }
 }
 if(!adminPortal){
-$('#account').textContent=ready&&!db.guest?'Orders':'Sign in'
-$('#nav').className=''
-$('#nav').innerHTML='<a href="/">Home</a>'+[['home','Marketplace'],[0,'Cars for sale'],[1,'Car hire'],[3,'Spare parts']].map(([id,t])=>link(id,t,id==route?'active':'')).join('')+'<details><summary>Services</summary><div>'+[2,4,5,6,7,8,9,10].map(i=>link(i,categories[i],i==route?'active':'')).join('')+link('help','Emergency')+'</div></details><a href="/contact">Contact us</a>'
+$('#account').title=ready&&!db.guest?'Orders':'Sign in'
+$('#nav').className='';$('#menu').setAttribute?.('aria-expanded','false')
+$('#nav').innerHTML=/*MARKET_NAV*/
 
 if(ready&&!db.guest)$('#nav').innerHTML+=btn('logout','','Sign out','')
 }
@@ -585,6 +605,7 @@ async function preparePhoto(file){
 }
 document.onsubmit=async ev=>{ev.preventDefault();const f=ev.target,b=Object.fromEntries(new FormData(f))
 if(f.classList.contains('access'))return authenticate(f,b)
+if(f.id==='discover'){location.hash='search?'+new URLSearchParams({q:b.term.trim()});return}
 if(f.id==='locate'){area=b.area.trim();preferred=b.when;location.hash=b.service;return}
 if(f.dataset.action==='order')b.version=db.items.find(x=>x.id===f.dataset.id)?.version||''
 if(f.dataset.action==='driverCheck')return send({...b,action:'admin',command:'driverCheck',enable:true,id:f.dataset.id})
@@ -617,9 +638,7 @@ if(['login','signup','forgot'].includes(act)){
  f.outerHTML=loginPanel(act,f.elements.email.value)
  return
 }
-if(act==='directory')return $('#directory').scrollIntoView()
-if(act==='slide'){slide=(slide+(el.dataset.step==='back'?2:1))%3;$('#slides').innerHTML=cover();if(slide===1)setupMotion();return}
-if(act==='details'){const x=db.items.find(x=>x.id===id);return popup(e(x.name),'<p class="sub">'+e(x.info)+'</p><h3>'+cash(x.price)+'</h3><p class="sub">Sample listing · for demonstration only</p>'+link(0,'Browse vehicles','btn'))}
+
 if(act==='vehicle')return vehicleForm()
 if(act==='service')return serviceForm(id)
 if(act==='print'){
@@ -637,7 +656,15 @@ return popup(pay?'Record '+cash(o.total):'Send a quote',`<form class="form" data
 }
 if(confirm(el.textContent+'?'))send({action:act,id})
 }
-$('#menu').onclick=()=>$('#nav').classList.toggle('open')
+$('#menu').onclick=()=>{
+ const open=$('#nav').classList.toggle('open')
+ $('#menu').setAttribute('aria-expanded',String(open))
+}
+document.addEventListener?.('keydown',ev=>{
+ if(ev.key==='Escape'&&$('#nav').classList.contains('open')){
+  $('#menu').click();$('#menu').focus()
+ }
+})
 $('.close').onclick=()=>modal.close()
 $('#notice').onclick=()=>$('#notice').textContent=''
 onhashchange=()=>{modal.close();render();scrollTo(0,0)}
@@ -645,5 +672,4 @@ window.addEventListener('storage',ev=>{if(ev.key===(adminPortal?'md-admin-auth':
 window.addEventListener('pageshow',ev=>{if(ev.persisted)location.reload()})
 render();api().then(render).catch(report)
 </script></body></html>
-
 

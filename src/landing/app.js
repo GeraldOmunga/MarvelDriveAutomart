@@ -1,4 +1,4 @@
-import {images,services,categories,parts,advantages,team,reviews,money,nav,pagePaths,resolveLandingPage} from './catalog.js';
+import {images,services,categories,parts,advantages,team,reviews,money,navigation,pagePaths,resolveLandingPage} from './catalog.js';
 import {icon} from './icons.js';
 const $=s=>document.querySelector(s);
 const officeAddress='Suite 808, Applewood Adams, Ngong Road, Nairobi, Kenya';
@@ -22,7 +22,7 @@ const tile=(name,symbol,href)=>`<a class="tile" href="${href}"><span class="icon
 let storedFavorites=[];try{const saved=JSON.parse(localStorage.getItem('marvel-favorites')||'[]');if(Array.isArray(saved))storedFavorites=saved}catch{}
 const favoriteIds=new Set(storedFavorites);
 
-$('#header').innerHTML=`<div class="nav-wrap"><a class="logo" href="/" aria-label="MarvelDrive Automart"><img src="/landing-logo.webp" fetchpriority="high" alt="MarvelDrive Automart"></a><nav aria-label="Main navigation">${nav.map(([n,id])=>`<a href="${pathFor(id)}" ${activePage===id?'class="active" aria-current="page"':''}>${n}</a>`).join('')}</nav><div class="nav-actions"><button data-panel="search" aria-label="Search">${icon('search',19)}</button><a href="/marketplace#orders" aria-label="My account">${icon('user',19)}</a><button data-panel="favorites" aria-label="Saved vehicles">${icon('cart',20)}</button><a class="sell-link" href="/marketplace#sell" aria-label="List a vehicle or service">+</a><button id="menu" aria-label="Toggle navigation" aria-expanded="false">${icon('menu',24)}</button></div></div>`;
+$('#header').innerHTML=`<div class="nav-wrap"><a class="logo" href="/" aria-label="MarvelDrive Automart"><img src="/landing-logo.webp" fetchpriority="high" alt="MarvelDrive Automart"></a><nav aria-label="Main navigation">${navigation(activePage)}</nav><div class="nav-actions"><button data-panel="search" aria-label="Search">${icon('search',19)}</button><a href="/marketplace#orders" aria-label="My account">${icon('user',19)}</a><button data-panel="favorites" aria-label="Saved vehicles">${icon('heart',20)}</button><a class="sell-link" href="/marketplace#sell" aria-label="List a vehicle or service">+</a><button id="menu" aria-label="Toggle navigation" aria-expanded="false">${icon('menu',24)}</button></div></div>`;
 const sections={
 privacy:`<section id="privacy" class="section"><div class="container">${head('MARVELDRIVE AUTOMART','PRIVACY AND MARKETPLACE TERMS')}
 <h2>How your information is used</h2><p>We store account details, requests and transaction records to manage your account, respond to enquiries and administer orders. When you submit an order, your provider can see your name, phone and notes. Approved listing details and photos are public. Keep personal information out of public descriptions and images.</p>
