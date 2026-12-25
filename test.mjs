@@ -45,10 +45,11 @@ for(const r of ['home','8','9','10','sell']){
  location.hash='#'+r;render()
  arguments[6](r,main.innerHTML)
 }`)
+await call('seller',{action:'list',g:0,price:1200,contact:'test',name:'BMW M4',city:'Nairobi',info:'test'})
 run(doc,{origin:'https://test'},()=>({matches:true}),null,{},await call('owner'),(r,h)=>{
 if(r==='home'||r==='sell')for(const n of ['Fleet Management','Service Records','Vehicle Tracking'])assert(h.includes(n))
 if(r==='home'){
- assert(h.includes('Explore services')&&h.includes('Roadside help')&&h.includes('/m4.webp'))
+ assert(h.includes('Explore services')&&h.includes('Roadside help')&&h.includes('BMW M4'))
  doc.querySelector('#featured').scrollIntoView=()=>{}
  doc.querySelector('#limit').value='100'
  doc.querySelector('#make').value='BMW'
@@ -57,7 +58,7 @@ if(r==='home'){
  assert(nodes['#found'].innerHTML.includes('BMW M4')&&!nodes['#found'].innerHTML.includes('Range Rover'))
  assert(h.includes('Find services')&&h.includes('Our services'))
 }
-if(r==='9')assert(nodes['#results'].innerHTML.includes('GPS tracker installation'))
+if(r==='9')assert(nodes['#results'].innerHTML.includes('Test'))
 if(r==='8'||r==='10')assert(h.includes('KAA123A'))
 })
 const contacts=html.split('<footer id="contact"')[1].split('</footer>')[0]

@@ -95,3 +95,10 @@ html{scroll-padding-top:0}.hero-content{max-width:1280px}.hero-overlay{backgroun
  .hero-buttons .btn svg{display:none}
  #header .nav-actions>*{min-width:32px}
 }
+:focus-visible{outline:3px solid var(--signal);outline-offset:4px}
+.vehicle-card,.result,.contact-form{overflow-wrap:anywhere;min-width:0}
+.favorite[aria-pressed=true]{background:var(--signal);color:var(--background)}
+#privacy .container{max-width:760px}
+#privacy h2{font-size:1.4rem;margin-top:2rem}
+#privacy a,.contact-form small a{color:var(--signal);text-decoration:underline}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

@@ -128,14 +128,13 @@ test('real marketplace orders notify the correct accounts only after successful 
  await call('seller',{action:'payment',id,ref:'test'})
  assert.equal(emails.length,before+2)
  assert(emails.slice(-2).every(m=>m.text.includes('/contract')&&m.text.includes('/paid')&&m.text.includes('Invoice:')))
- assert.match(emails.at(-1).text,/not independently verified a transfer/)
+ assert.match(emails.at(-1).text,/Check your receipt/)
  assert.deepEqual(events.map(e=>e.action),['order','accept','payment'])
 
  // Public illustrative inventory is not a real third-party order.
  before=emails.length
- const demo=(await call('buyer',{action:'order',id:'demo0',notes:'test',phone:'test',customer:'Buyer'})).orders[0]
+ await call('buyer',{action:'order',id:'demo0',notes:'test',phone:'test',customer:'Buyer'},400)
  assert.equal(emails.length,before)
- assert(demo.item.demo)
 
  // Quote and cancellation notifications are sent to the affected account.
  const quoteItem=(await call('seller',{...listing,g:2,name:'Import service',price:0})).items[0]

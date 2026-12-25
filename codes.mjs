@@ -96,7 +96,7 @@ export async function notifyMarketplaceOrder(db,event){
   accept:'Booking / order confirmed',
   agree:'Booking / order confirmed',
   cancel:'Marketplace order cancelled',
-  payment:'Payment marked as received by seller'
+  payment:'Payment recorded'
  }
  if(!headings[action]||!targets.length)return false
  const docs=['accept','agree','payment'].includes(action)
@@ -107,7 +107,7 @@ export async function notifyMarketplaceOrder(db,event){
  const text=message+(docs?'\n'+(event.deposit?'Reservation deposit':'Total')+': KSh '+Number(event.total).toLocaleString('en-KE')+
  '\n\nSign in with this email address to view or print your documents. Create an account with this address if needed.\nInvoice: '+url+
  (event.hire?'\nHire contract: '+url+'/contract':'')+
- (action==='payment'?'\nPayment receipt: '+url+'/paid\n\nThe seller recorded this payment. MarvelDrive has not independently verified a transfer.':'')
+ (action==='payment'?'\nPayment receipt: '+url+'/paid\n\nCheck your receipt and contact support if you do not recognise this payment.':'')
  :'\n\nOrders: '+base+'orders')
  const recipients=[...new Set(targets.filter(uid=>!event.recipient||uid===event.recipient).map(uid=>uid==='guest'?event.guestEmail:db.prepare('SELECT email FROM users WHERE id=?').get(uid)?.email).filter(Boolean))]
  if(!recipients.length)return false

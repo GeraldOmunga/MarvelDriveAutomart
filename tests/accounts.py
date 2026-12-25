@@ -35,7 +35,7 @@ try:
   listing.get_by_text('Car for hire').click()
   for key,value in dict(make='Toyota',model='Prado',year='2023',contact=email,city='Nairobi',price='900000',info='Photo upload test').items():
    listing.locator('[name='+key+']').fill(value)
-  for key,value in dict(gear='Automatic',fuel='Diesel',hire='Self-drive').items():
+  for key,value in dict(condition='Locally used',gear='Automatic',fuel='Diesel',hire='Self-drive').items():
    listing.locator('[name='+key+']').select_option(label=value)
   p.click('#nextListing')
   photo=listing.locator('[name=photo]')
@@ -47,27 +47,27 @@ try:
   listing.locator('[name=video]').fill('https://youtu.be/abcdefghijk')
   p.click('#nextListing')
   p.click('#nextListing')
-  p.wait_for_selector('text=Listing published')
+  p.wait_for_selector('text=Submitted for review')
   p.wait_for_function("""()=>document.querySelector('img[src^="/photo/"]')?.naturalWidth>0""")
   guest=browser.new_page()
   guest.set_default_timeout(5000)
   guest.goto(p.locator('a[href^="#listing/"]').first.evaluate('a=>a.href'))
-  guest.wait_for_selector('.singleListing article')
-  assert 'Toyota Prado' in guest.inner_text('main') and email not in guest.inner_text('main')
-  assert guest.locator('.singleListing a[target="_blank"]').get_attribute('href')=='https://youtu.be/abcdefghijk'
-  guest.click('[aria-label="Photo 2"]')
-  guest.wait_for_function("()=>document.querySelector('.studio').src.endsWith('/1')&&document.querySelector('.studio').naturalWidth>0")
+  guest.wait_for_selector('text=Listing unavailable')
+  assert email not in guest.inner_text('main')
+  assert p.locator('main article a[target="_blank"]').first.get_attribute('href')=='https://youtu.be/abcdefghijk'
+  p.click('[aria-label="Photo 2"]')
+  p.wait_for_function("()=>document.querySelector('.studio').src.endsWith('/1')&&document.querySelector('.studio').naturalWidth>0")
   guest.close()
   for title in ['Car for sale','Spare parts','Repairs','Upgrades','Other products','Importation','Other services']:
    listing.get_by_text(title,exact=True).click()
    assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
    for control in listing.locator('select').all():
     control.select_option(index=1)
-   for key,value in dict(name='Test '+title,make='Toyota',model='Corolla',year='2022',contact=email,city='Nairobi',price='10000',info='Original equipment').items():
+   for key,value in dict(stock='5',name='Test '+title,make='Toyota',model='Corolla',year='2022',contact=email,city='Nairobi',price='10000',info='Original equipment').items():
     field=listing.locator('[name='+key+']')
     if field.count():field.fill(value)
    p.click('#nextListing')
-   if title=='Spare parts':
+   if title in ['Spare parts','Car for sale']:
     photo.set_input_files(['src/showroom.png','src/prado.webp'])
     p.wait_for_selector('text=2 / 20 photos ready')
    p.click('#nextListing')

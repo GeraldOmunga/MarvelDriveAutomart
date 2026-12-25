@@ -60,6 +60,8 @@ function pickType(f,g){
  ${car?'':field(service?'Service title':part?'Part name':'Product name','name','maxlength="65"')}
  ${compatible}
  ${car?choose('Transmission','gear','Automatic|Manual|CVT|Other')+choose('Fuel','fuel','Petrol|Diesel|Hybrid|Electric|Plug-in hybrid|Other')+(g===1?choose('Hire option','hire','Self-drive|With driver|Either'):'<label>Mileage (km)<input name="km" type="number" min="0" max="9999999"></label>'):''}
+ ${car?choose('Condition','condition','New|Locally used|Foreign used'):''}
+ ${part||product?field('Units in stock','stock','type="number" min="1" max="1000000"'):''}
  ${part||product?choose('Condition','condition','New|Used|Refurbished'):''}
  ${part?'<label>Part number<input name="sku" maxlength="40"></label>':''}
  ${field((g===1?'Daily rate':service?'Service fee':car?'Sale price':'Unit price')+' (KSh)','price','type="number" min="'+(service?0:1)+'" max="1000000000"')}
@@ -73,7 +75,7 @@ function pickType(f,g){
  <small role="status" id="photoStatus">JPEG, PNG or WebP. Select a thumbnail to set the cover.</small>
  <div class="photoStrip" id="thumbs"></div>
  <label>YouTube review (optional)<input name="video" type="url" maxlength="500" placeholder="https://youtu.be/…"></label></div>
- <div class="stage"><p>Check the buyer preview below before publishing.</p></div>
+ <div class="stage"><p>Check the buyer preview below before submitting.</p></div>
  <div class="row"><button class="btn outline" type="button" onclick="listingStep(this.form,this.form.stepIndex-1)">Back</button><button id="nextListing" class="btn">Continue →</button></div>
  <div id="buyer"><small class="accent">BUYER PREVIEW</small><img alt="Cover photo" hidden><div class="previewText"></div><div class="photoStrip" id="previewGallery"></div></div>`
  }
@@ -86,7 +88,7 @@ function listingStep(f,i){
  f.querySelectorAll('.stage').forEach((el,n)=>el.hidden=n+1!==i)
  $('#progress').textContent='STEP '+(i+1)+' OF 4'
  $('#stepTitle').textContent=['What are you listing?',categories[f.dataset.type],'Photos & video','Review your listing'][i]
- $('#nextListing').textContent=i===3?'Publish listing':'Continue →'
+ $('#nextListing').textContent=i===3?'Submit for review':'Continue →'
  updateListing(f)
  $('.editor').scrollIntoView({block:'start'})
 }
@@ -94,7 +96,7 @@ function listingData(f){
  const v=Object.fromEntries(new FormData(f)),g=Number(v.g)
  const vehicle=[v.year,v.make,v.model].filter(Boolean).join(' ').trim()
  const specs=[v.category,v.condition,v.sku&&'Part #'+v.sku,g===3&&vehicle&&'Fits '+vehicle,v.gear,v.fuel,v.km&&v.km+' km',v.hire,v.info].filter(Boolean)
- return {action:'list',g,name:g<2?vehicle:v.name,city:v.city,price:Number(v.price),info:specs.join(' · '),contact:v.contact,video:reviewId(v.video.trim()),photo:f.images.length?f.images.map(x=>x.split(',')[1]):undefined}
+ return {action:'list',g,...(g<2?{make:v.make,model:v.model,gear:v.gear,fuel:v.fuel,year:Number(v.year),km:v.km?Number(v.km):null,condition:v.condition,category:v.category,hire:v.hire}:{}),...([3,11].includes(g)?{stock:Number(v.stock)}:{}),name:g<2?vehicle:v.name,city:v.city,price:Number(v.price),info:specs.join(' · '),contact:v.contact,video:reviewId(v.video.trim()),photo:f.images.length?f.images.map(x=>x.split(',')[1]):undefined}
 }
 function updateListing(f){
  if(!f.stepIndex)return
@@ -143,14 +145,15 @@ async function advanceListing(f){
  }
  const data=listingData(f)
  if(data.info.length>650)return report(Error('Please shorten your description.'))
+ if(f.stepIndex===2&&data.g<2&&!f.images.length){$('#photoStatus').textContent='Upload at least one vehicle photo.';return}
  if(f.stepIndex<3)return listingStep(f,f.stepIndex+1)
  const buttons=f.querySelectorAll('button')
  buttons.forEach(b=>b.disabled=true)
- $('#nextListing').textContent='Publishing…'
+ $('#nextListing').textContent='Submitting…'
  await send(data)
  if(f.isConnected){
   buttons.forEach(b=>b.disabled=false)
-  $('#nextListing').textContent='Publish listing'
+  $('#nextListing').textContent='Submit for review'
  }
 }
 const listingPaths={

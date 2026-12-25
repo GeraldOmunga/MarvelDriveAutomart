@@ -1,5 +1,5 @@
 # MarvelDriveAutomart
-Render runs Node 24. Build with npm run build and launch with npm start. This catalogue uses in-memory sample data. Account actions continue on the hosted marketplace.
+Render runs Node 24. Build with npm run build and launch with npm start. See RELEASE.md before deploying. The server uses SQLite and requires a persistent Render disk.
 ## Automotive photography (Unsplash)
 - camaro https://images.unsplash.com/photo-1492144534655-ae79c964c9d7
 - ferrari https://images.unsplash.com/photo-1503736334956-4c8f8e92946d
@@ -10,14 +10,7 @@ Render runs Node 24. Build with npm run build and launch with npm start. This ca
 
 
 ## Public homepage
-The Base44-inspired homepage is served at /; the existing authenticated
-marketplace (accounts, inventory, orders, quotes, fleet, service records)
-continues at /marketplace and /api. Legacy hash links redirect to the
-marketplace. The new homepage's displayed cars and estimates are illustrative pending verification. Customer testimonials have been confirmed by the site owner. Enquiry endpoints use the
-existing persistent SQLite disk, calculate indicative amounts server-side, and
-send notification to the existing company mailbox if email is available. They
-never initiate payment or mark any request paid. The ID/reference field is not
-transmitted or persisted. Requests are in the landing_requests table. Homepage vehicle assets reference the supplied public Base44 media URLs. The hero and team portraits are served locally; the team names and roles are provided by MarvelDrive.
+The homepage and /marketplace share approved inventory. Listings need approval of both details and every uploaded photo. The existing testimonials were confirmed by the site owner. Images for the homepage are served locally, including WebP conversions of the existing Base44 images. Contact enquiries go to landing_requests. Historic booking records remain accessible. New orders use the marketplace.
 
 ## Production email (Resend)
 Set `RESEND_API_KEY` as a secret on the MarvelDrive Render web service and
@@ -33,10 +26,7 @@ Account verification, recovery, and stored website booking/enquiry alerts
 use the same transport. Real authenticated marketplace orders notify the
 seller of a new request, the buyer of quotes,
 both parties on confirmation and recorded payment, and the other party on cancellation.
-Illustrative sample orders do not send notifications. Public booking
-requests remain pending review; they do not confirm a booking or collect
-payment. Payment status reported by a seller is not an independently
-verified transfer. Notification failures do not roll back stored requests
+Notification failures do not roll back stored requests
 or orders. Confirmation and payment emails use a persistent per-recipient queue.
 The server tries six times, then an administrator can retry from Email.
 Other alerts remain best-effort.
@@ -52,8 +42,7 @@ their sessions and hides their listings until access is restored.
 Direct bookings appear in Bookings. Confirmation creates the invoice and,
 for hire, a printable agreement for signature. Record only actual full
 payments. A customer can sign in with the booking email to see documents
-under Orders. For marketplace orders, the seller confirms and records
-payment. Email contains private sign-in links. No transfer is initiated.
+under Orders. For marketplace orders, the seller confirms orders. Only staff can record cash in Orders. Daraja is opt-in and requires separate configuration.
 Run python tests/portal.py after node build.mjs to exercise the portal with
 local test data, Chromium and Playwright.
 

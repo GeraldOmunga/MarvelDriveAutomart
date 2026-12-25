@@ -1,6 +1,8 @@
 import {administration,roles} from './administration.mjs'
 import {challenges,mailReady,notifyLandingRequest} from './codes.mjs'
 import {createLandingHandler} from './landing.mjs'
+import {safeguards} from './safeguards.mjs'
+import {daraja} from './daraja.mjs'
 import sharp from 'sharp'
 import http from 'node:http'
 import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
@@ -29,7 +31,14 @@ function limited(key,max){
 }
 const landing=createLandingHandler({db,persistent,production,notify:notifyLandingRequest,limited})
 const staff=administration(db,process.env.MARVELDRIVE_ADMIN_EMAIL)
+safeguards(db)
+const payments=daraja(db,staff.notify)
 http.createServer(async(req,res)=>{
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('X-Frame-Options','DENY')
+ res.setHeader('Referrer-Policy','strict-origin-when-cross-origin')
+ res.setHeader('Cache-Control','private, no-store')
+ if(production)res.setHeader('Strict-Transport-Security','max-age=31536000')
  const error=(status,error)=>res.writeHead(status,{'Content-Type':'application/json'}).end(JSON.stringify({error}))
  try{
  const host=req.headers.host?.split(':')[0].toLowerCase()
@@ -51,6 +60,21 @@ http.createServer(async(req,res)=>{
   res.setHeader('X-Robots-Tag','noindex')
  }
  if(path==='/health')return res.writeHead(200).end('ok')
+ if(path.startsWith('/api/daraja/')){
+  if(!payments.enabled||req.method!=='POST')return error(404,'Unavailable')
+  const chunks=[]
+  let size=0
+  for await(const chunk of req){
+   if((size+=chunk.length)>16384)return error(413,'Too large')
+   chunks.push(chunk)
+  }
+  try{
+   const event=JSON.parse(Buffer.concat(chunks)).Body.stkCallback
+   if(!event)return error(400,'Missing callback')
+   await payments.check(path.slice(12),event)
+   return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({ResultCode:0,ResultDesc:'Accepted'}))
+  }catch{return error(400,'Unable to reconcile')}
+ }
  if(await landing(req,res,path))return
  const match=(adminPortal?path.slice(6):path).match(/^\/photo\/([a-f0-9-]{36})(?:\/([0-9]|1[0-9]))?$/)
  const cookie=req.headers.cookie?.split(/; */).find(v=>v.startsWith(cookieName+'='))
@@ -60,7 +84,7 @@ http.createServer(async(req,res)=>{
  if(match){
  res.setHeader('Cache-Control','private, no-store')
 
- const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND ((active=1 AND owner NOT IN (SELECT uid FROM profiles WHERE blocked=1)) OR ?)").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1],Number(adminPortal&&!!uid))
+ const photo=db.prepare("SELECT CASE WHEN json_type(data,'$.photo')='array' THEN json_extract(data,?) WHEN ?=0 THEN json_extract(data,'$.photo') END AS image FROM listings WHERE id=? AND ((owner=? OR id IN (SELECT id FROM approved_inventory)) OR ?)").get('$.photo['+(match[2]||0)+']',Number(match[2]||0),match[1],uid||'',Number(adminPortal&&!!uid))
  if(!photo?.image)return error(404,'Missing image')
  return res.writeHead(200,{'Content-Type':'image/webp','X-Content-Type-Options':'nosniff'}).end(Buffer.from(photo.image,'base64'))
  }
@@ -147,6 +171,27 @@ http.createServer(async(req,res)=>{
  const user=staff.account(uid)
  if(!adminPortal||!user?.admin)return error(403,'Administrator access required.')
  if(!staff.act(user,b))return error(400,'Action unavailable. Check status, dates or payment reference.')
+ }else if(b.action==='payment'){
+ return error(403,'Only authorised staff can record cash receipts.')
+ }else if(['stk','reconcile'].includes(b.action)){
+ if(!uid||!payments.enabled||limited('stk:'+uid,10))return error(403,'Payment unavailable. Contact support.')
+ try{
+ if(b.action==='stk')await payments.start(b.id,uid)
+ else{
+ const t=db.prepare("SELECT s.id FROM stk s JOIN orders o ON o.id=s.invoice WHERE o.id=? AND (buyer=? OR ?) AND s.state='Pending'").get(b.id,uid,Number(adminPortal))
+ if(!t)return error(400,'No pending checkout')
+ await payments.check(t.id)
+ }
+ }catch{return error(409,'Unable to verify payment. Refresh orders and contact support before retrying.')}
+ }else if(b.action==='collect'){
+ if(!uid||typeof b.id!=='string'||!['saved','recent','compare'].includes(b.kind))return error(400,'Invalid selection')
+ if(b.remove)db.prepare('DELETE FROM collection WHERE uid=? AND listing=? AND kind=?').run(uid,b.id,b.kind)
+ else{
+ if(!db.prepare('SELECT 1 FROM approved_inventory WHERE id=?').get(b.id))return error(400,'Listing unavailable')
+ if(b.kind==='compare'&&db.prepare("SELECT count(*) n FROM collection WHERE uid=? AND kind='compare'").get(uid).n>=4)return error(400,'Compare up to four listings.')
+ db.prepare('INSERT OR REPLACE INTO collection(uid,listing,kind) VALUES(?,?,?)').run(uid,b.id,b.kind)
+ db.prepare("DELETE FROM collection WHERE rowid IN (SELECT rowid FROM collection WHERE uid=? AND kind='recent' ORDER BY rowid DESC LIMIT -1 OFFSET 12)").run(uid)
+ }
  }else if(b.action==='profile'){
  if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
  db.prepare('UPDATE profiles SET role=?,verified=0 WHERE uid=? AND role<>?').run(b.role,uid,b.role)
@@ -156,6 +201,13 @@ http.createServer(async(req,res)=>{
  headers['content-type']='application/json'
  if(uid&&b.action==='order'&&limited('order:'+uid,5))return error(429,'Please wait before submitting another order.')
  if(uid&&b.action==='list'&&limited('list:'+uid,20))return error(429,'Please wait before posting again.')
+ if(uid&&b.action==='list'&&[3,11].includes(b.g)&&!b.stock)return error(400,'Include stock quantity.')
+ if(uid&&b.action==='list'&&[0,1].includes(b.g)&&!b.photo)return error(400,'Add a vehicle photo for review.')
+ if(uid&&b.action==='order'){
+ const phone=String(b.phone||'').replace(/[ ()-]/g,'').replace(/^0/,'+254')
+ if(!/^\+254[17]\d{8}$/.test(phone))return error(400,'Enter a Kenyan mobile number beginning with 07, 01 or +254.')
+ b.phone=phone
+ }
  if(uid&&b.action==='list'&&b.photo){
  const files=Array.isArray(b.photo)?b.photo:[b.photo]
  if(!files.length||files.length>20||files.some(x=>typeof x!=='string'||x.length>580000))return error(400,'Choose up to 20 valid photos.')
@@ -179,7 +231,16 @@ http.createServer(async(req,res)=>{
  if(api&&result.ok){
  const data=await result.json()
  const account=staff.account(uid)
+ const visible=new Set(db.prepare('SELECT id FROM approved_inventory').all().map(r=>r.id))
+ data.items=data.items.filter(x=>x.mine||visible.has(x.id)).map(x=>({...x,pending:!visible.has(x.id)}))
  staff.enrich(data,account&&{...account,admin:adminPortal&&account.admin})
+ const quantities=new Map(db.prepare('SELECT * FROM remaining').all().map(r=>[r.id,r.units]))
+ for(const item of data.items)if(quantities.has(item.id))item.stock=quantities.get(item.id)
+ data.collection=uid?db.prepare('SELECT listing,kind FROM collection WHERE uid=? ORDER BY rowid DESC').all(uid):[]
+ if(data.admin)data.admin.integrations={email:mailReady,storage:persistent,payments:payments.enabled?process.env.MPESA_ENVIRONMENT:'Disabled'}
+ data.mpesa=payments.enabled
+ const latest=db.prepare('SELECT state FROM stk WHERE invoice=? ORDER BY rowid DESC LIMIT 1')
+ for(const o of [...data.orders,...(data.admin?.orders||[])])o.checkout=latest.get(o.id)?.state
  return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
  }
  res.writeHead(result.status,Object.fromEntries(result.headers))

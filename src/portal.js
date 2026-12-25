@@ -21,7 +21,7 @@ function adminAction(button,command,id,enable,index){
  const request=a.requests.find(r=>r.reference===id)
  const listing=a.listings.find(x=>x.id===id)
  const user=a.users.find(u=>u.id===id)
- const pay=command==='recordPayment'
+ const pay=command==='recordPayment'||command==='cash'
  const title=button.textContent
  const effects={
   verifyAccount:enable?'Show the verified badge on this account.':'Remove the verified badge from this account.',
@@ -31,7 +31,7 @@ function adminAction(button,command,id,enable,index){
   remove:enable?'Hide this listing from the marketplace.':'Make this listing public again.',
   confirmBooking:'Confirm availability and queue the invoice email for this customer.',
   declineBooking:'Decline this request. No invoice will be issued.',
-  recordPayment:'Record only funds received in full. This will mark the invoice paid and queue a receipt email.',
+  cash:'Confirm full cash payment against the signed receipt. This queues a receipt email.',recordPayment:'Record only funds received in full. This will mark the invoice paid and queue a receipt email.',
   resolve:enable?'Mark this enquiry as handled.':'Return this enquiry to the open queue.',
   retry:'Queue this message for another delivery attempt.'
  }
@@ -65,7 +65,7 @@ function adminFeedback(b){
   verifyAccount:['Verification removed','Account verified'],verifyPhoto:['Photo verification removed','Photo verified'],
   verifyPost:['Listing verification removed','Listing verified'],remove:['Listing restored','Listing taken down'],
   block:['Access restored','Account suspended'],confirmBooking:['','Booking confirmed · Invoice queued'],
-  declineBooking:['','Booking declined'],recordPayment:['','Payment recorded · Receipt queued'],
+  declineBooking:['','Booking declined'],cash:['','Cash recorded'],recordPayment:['','Payment recorded · Receipt queued'],
   resolve:['Enquiry reopened','Enquiry resolved'],retry:['','Email queued again']
  }
  const clicked=b&&Array.from(main.querySelectorAll('.reviewRow button[value]')).find(el=>el.value===b.id&&!el.closest('[hidden]'))
@@ -133,12 +133,12 @@ function adminView(){
   r.status==='pending_review'?control('confirmBooking',r.reference,'Confirm & invoice')+control('declineBooking',r.reference,'Decline'):
   ['confirmed','paid'].includes(r.status)?link('doc/'+r.reference,'Invoice','btn outline')+
   (r.kind==='hire'?link('doc/'+r.reference+'/contract','Hire contract','btn outline'):'')+
-  (r.status==='confirmed'?control('recordPayment',r.reference,'Record payment'):link('doc/'+r.reference+'/paid','Receipt','btn')):
+  (r.status==='confirmed'?(r.payment==='cash'?control('recordPayment',r.reference,'Record cash'):'Contact support to reconcile'):link('doc/'+r.reference+'/paid','Receipt','btn')):
   r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
  if(tab==='Billing')rows=bookings.filter(r=>['paid','confirmed'].includes(r.status)).map(requests)
  else if(tab==='Accounts')rows=a.users.map(u=>row((u.id===a.self?'Administrator':u.role)+' · '+(u.blocked?'Suspended':'Active'),u.email,u.verified?badge('account')+' Verified':'Unverified',control('verifyAccount',u.id,u.verified?'Revoke verification':'Verify account',!u.verified)+(u.id===a.self?'':control('block',u.id,u.blocked?'Restore access':'Suspend',!u.blocked))))
- else if(tab==='Listings')rows=a.listings.map(x=>row(categories[x.g]+' · '+(x.active?'Live':x.removed?'Removed':'Withdrawn'),x.name,
+ else if(tab==='Listings')rows=a.listings.map(x=>row(categories[x.g]+' · '+(x.active?(x.verified&&(!count(x)||x.photos===(1<<count(x))-1)?'Reviewed':'Pending review'):x.removed?'Removed':'Withdrawn'),x.name,
   (x.verified?'<span class="verifiedLabel">Verified listing</span>':'<span class="waiting">Awaiting verification</span>')+'<br>'+e(x.email+' · '+x.city+' · '+cash(x.price))+'<p>'+e(x.info)+'</p>'+(x.video?'<a class="accent" href="https://youtu.be/'+e(x.video)+'" target="_blank" rel="noopener">Watch review ↗</a>':'')+
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
    const ok=x.photos&(1<<i)
@@ -146,7 +146,7 @@ function adminView(){
   }).join('')+'</div>',control('verifyPost',x.id,x.verified?'Revoke post badge':'Verify post',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
  else if(tab==='Bookings')rows=bookings.map(requests)
  else if(tab==='Enquiries')rows=enquiries.map(requests)
- else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id)))
+ else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id+' · '+(x.checkout||'')),x.state==='Confirmed'?(x.checkout==='Pending'?btn('reconcile',x.id,'Check M-Pesa'):['Starting','Review'].includes(x.checkout)?'Requires reconciliation':control('cash',x.id,'Record cash')):''))
  else if(tab==='Email')rows=a.mail.map(x=>row(x.sent?'Accepted by provider':x.attempts>=6?'Delivery failed':'Queued',x.action==='payment'?'Payment & receipt':'Invoice',e(x.id+' · '+x.attempts+' attempts'),!x.sent&&x.attempts>=6?control('retry',x.key,'Retry'):''))
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
  const overview=tab==='Overview'
@@ -158,16 +158,16 @@ function adminView(){
   ['Email','Failed emails',a.mail.filter(x=>!x.sent&&x.attempts>=6).length]
  ]
  const due=bookings.filter(r=>r.status==='confirmed')
- const metricsList=[['Listings','Live listings',active.length],['Bookings','New bookings',tasks[0][2]],['Accounts','Accounts',a.users.length],['Billing','Unpaid invoices',due.length]]
+ const metricsList=[['Listings','Active submissions',active.length],['Bookings','New bookings',tasks[0][2]],['Accounts','Accounts',a.users.length],['Billing','Direct invoices due',due.length]]
  const sidebar=pages.map(name=>{
   const n=tasks.find(t=>t[0]===name)?.[2]
   return `<a href="#admin/${name}" ${tab===name?'aria-current="page"':''} title="${name}">${adminIcon(name)}<span>${name}</span>${n?'<b>'+n+'</b>':''}</a>`
  }).join('')
  const queue=tasks.filter(x=>x[2]).map(([page,title,n])=>link('admin/'+page,adminIcon(page)+'<span>'+title+'</span><b>'+n+'</b> ›')).join('')
- const overviewBody=!overview?'':`<div class="kpis">${metricsList.map(([page,title,n])=>link('admin/'+page,adminIcon(page)+'<strong>'+n+'</strong><span>'+title+'</span>')).join('')}</div>
+ const overviewBody=!overview?'':`<p class="sub">Configuration · Email ${a.integrations?.email?'configured':'off'} · M-Pesa ${e(a.integrations?.payments)} · Storage ${a.integrations?.storage?'available':'offline'}</p><div class="kpis">${metricsList.map(([page,title,n])=>link('admin/'+page,adminIcon(page)+'<strong>'+n+'</strong><span>'+title+'</span>')).join('')}</div>
  <div class="overviewGrid"><div><h3>Booking activity</h3><p>Last 7 days · Nairobi time</p>${trends(bookings)}</div>
  <div class="queue"><h3>Needs attention</h3>${queue||'<p>All caught up</p>'}</div></div>`
- const billing=tab==='Billing'?`<div class="billingTotal">Outstanding · ${due.length} invoices <strong>KSh ${due.reduce((n,r)=>n+r.amount,0).toLocaleString('en-KE')}</strong></div>`:''
+ const billing=tab==='Billing'?`<div class="billingTotal">Direct bookings outstanding · ${due.length} invoices <strong>KSh ${due.reduce((n,r)=>n+r.amount,0).toLocaleString('en-KE')}</strong></div>`:''
  main.innerHTML=`<section class="console">
  <aside id="sections" aria-label="Administration">${sidebar}</aside>
  <div class="workspace">

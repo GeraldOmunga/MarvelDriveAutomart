@@ -73,12 +73,19 @@ export function administration(db,adminEmail){
     setImmediate(flush)
    }else if(b.command==='resolve'){
     run("UPDATE landing_requests SET payload=json_set(payload,'$.status',?) WHERE reference=? AND kind='inquiry'",on?'resolved':'new',id)
+   }else if(b.command==='cash'){
+    if(typeof b.ref!=='string'||!/^[a-zA-Z0-9_-]{4,80}$/.test(b.ref))throw Error()
+    const o=one(`UPDATE orders SET state='Paid',ref=?,paid=? WHERE id=? AND buyer<>seller AND state='Confirmed' AND total>0 AND NOT EXISTS(SELECT 1 FROM stk WHERE invoice=orders.id AND state IN ('Starting','Pending','Review','Paid')) RETURNING *`,b.ref.toUpperCase(),new Date().toISOString(),id)
+    if(!o)throw Error()
+    const item=JSON.parse(o.data).item
+    queue({id,action:'payment',state:'Paid',buyer:o.buyer,seller:o.seller,item:item.name,total:o.total,hire:item.g===1})
    }else if(['confirmBooking','recordPayment','declineBooking'].includes(b.command)){
     const row=one("SELECT * FROM landing_requests WHERE kind='booking' AND reference=?",id)
     const v=JSON.parse(row.payload)
     const pay=b.command==='recordPayment',decline=b.command==='declineBooking'
     if(v.status!==(pay?'confirmed':'pending_review'))throw Error()
     if(pay){
+     if(v.payment!=='cash'||!(v.amount>0))throw Error()
      if(typeof b.ref!=='string'||!b.ref.trim()||b.ref.length>80)throw Error()
      v.ref=b.ref.trim();v.paid=new Date().toISOString();v.paymentStatus='paid'
     }

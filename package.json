@@ -3,7 +3,7 @@
   "scripts": {
     "dev": "node build.mjs && node server.mjs",
     "build": "npm ci --no-audit --no-fund && node build.mjs",
-    "test": "node build.mjs && node test.mjs && npm run test:mail",
+    "test": "node build.mjs && node test.mjs && npm run test:mail && node tests/landing.mjs && node tests/commerce.mjs",
     "start": "node server.mjs",
     "test:mail": "node --test mail.test.mjs"
   },
