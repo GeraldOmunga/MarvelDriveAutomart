@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
-import {pagePaths,resolveLandingPage} from './src/landing/catalog.js'
+import {sourcing,pagePaths,resolveLandingPage} from './src/landing/catalog.js'
 
-const fileNames=['port.webp','shipping.webp','customs.webp','parts.webp','workshop.webp','repair.webp','detail.webp','index.html','app.js','catalog.js','icons.js','styles.css']
+const fileNames=[...sourcing.map(x=>x.image.split('/').pop()),'port.webp','shipping.webp','customs.webp','parts.webp','workshop.webp','repair.webp','detail.webp','index.html','app.js','catalog.js','icons.js','styles.css']
 const files=new Map(fileNames.map(name=>['/landing/'+name,readFileSync(new URL('./src/landing/'+name,import.meta.url))]))
 // Self-host the hero artwork instead of depending on the old remote image.
 files.set('/landing/hero-bugatti.webp',Buffer.from(readFileSync(new URL('./src/landing/hero-bugatti.webp.b64',import.meta.url),'utf8').trim(),'base64'))

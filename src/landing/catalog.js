@@ -52,3 +52,26 @@ export function navigation(active){
   return `<a href="${href}" ${active===id?'class="active" aria-current="page"':''}>${label}</a>`
  }).join('')
 }
+
+// Local sourcing guides are separate from bookable stock. See PRICES.md.
+export const sourcing=[
+ ['prado',0,'2019 Toyota Land Cruiser Prado 2.7',5850000,'Petrol SUV · 2.7 L. Ask about trim, mileage and service history.'],
+ ['cx5',0,'2019 Mazda CX-5',2850000,'Five-seat SUV. Tell us your preferred engine and drivetrain.'],
+ ['harrier',0,'2019 Toyota Harrier 2.0',3800000,'Five-seat SUV · 2.0 L. Ask about trim and inspection options.'],
+ ['vitz',1,'Toyota Vitz',3500,'Self-drive within Nairobi · 5 seats. Fuel excluded.'],
+ ['noah',1,'Toyota Noah',7500,'Self-drive · 7 seats. Share your dates and pickup location.'],
+ ['rav4',1,'Toyota RAV4',8000,'Self-drive · 5 seats. Share your dates and destination.'],
+ ['pads',3,'Front brake pad set',2750,'Toyota Vitz, Probox, Platz or Yaris · SZ5143. Confirm fit by chassis code.'],
+ ['filter',3,'Spin-on oil filter',850,'Toyota 90915-10001 equivalent · MFC-112. Confirm your engine code.'],
+ ['battery',3,'NS40 starter battery',4500,'12 V · 35 Ah. Confirm terminal layout and tray size before fitting.']
+].map(([key,g,name,price,info])=>{
+ const interest=['Cars For Sale','Car Hire','','Spare Parts'][g]
+ const request=interest+' · '+name
+ const ask=g===1?'Please confirm available dates, exact vehicle photos, deposit and daily rate.':g===3?'Please confirm fitment, photos and total price.':'Please send the available units, actual photos, mileage and final prices.'
+ const [year,make,...model]=name.split(' ')
+ return {id:'source-'+key,g,name,price,city:'Nairobi',info,sourcing:true,
+  ...(g===0?{year:Number(year),make,model:model.join(' ')}:g===1?{hire:'Self-drive'}:{}),
+  image:'/landing/source-'+key+'.webp',
+  quote:'/contact?'+new URLSearchParams({interest,subject:request}).toString(),
+  whatsapp:'https://wa.me/254717446017?text='+encodeURIComponent('Hello MarvelDrive, I am interested in '+request+'. '+ask)}
+})

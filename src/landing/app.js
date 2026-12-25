@@ -1,4 +1,4 @@
-import {images,services,categories,parts,advantages,team,reviews,money,navigation,pagePaths,resolveLandingPage} from './catalog.js';
+import {sourcing,images,services,categories,parts,advantages,team,reviews,money,navigation,pagePaths,resolveLandingPage} from './catalog.js';
 import {icon} from './icons.js';
 const $=s=>document.querySelector(s);
 const officeAddress='Suite 808, Applewood Adams, Ngong Road, Nairobi, Kenya';
@@ -36,7 +36,7 @@ vehicles:`<section id="vehicles" class="section"><div class="container">${head('
 hire:`<section id="hire" class="section alternate"><div class="container">${head('CAR HIRE','HIRE A VEHICLE',btn('See All Hire Cars '+icon('arrow',16),'/marketplace#1'))}<div id="inventory-1" class="vehicle-grid" aria-live="polite">Loading listings…</div></div></section>`,
 advantages:`<section id="advantages" class="section"><div class="container">${head('OUR ADVANTAGE','WHY CHOOSE MARVELDRIVE?','',true)}<div class="four-grid">${advantages.map(([name,description,symbol])=>`<article class="advantage"><span class="icon-box">${icon(symbol,27)}</span><h3>${name}</h3><p>${description}</p></article>`).join('')}</div></div></section>`,
 import:`<section id="import" class="section alternate"><div class="container import-grid"><div>${head('IMPORT SERVICES','IMPORT YOUR DREAM CAR WITH EASE')}<p class="large-copy">We source and ship vehicles directly from the world's top automotive markets — with transparent pricing, full customs clearance, and doorstep delivery in Kenya.</p><div class="country-list">${['🇯🇵 Japan','🇬🇧 United Kingdom','🇦🇪 Dubai','🇸🇬 Singapore','🇹🇭 Thailand'].map(t=>`<span>${t}</span>`).join('')}</div><div class="check-grid">${['Vehicle Sourcing','Pre-Purchase Inspection','Shipping & Logistics','Customs Clearance','Registration Support','Doorstep Delivery'].map(t=>`<div>${icon('check',17)}${t}</div>`).join('')}</div>${btn('REQUEST IMPORT QUOTE '+icon('arrow',17),contactHref('Car Importation','a vehicle import quote'),'primary')}</div><div class="import-photo-grid">${img('port','Cars at import port','wide')}${img('shipping','Car shipping')}${img('customs','Car at customs')}</div></div></section>`,
-parts:`<section id="parts" class="section"><div class="container">${head('PARTS STORE','GENUINE PARTS & COMPONENTS','',true)}<div class="parts-grid"><div class="photo-banner">${img('parts','Spare parts macro')}<div class="photo-copy"><h3>OEM &amp; AFTERMARKET PARTS</h3><p>Check part numbers, compatibility and delivery with the supplier.</p>${btn('SHOP ALL PARTS '+icon('arrow',17),'/marketplace#3','primary')}</div></div><div class="parts-tiles">${parts.map(([n,i])=>tile(n,i,contactHref('Spare Parts',n))).join('')}</div></div></div></section>`,
+parts:`<section id="parts" class="section"><div class="container">${head('PARTS STORE','SPARE PARTS & COMPONENTS','',true)}<div class="vehicle-grid" id="inventory-3" aria-live="polite">Loading parts…</div><div class="parts-grid"><div class="photo-banner">${img('parts','Spare parts macro')}<div class="photo-copy"><h3>OEM &amp; AFTERMARKET PARTS</h3><p>Check part numbers, compatibility and delivery with the supplier.</p>${btn('SHOP ALL PARTS '+icon('arrow',17),'/marketplace#3','primary')}</div></div><div class="parts-tiles">${parts.map(([n,i])=>tile(n,i,contactHref('Spare Parts',n))).join('')}</div></div></div></section>`,
 services:`<section id="services" class="section alternate"><div class="container">${head('VEHICLE CARE','COMPLETE AUTOMOTIVE SERVICES','',true)}<div class="service-photos">${[['workshop','Workshop enquiries','Request a diagnosis and compare repair options.'],['repair','Engine & Mechanical Repairs','Full engine diagnostics, overhauls, and precision repairs.'],['detail','Premium Detailing & Coating','Ceramic coatings, paint protection, and full interior/exterior detailing.']].map(([id,n,d])=>`<article class="photo-banner ${id==='workshop'?'wide':''}">${img(id,n)}<div class="photo-copy"><h3>${n}</h3><p>${d}</p></div></article>`).join('')}</div><div class="four-grid service-grid">${services.map(s=>`<a class="service-card" href="${contactHref('Vehicle Service',s.name)}"><span class="icon-box">${icon(s.icon,22)}</span><span><strong>${s.name}</strong><small>${s.description}</small></span></a>`).join('')}</div><div class="center section-foot"><a class="btn primary" href="/marketplace#4">FIND A MECHANIC</a></div></div></section>`,
 team:`<section id="team" class="section"><div class="container">${head('OUR PEOPLE','MEET THE TEAM','',true)}<div class="four-grid">${team.map(([id,n,role])=>`<article class="team-card">${img(id,n)}<div><h3>${n}</h3><span class="eyebrow">${role}</span><div class="social"><a href="${contactHref('Other',n)}" aria-label="Contact ${n}">${icon('mail',16)}</a></div></div></article>`).join('')}</div></div></section>`,
 reviews:`<section id="reviews" class="section alternate"><div class="container">${head('REVIEWS','WHAT OUR CLIENTS SAY','',true)}<div class="review-grid">${reviews.map(([initial,n,role,message])=>`<article class="review-card"><div class="stars">★★★★★</div><blockquote>“${message}”</blockquote><div class="review-person"><span>${initial}</span><div><h4>${n}</h4><small>${role}</small></div></div></article>`).join('')}</div></div></section>`,
@@ -82,18 +82,27 @@ function message(t){const el=$('#toast');el.textContent=t;el.classList.add('visi
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let inventory=[],status='Loading listings…'
 const listingURL=x=>'/marketplace#listing/'+encodeURIComponent(x.id)
+function sourceCard(x){
+ return `<article class="vehicle-card sourcing"><div class="vehicle-image"><a href="${listingURL(x)}"><img loading="lazy" src="${x.image}" alt="${x.name}"></a>
+ <button class="favorite" data-fav="${x.id}" aria-label="Save listing" aria-pressed="${favoriteIds.has(x.id)}">${icon('heart',18)}</button></div>
+ <div class="card-content"><small>${x.g===1?'Self-drive hire':'Local sourcing'} · Nairobi</small>
+ <h3><a href="${listingURL(x)}">${x.name}</a></h3>
+ <strong>Guide price · ${money(x.price)}${x.g===1?' / day':''}</strong>
+ <p>${x.info}</p><p>We confirm the exact ${x.g===3?'part':'vehicle'}, photos and price on request.</p>
+ <div class="source-actions">${btn('WhatsApp us',x.whatsapp,'primary')}${btn('Get a quote',x.quote)}<a href="tel:+254717446017">Call MarvelDrive</a></div></div></article>`
+}
 function showInventory(){
- for(const g of [0,1]){
+ for(const g of [0,1,3]){
   const grid=$('#inventory-'+g)
   if(!grid)continue
-  const items=inventory.filter(x=>x.g===g).slice(0,page.id==='home'?3:60)
-  grid.innerHTML=items.map(x=>`<article class="vehicle-card"><div class="vehicle-image"><img loading="lazy" alt="${escapeText(x.name).replaceAll('"','&quot;')}" src="/photo/${encodeURIComponent(x.id)}"><button class="favorite" data-fav="${encodeURIComponent(x.id)}" aria-label="Save vehicle" aria-pressed="${favoriteIds.has(x.id)}">${icon('heart',18)}</button></div><div class="card-content"><small>${escapeText(x.city)}</small><h3>${escapeText(x.name)}</h3><p>${money(x.price)}${g?' / day':''}</p>${btn('View listing',listingURL(x),'primary')}</div></article>`).join('')||
-  `<div><p class="listing-note">${status||'No approved listings in this category yet.'}</p>${btn('Tell us what you need',contactHref(g?'Car Hire':'Cars For Sale'))}</div>`
+  const items=inventory.filter(x=>x.g===g).slice(0,page.id==='home'?6:60)
+  grid.innerHTML=items.map(x=>x.sourcing?sourceCard(x):`<article class="vehicle-card"><div class="vehicle-image"><img loading="lazy" alt="${escapeText(x.name).replaceAll('"','&quot;')}" src="/photo/${encodeURIComponent(x.id)}"><button class="favorite" data-fav="${encodeURIComponent(x.id)}" aria-label="Save vehicle" aria-pressed="${favoriteIds.has(x.id)}">${icon('heart',18)}</button></div><div class="card-content"><small>${escapeText(x.city)}</small><h3>${escapeText(x.name)}</h3><p>${money(x.price)}${g===1?' / day':''}</p>${btn('View listing',listingURL(x),'primary')}</div></article>`).join('')||
+  `<div><p class="listing-note">${status||'No approved listings in this category yet.'}</p>${btn('Tell us what you need',contactHref(['Cars For Sale','Car Hire','','Spare Parts'][g]))}</div>`
  }
 }
 fetch('/api/inventory').then(async response=>{
  if(!response.ok)throw Error()
- inventory=await response.json()
+ inventory=[...(await response.json()),...sourcing]
  status=''
 }).catch(()=>{status='Listings unavailable. Please try again later.'}).finally(()=>{showInventory();refreshResults()})
 function refreshResults(){
@@ -101,7 +110,7 @@ function refreshResults(){
  if(!results)return
  const field=$('#search-input')
  const matches=inventory.filter(x=>field?[x.name,x.city,x.info].join(' ').toLowerCase().includes(field.value.trim().toLowerCase()):favoriteIds.has(x.id))
- results.innerHTML=matches.map(x=>`<a class="result" href="${listingURL(x)}"><span>${escapeText(x.name)}</span><span>${x.price?money(x.price):'Request quote'}</span></a>`).join('')||status||(field?'No matching listings.':'No saved listings available.')
+ results.innerHTML=matches.map(x=>`<a class="result" href="${listingURL(x)}"><span>${escapeText(x.name)}</span><span>${x.sourcing?'Guide · ':''}${x.price?money(x.price):'Request quote'}${x.g===1?' / day':''}</span></a>`).join('')||status||(field?'No matching listings.':'No saved listings available.')
 }
 function panel(type){
  const search=type==='search'

@@ -201,7 +201,7 @@ body:not(.adminPortal) .tools>a{display:grid;place-items:center;min-width:28px;m
 
 article{overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-</style></head><body>
+.sourceItem .studio{display:block;aspect-ratio:506/333;object-fit:contain}.sourceItem .price{font-size:17px}</style></head><body>
 <div class="strip noPrint"><span>Kenya · KES</span><a href="tel:+254717446017">+254 717 446 017</a><a href="mailto:info@marveldriveautomart.com">info@marveldriveautomart.com</a><a href="#orders">My orders</a></div><header><a href="/" class="brand"><img class="mark" src="/landing-logo.webp" alt="MarvelDrive Automart"></a>
 <nav id="nav" aria-label="Main navigation"></nav><div class="tools">
 <a href="#search" aria-label="Search">ICON_search</a>
@@ -284,7 +284,7 @@ let preferred='',area=''
 function home(){
  const live=db.items.filter(x=>!x.pending&&x.stock!==0&&!(x.g===0&&db.busy.some(b=>b.item===x.id)))
  const shortcuts=[[0,'ICON_car'],[1,'ICON_key'],[3,'ICON_package'],[4,'ICON_wrench'],[6,'ICON_truck']]
- const listings=live.slice(0,6)
+ const listings=live.slice(0,12)
  return `<section class="marketHub">
  <div class="row"><div><div class="eyebrow"><a href="/">Home</a> / Marketplace</div><h1>Marketplace</h1></div>
  <div class="actions">${link('orders',db.guest?'Sign in':'Orders','btn outline')}${link('sell','+ List a vehicle','btn')}</div></div>
@@ -318,6 +318,15 @@ function collection(){
  main.innerHTML='<section>'+link('search','Browse listings','accent')+sections.join('')+'</section>'
 }
 function card(x){
+ if(x.sourcing){
+  const url='#listing/'+x.id
+  return `<article class="sourceItem"><a href="${url}"><img loading="lazy" class="studio" src="${x.image}" alt="${e(x.name)}"></a>
+  <small>${categories[x.g]} · Local sourcing · Nairobi</small><h3><a href="${url}">${e(x.name)}</a></h3>
+  <div class="price">Guide price · ${cash(x.price)}${x.g===1?' / day':''}</div>
+  <p class="sub">${e(x.info)}</p><small>MarvelDrive confirms the exact ${x.g===3?'part':'vehicle'}, photos, price and availability on request.</small>
+  <div class="actions"><a class="btn" href="${x.whatsapp}">WhatsApp us</a><a class="btn outline" href="${x.quote}">Get a quote</a></div>
+  <a class="accent" href="tel:+254717446017">Call +254 717 446 017</a></article>`
+ }
 const reviews=x.reviews||[],score=reviews.length?reviews.reduce((a,v)=>a+v.stars,0)/reviews.length:0
 const sold=x.g===0&&db.busy.some(b=>b.item===x.id)
 return `<article>${x.hasPhoto?'<div class="coverFrame"><img class="studio" alt="Listing photo" src="/photo/'+x.id+'"></div>':x.demo&&Object.hasOwn(gallery,x.name)?'<img class="studio" alt="" src="/'+gallery[x.name]+'.webp">':x.demo&&x.name==='Aston Martin Vantage'?'<img class="studio" alt="" src="/villa.webp">':x.demo&&x.g>=2&&x.g<5?pic(x.g):''}<small>${x.pending?"Pending review · ":""}${demo(x)}${categories[x.g]} · ${e(x.city)}</small><h3>${link("listing/"+x.id,e(x.name))}</h3>${x.role?'<small class="accountIdentity">'+(x.g===1?'Hirer':e(x.role))+' '+(x.accountVerified?badge('account')+' Verified account':'')+'</small>':''}${listingTools(x)}${score?'<details><summary class="accent">★ '+score.toFixed(1)+' / 5 · '+reviews.length+' reviews</summary>'+reviews.map(v=>'<p>'+v.stars+' ★ · '+e(v.review)+'</p>').join('')+'</details>':x.demo?'':'<small>No reviews yet</small>'}<p class="sub">${e(x.info)}</p><div class="price">${cash(x.price)}${x.g===1?' / day':''}</div>${x.stock!=null?'<p>'+x.stock+' in stock</p>':''}${toolsFor(x)}${x.mine?(x.g===1?btn('editHire',x.id,'Edit hire details','btn outline')+link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+btn('hide',x.id,'Withdraw listing','btn outline'):x.stock===0?'Out of stock':sold?'Reserved':btn('order',x.id,!x.price?'Request quote':x.g===11?'Order product':['Request purchase','Hire car','','Order part'][x.g]||'Request booking')}</article>`
@@ -471,6 +480,10 @@ if(route==='collection')return collection()
 if(route==='sell'){seller();return}
 if(route.startsWith('listing/')){
  const item=db.items.find(x=>x.id===route.slice(8))
+ if(item?.sourcing){
+  main.innerHTML='<section class="singleListing">'+link(item.g,'← Browse listings','accent')+card(item)+'</section>'
+  return
+ }
  if(item&&!item.pending&&!db.guest&&!adminPortal)fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'collect',kind:'recent',id:item.id})}).then(r=>r.json()).then(d=>{if(d.collection&&!db.guest)db.collection=d.collection}).catch(()=>{})
  main.innerHTML='<section class="singleListing">'+link(item?.g??'search','← Browse listings','accent')+(item?card(item)+'<div class="actions"><a class="btn outline" href="https://wa.me/254717446017?text='+encodeURIComponent('Enquiry about '+item.name+' '+item.id)+'">WhatsApp MarvelDrive</a>'+[...(item.g===0?['Test drive','Inspection','Trade-in','Financing']:[]),'Report listing'].map(label=>'<a class="btn outline" href="/contact?interest=Other&subject='+encodeURIComponent(label+' · '+item.name+' · '+item.id)+'">'+label+'</a>').join('')+'</div>':heading('Listing unavailable'))+'</section>'
  return
@@ -557,6 +570,7 @@ const data=await response.json()
 verification=response.headers.get('X-Email-Verification')==='yes'
 if(!response.ok)throw Object.assign(Error(data.error),{status:response.status})
 if(data.next)return data.next
+if(!adminPortal)data.items.push(.../*SOURCING*/)
 db=data;ready=true
 }
 function report(err){(modal.open?$('.error'):$('#notice')).textContent=err.message}
