@@ -160,12 +160,101 @@ export function views(x,href,detail=false){
  const step=(direction,label)=>`<button type="button" class="mdStep" data-step="${direction}" aria-label="${label} photo"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="${direction<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`
  return `<div class="mdGallery${x.sourcing?' catalogueMedia':''}">
  <div class="mdStage">
+ <button type="button" class="expandPhoto" aria-label="View full photo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
  <a class="mdCover" href="${detail?photos[0]:href}" ${detail?'target="_blank" rel="noopener"':''}><img draggable="false" loading="lazy" class="studio" src="${photos[0]}" alt="${attr(x.name)}"></a>
  ${photos.length>1?step(-1,'Previous')+step(1,'Next')+'<span class="mdCount" aria-live="polite">1 / '+photos.length+'</span>':''}
  </div>
  ${photos.length>1?'<div class="mdRail" '+(detail?'':'hidden')+'>'+photos.map((src,i)=>`<button type="button" aria-label="Photo ${i+1}" aria-pressed="${i===0}" data-view="${src}">${detail?'<img loading="lazy" alt="" src="'+src+'">':''}</button>`).join('')+'</div>':''}</div>`
 }
 export function selectView(){
+ function enlarge(gallery){
+  const dialog=document.createElement('dialog')
+  dialog.id='photoViewer'
+  dialog.setAttribute('aria-label','Full photo viewer')
+  dialog.innerHTML=`<div class="photoCanvas"><img alt="" draggable="false"></div>
+  <div class="photoControls"><button aria-label="Previous photo">‹</button><button aria-label="Zoom out">−</button><button aria-label="Reset zoom">100%</button><button aria-label="Zoom in">+</button><button aria-label="Next photo">›</button></div>
+  <span aria-live="polite"></span><button class="exitPhoto" aria-label="Close viewer" autofocus>×</button>`
+  const area=dialog.querySelector('.photoCanvas'),img=area.firstChild
+  const [prev,minus,reset,plus,next,exit]=dialog.querySelectorAll('button')
+  let scale=1,x=0,y=0,gesture
+  const points=new Map()
+  function draw(){
+   const fit=Math.min(area.clientWidth/img.naturalWidth,area.clientHeight/img.naturalHeight)
+   if(!Number.isFinite(fit))return
+   const limit=(value,span)=>Math.max(-span,Math.min(value,span))
+   x=limit(x,Math.max(0,(img.naturalWidth*fit*scale-area.clientWidth)/2))
+   y=limit(y,Math.max(0,(img.naturalHeight*fit*scale-area.clientHeight)/2))
+   img.style.transform='translate('+x+'px,'+y+'px) scale('+scale+')'
+   reset.textContent=Math.round(scale*100)+'%'
+   minus.disabled=scale<=1
+   plus.disabled=scale>=5
+  }
+  function zoom(value){scale=Math.max(1,Math.min(5,value));draw()}
+  function show(delta){
+   if(delta)move(gallery,delta)
+   const current=gallery.querySelector('.mdCover img')
+   img.alt=current.alt
+   img.src=current.src
+   dialog.querySelector('span').textContent=gallery.querySelector('.mdCount')?.textContent||''
+   x=y=0
+   zoom(1)
+  }
+  prev.hidden=next.hidden=!gallery.querySelector('.mdCount')
+  prev.onclick=()=>show(-1)
+  next.onclick=()=>show(1)
+  minus.onclick=()=>zoom(scale/1.5)
+  plus.onclick=()=>zoom(scale*1.5)
+  reset.onclick=()=>zoom(1)
+  exit.onclick=()=>dialog.close()
+  img.onload=draw
+  area.ondblclick=()=>zoom(scale>1?1:2)
+  const distance=()=>{
+   const [a,b]=points.values()
+   return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))
+  }
+  area.onpointerdown=e=>{
+   area.setPointerCapture(e.pointerId)
+   points.set(e.pointerId,e)
+   gesture={x,y,left:e.clientX,top:e.clientY,scale,gap:points.size===2?distance():0}
+  }
+  area.onpointermove=e=>{
+   if(!points.has(e.pointerId)||!gesture)return
+   points.set(e.pointerId,e)
+   if(points.size===2&&gesture.gap)zoom(gesture.scale*distance()/gesture.gap)
+   else if(points.size===1&&scale>1){
+    x=gesture.x+e.clientX-gesture.left
+    y=gesture.y+e.clientY-gesture.top
+    draw()
+   }
+  }
+  area.onpointerup=area.onpointercancel=e=>{
+   points.delete(e.pointerId)
+   if(gesture&&!gesture.gap&&scale===1&&e.type==='pointerup'){
+    const dx=e.clientX-gesture.left
+    if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(e.clientY-gesture.top))show(dx<0?1:-1)
+   }
+   gesture=null
+  }
+  dialog.onkeydown=e=>{
+   e.stopPropagation()
+   if(e.key==='ArrowLeft')show(-1)
+   if(e.key==='ArrowRight')show(1)
+   if(e.key==='+')plus.click()
+   if(e.key==='-')minus.click()
+  }
+  const dismiss=()=>dialog.close()
+  dialog.onclose=()=>{
+   window.removeEventListener('resize',draw)
+   window.removeEventListener('hashchange',dismiss)
+   dialog.remove()
+  }
+  document.body.append(dialog)
+  dialog.showModal()
+  window.addEventListener('resize',draw)
+  window.addEventListener('hashchange',dismiss)
+  show(0)
+ }
+
  let start
  const move=(gallery,step,chosen)=>{
   const buttons=Array.from(gallery.querySelectorAll('[data-view]'))
@@ -180,6 +269,11 @@ export function selectView(){
   if(!rail.hidden)rail.scrollLeft=button.offsetLeft-(rail.clientWidth-button.offsetWidth)/2
  }
  document.addEventListener?.('click',event=>{
+  const expand=event.target.closest('.expandPhoto,.mdCover[target]')
+  if(expand&&!event.ctrlKey&&!event.metaKey){
+   event.preventDefault()
+   return enlarge(expand.closest('.mdGallery'))
+  }
   const b=event.target.closest('[data-view],[data-step]')
   if(b)move(b.closest('.mdGallery'),Number(b.dataset.step),b.dataset.view?b:null)
  })
@@ -200,9 +294,8 @@ export function selectView(){
  document.addEventListener?.('load',event=>{
   const img=event.target
   if(img.matches?.('.mdCover img')){
-   const portrait=img.naturalHeight>img.naturalWidth
-   img.parentElement.classList.toggle('portrait',portrait)
-   img.parentElement.style.setProperty('--photo','url("'+img.src+'")')
+   const ratio=img.naturalWidth/img.naturalHeight
+   img.closest('.mdStage').style.aspectRatio=String(Math.max(0.92,Math.min(1.8,ratio<1?ratio*1.36:ratio)))
   }
  },true)
 }

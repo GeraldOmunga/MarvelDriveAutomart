@@ -2,8 +2,6 @@
 .mdStage{aspect-ratio:1.55;background:#080f17;touch-action:pan-y pinch-zoom}
 .mdCover{height:100%}
 .mdGallery .mdStage .mdCover img.studio{display:block;position:relative;width:100%;height:100%;max-height:none;object-fit:cover;margin:0;border-radius:0;aspect-ratio:auto}
-.mdGallery .mdStage .mdCover.portrait img.studio,.singleListing .mdGallery .mdStage .mdCover img.studio{object-fit:contain}
-.mdCover.portrait:before{content:"";position:absolute;inset:-24px;background:var(--photo) center/cover;filter:blur(18px) brightness(.46)}
 .mdStage .mdStep,.mdCount{position:absolute;display:grid;place-items:center;color:white;background:#07101bca;border:1px solid #ffffff40;border-radius:30px;backdrop-filter:blur(8px)}
 .mdStage .mdStep{top:50%;transform:translateY(-50%);width:38px;height:38px;padding:0;cursor:pointer;left:10px}
 .mdStage .mdStep[data-step="1"]{left:auto;right:10px}
@@ -15,8 +13,25 @@
 .mdRail button img{display:block;width:100%;height:100%;border-radius:5px;object-fit:cover}
 .galleryEffects{position:absolute;pointer-events:none}
 .mdGallery.catalogueMedia .mdStage .mdCover img.studio{
- object-fit:contain;
  filter:url("#catalogue-focus") contrast(1.025);
 }
 .catalogueMedia .mdStage{aspect-ratio:1.52}
 .mdCard:has(.catalogueMedia) .mdPrimary .btn{padding-inline:10px}
+.mdStage .expandPhoto,#photoViewer button{display:grid;place-items:center;color:white;background:#07101bba;border:1px solid #ffffff45;border-radius:50%;width:40px;height:40px;cursor:pointer;padding:0}
+.mdStage .expandPhoto{position:absolute;top:12px;left:12px;z-index:1}
+.mdCover[target]{cursor:zoom-in}
+html:has(#photoViewer[open]){overflow:hidden}
+dialog#photoViewer{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;overflow:hidden;background:#05070a;color:white}
+#photoViewer::backdrop{background:#05070a}
+#photoViewer .photoCanvas{position:absolute;inset:0;touch-action:none;overflow:hidden;cursor:grab;user-select:none}
+#photoViewer .photoCanvas:active{cursor:grabbing}
+#photoViewer img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+#photoViewer .photoControls{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:6px;padding:6px;border-radius:40px;background:#08111cdc}
+#photoViewer button{font:400 25px/1 system-ui}
+#photoViewer button[hidden]{display:none}
+#photoViewer button:disabled{opacity:.45;cursor:default}
+#photoViewer [aria-label="Reset zoom"]{width:60px;border:none;background:transparent;border-radius:12px;font-size:14px}
+#photoViewer .exitPhoto,#photoViewer span{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px}
+#photoViewer span{right:auto;left:16px;background:#07101bc9;border-radius:24px;padding:7px 14px}
+#photoViewer span:empty{display:none}
+@media(hover:hover){#photoViewer button:enabled:hover,.mdStage .expandPhoto:hover{background:#00d4ed;color:#071119}}

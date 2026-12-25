@@ -30,7 +30,6 @@ article.mdCard{padding:0;gap:0;border-radius:18px;background:linear-gradient(155
 .singleListing .mdPrimary{margin-top:0}
 .singleListing .mdGallery{padding:12px}
 .singleListing .mdStage{border-radius:12px;aspect-ratio:1.4}
-.singleListing .mdStage:has(.portrait){aspect-ratio:1.15}
 .singleListing .mdStage .mdStep{width:44px;height:44px}
 @media(min-width:900px){
  .singleListing article.mdCard.hasMedia{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
