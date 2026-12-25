@@ -47,12 +47,52 @@ export function resolveLandingPage(pathname){
 }
 
 export function navigation(active){
- return nav.map(([label,id])=>{
-  const href=id==='marketplace'?'/marketplace':pagePaths[id]
-  return `<a href="${href}" ${active===id?'class="active" aria-current="page"':''}>${label}</a>`
- }).join('')
+ const anchor=(label,id)=>`<a href="${id==='marketplace'?'/marketplace':pagePaths[id]}" ${active===id?'class="active" aria-current="page"':''}>${label}</a>`
+ const group=(title,links)=>`<div class="navCluster"><button type="button" aria-expanded="false" aria-controls="links-${title}" class="navTrigger${links.some(([,id])=>id===active)?' active':''}">${title}</button><div id="links-${title}" class="navPanel" hidden>${links.map(pair=>anchor(...pair)).join('')}</div></div>`
+ return anchor('Home','home')+anchor('Marketplace','marketplace')+
+ group('Vehicles',[['Cars for sale','vehicles'],['Car hire','hire'],['Importation','import']])+
+ group('Services',[['All services','services'],['Spare parts','parts'],['Roadside help','roadside']])+anchor('Contact','contact')
 }
 
+export function setupNav(){
+ let current,timer,hovered
+ function close(){
+  clearTimeout(timer)
+  if(!current)return
+  current.querySelector('button').setAttribute('aria-expanded','false')
+  current.querySelector('.navPanel').hidden=true
+  current=hovered=null
+ }
+ function open(group){
+  close()
+  current=group
+  group.querySelector('button').setAttribute('aria-expanded','true')
+  group.querySelector('.navPanel').hidden=false
+ }
+ document.addEventListener?.('pointerover',e=>{
+  const group=e.target.closest('.navCluster')
+  if(!group||e.pointerType!=='mouse'||getComputedStyle(group).position!=='relative')return
+  clearTimeout(timer)
+  if(current!==group){open(group);hovered=group}
+ })
+ document.addEventListener?.('pointerout',e=>{
+  if(current&&current.contains(e.target)&&!current.contains(e.relatedTarget)&&hovered)timer=setTimeout(close,140)
+ })
+ document.addEventListener?.('click',e=>{
+  const trigger=e.target.closest('.navTrigger')
+  if(!trigger)return close()
+  const group=trigger.parentElement
+  if(group===current&&!hovered)return close()
+  open(group)
+ })
+ document.addEventListener?.('focusin',e=>{if(current&&!current.contains(e.target))close()})
+ document.addEventListener?.('keydown',e=>{
+  if(current&&e.key==='Escape'){
+   const trigger=current.querySelector('button')
+   close();trigger.focus();e.stopImmediatePropagation()
+  }
+ },true)
+}
 // Local sourcing guides are separate from bookable stock. See PRICES.md.
 export const sourcing=[
 ["rav4",0,"2019 Toyota RAV4",4400000,"XA50 · Ask for available trims and mileage.",null],

@@ -1,0 +1,27 @@
+:is(#header .nav-wrap nav,body:not(.adminPortal) #nav){gap:5px}
+:is(#header .nav-wrap nav,body:not(.adminPortal) #nav) :is(a,button){
+ display:flex;align-items:center;justify-content:center;gap:9px;position:relative;
+ padding:10px 12px;min-height:40px;font-family:inherit;font-size:13px;font-weight:650;line-height:1.3;
+ background:transparent;border:0;border-radius:9px;color:#c7d2df;white-space:nowrap;cursor:pointer
+}
+:is(#header .nav-wrap nav,body:not(.adminPortal) #nav) :is(a,button):is(:hover,:focus-visible,[aria-expanded=true],.active){color:var(--signal);background:#00d4ed12}
+.navTrigger:after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+.navTrigger[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+.navCluster{position:relative}
+.navPanel[hidden]{display:none}
+.navPanel{position:absolute;top:calc(100% + 6px);left:0;width:198px;padding:6px;background:#101721;border:1px solid #283949;border-radius:14px;box-shadow:0 16px 38px #0007;z-index:10}
+.navPanel:before{content:"";position:absolute;inset:-8px 0 auto;height:9px}
+:is(#header .nav-wrap nav,body:not(.adminPortal) #nav) .navPanel a{justify-content:flex-start}
+:is(#header .nav-wrap nav,body:not(.adminPortal) #nav)>a:after{content:"";position:absolute;inset:auto 12px 2px;height:2px;background:var(--signal);border-radius:1px;transform:scaleX(0)}
+:is(#header .nav-wrap nav,body:not(.adminPortal) #nav)>a:is(.active,:hover,:focus-visible):after{transform:scaleX(1)}
+@media(prefers-reduced-motion:no-preference){
+ header nav :is(a,button),header nav :is(a,button):after{transition:color .18s,background .18s,transform .18s}
+ .navPanel{animation:navReveal .16s ease-out}
+ @keyframes navReveal{from{opacity:0;transform:translateY(-4px)}}
+}
+:is(#header.nav-open nav,body:not(.adminPortal) #nav.open) .navCluster{position:static;width:100%}
+:is(#header.nav-open nav,body:not(.adminPortal) #nav.open) .navPanel{position:static;width:100%;box-shadow:none}
+:is(#header.nav-open nav,body:not(.adminPortal) #nav.open) .navPanel:before{display:none}
+:is(#header.nav-open .nav-wrap nav,body:not(.adminPortal) #nav.open) :is(a,button){width:100%;justify-content:flex-start;min-height:44px}
+#header.nav-open .nav-wrap nav,body:not(.adminPortal) #nav.open{max-height:75dvh;overflow:auto;grid-template-columns:1fr;gap:3px}
+@media(min-width:931px) and (max-width:1110px){#header .nav-wrap nav :is(a,button){padding-inline:7px;font-size:12px}}

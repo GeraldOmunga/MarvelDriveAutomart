@@ -1,4 +1,4 @@
-import {selectView,views,recovery,sourcing,images,services,categories,parts,advantages,team,reviews,money,navigation,pagePaths,resolveLandingPage} from './catalog.js';
+import {setupNav,selectView,views,recovery,sourcing,images,services,categories,parts,advantages,team,reviews,money,navigation,pagePaths,resolveLandingPage} from './catalog.js';
 import {icon} from './icons.js';
 const $=s=>document.querySelector(s);
 const officeAddress='Suite 808, Applewood Adams, Ngong Road, Nairobi, Kenya';
@@ -100,6 +100,7 @@ function message(t){const el=$('#toast');el.textContent=t;el.classList.add('visi
 const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 let inventory=sourcing,status='Loading listings…'
 const listingURL=x=>'/marketplace#listing/'+encodeURIComponent(x.id)
+setupNav()
 selectView()
 function sourceCard(x){
  const href=listingURL(x)
