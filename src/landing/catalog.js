@@ -122,7 +122,7 @@ export function views(x,href,detail=false){
  <div class="mdStage">
  <a class="mdCover" href="${detail?photos[0]:href}" ${detail?'target="_blank" rel="noopener"':''}><img draggable="false" loading="lazy" class="studio" src="${photos[0]}" alt="${attr(x.name)}"></a>
  ${photos.length>1?step(-1,'Previous')+step(1,'Next')+'<span class="mdCount" aria-live="polite">1 / '+photos.length+'</span>':''}
- ${x.sourcing?'<span class="mdTag">AI illustration</span>':''}</div>
+ </div>
  ${photos.length>1?'<div class="mdRail" '+(detail?'':'hidden')+'>'+photos.map((src,i)=>`<button type="button" aria-label="Photo ${i+1}" aria-pressed="${i===0}" data-view="${src}">${detail?'<img loading="lazy" alt="" src="'+src+'">':''}</button>`).join('')+'</div>':''}</div>`
 }
 export function selectView(){
