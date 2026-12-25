@@ -62,6 +62,7 @@ function adminAction(button,command,id,enable,index){
 let feedbackTimer
 function adminFeedback(b){
  const messages={
+  driverCheck:['Driver check revoked','Driver verified'],
   verifyAccount:['Verification removed','Account verified'],verifyPhoto:['Photo verification removed','Photo verified'],
   verifyPost:['Listing verification removed','Listing verified'],remove:['Listing restored','Listing taken down'],
   block:['Access restored','Account suspended'],confirmBooking:['','Booking confirmed · Invoice queued'],
@@ -132,7 +133,7 @@ function adminView(){
   e([r.name||r.firstName+' '+r.lastName,r.phone,r.email,r.start,r.end,r.amount?cash(r.amount):'',r.ref,r.message||r.notes].filter(Boolean).join(' · ')),
   r.status==='pending_review'?control('confirmBooking',r.reference,'Confirm & invoice')+control('declineBooking',r.reference,'Decline'):
   ['confirmed','paid'].includes(r.status)?link('doc/'+r.reference,'Invoice','btn outline')+
-  (r.kind==='hire'?link('doc/'+r.reference+'/contract','Hire contract','btn outline'):'')+
+  (r.kind==='hire'?link('doc/'+r.reference+'/contract','Hire contract','btn outline')+driverButton(r.reference,db.orders.find(o=>o.id===r.reference)?.driver):'')+
   (r.status==='confirmed'?control('recordPayment',r.reference,'Record payment'):link('doc/'+r.reference+'/paid','Receipt','btn')):
   r.message?control('resolve',r.reference,r.status==='new'?'Resolve':'Reopen',r.status==='new'):'')
  let rows=[]
@@ -143,10 +144,10 @@ function adminView(){
   '<div class="inspect">'+Array.from({length:count(x)},(_,i)=>{
    const ok=x.photos&(1<<i)
    return `<div><a href="/admin/photo/${x.id}/${i}" target="_blank" rel="noopener"><img loading="lazy" alt="Photo ${i+1}" src="/admin/photo/${x.id}/${i}"></a>${ok?badge('photo'):''}${control('verifyPhoto',x.id,ok?'Revoke':'Verify photo',!ok,i)}</div>`
-  }).join('')+'</div>',control('verifyPost',x.id,x.verified?'Revoke post badge':'Verify post',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
+  }).join('')+'</div>',(x.g===1?link('doc/'+x.id+'/listing','Listing agreement','btn outline'):'')+control('verifyPost',x.id,x.verified?'Revoke post badge':'Verify post',!x.verified)+(x.active||x.removed?control('remove',x.id,x.removed?'Restore':'Take down',!x.removed):'')))
  else if(tab==='Bookings')rows=bookings.map(requests)
  else if(tab==='Enquiries')rows=enquiries.map(requests)
- else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id)))
+ else if(tab==='Orders')rows=a.orders.map(x=>row(x.state,x.name,e(cash(x.total)+' · '+x.id),x.g===1&&['Confirmed','Paid'].includes(x.state)?driverButton(x.id,x.driver):''))
  else if(tab==='Email')rows=a.mail.map(x=>row(x.sent?'Accepted by provider':x.attempts>=6?'Delivery failed':'Queued',x.action==='payment'?'Payment & receipt':'Invoice',e(x.id+' · '+x.attempts+' attempts'),!x.sent&&x.attempts>=6?control('retry',x.key,'Retry'):''))
  else if(tab==='Activity')rows=a.audit.map(x=>row(x.created+' UTC',x.action,e(x.actor+' · '+x.target)))
  const overview=tab==='Overview'

@@ -147,6 +147,26 @@ http.createServer(async(req,res)=>{
  const user=staff.account(uid)
  if(!adminPortal||!user?.admin)return error(403,'Administrator access required.')
  if(!staff.act(user,b))return error(400,'Action unavailable. Check status, dates or payment reference.')
+ }else if(b.action==='hireTerms'){
+ const owner=staff.account(uid)
+ if(!owner||owner.blocked)return error(403,'Sign in to manage your vehicle.')
+ const row=db.prepare("SELECT data FROM listings WHERE id=? AND owner=? AND active=1").get(String(b.id),uid)
+ const item=row&&JSON.parse(row.data)
+ if(item?.g!==1)return error(400,'Choose your active hire listing.')
+ const terms={}
+ for(const key of ['provider','plate','cover','deposit','usage','handover','cancel']){
+  if(typeof b[key]!=='string'||!b[key].trim()||b[key].length>120)return error(400,'Complete the hire details.')
+  terms[key]=b[key].trim()
+ }
+ if(typeof b.name!=='string'||!b.name.trim()||b.name.length>65||!Number.isSafeInteger(b.price)||b.price<1||b.price>1e9)return error(400,'Check model and daily rate.')
+ const changed=item.name!==b.name.trim()||item.terms?.plate!==terms.plate
+ Object.assign(item,{name:b.name.trim(),price:b.price,terms,version:randomBytes(12).toString("hex")})
+ db.exec('BEGIN IMMEDIATE')
+ try{
+  db.prepare('UPDATE listings SET data=? WHERE id=? AND owner=?').run(JSON.stringify(item),b.id,uid)
+  if(changed)db.prepare('UPDATE moderation SET verified=0,photos=0 WHERE id=?').run(b.id)
+  db.exec('COMMIT')
+ }catch(err){db.exec('ROLLBACK');throw err}
  }else if(b.action==='profile'){
  if(!uid||!roles.includes(b.role))return error(400,'Choose an account type.')
  db.prepare('UPDATE profiles SET role=?,verified=0 WHERE uid=? AND role<>?').run(b.role,uid,b.role)
@@ -180,7 +200,7 @@ http.createServer(async(req,res)=>{
  const data=await result.json()
  const account=staff.account(uid)
  staff.enrich(data,account&&{...account,admin:adminPortal&&account.admin})
- return res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify(data))
+ return res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'private, no-store'}).end(JSON.stringify(data))
  }
  res.writeHead(result.status,Object.fromEntries(result.headers))
  res.end(Buffer.from(await result.arrayBuffer()))

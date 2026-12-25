@@ -152,3 +152,14 @@ main .tabs a.active{background:#00d4f5;color:#03171e;box-shadow:0 3px 20px #00d4
  .menuOpen #sections b{display:none}
  .console .desk .btn{width:100%}
 }
+.agreement .row{gap:8px;padding:7px 0;break-inside:avoid;overflow-wrap:anywhere}
+.agreement .row b{max-width:65%;text-align:right}
+.agreement p{overflow-wrap:anywhere}
+@media print{
+ .receipt.agreement{padding:0;font:10pt/1.25 Arial,sans-serif;overflow:visible}
+ .agreement .water{position:fixed}
+ .agreement .row{padding:4px 0}
+ .agreement h2,.agreement h3{font-size:15pt;margin:8px 0}
+ .agreement p{margin:6px 0}
+ .agreement .row:nth-last-child(-n+2){padding-top:18px}
+}

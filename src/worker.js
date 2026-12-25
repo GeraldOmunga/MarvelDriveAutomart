@@ -81,6 +81,7 @@ result=await sql('UPDATE listings SET active=0 WHERE owner=? AND id=?',uid,b.id)
 const row=await sql('SELECT * FROM listings WHERE active=1 AND id=?',b.id).first()
 const item=row?JSON.parse(row.data):samples.find(x=>x.id===b.id)
 if(!item||row?.owner===uid)fail('Choose an available listing from another seller.')
+if(item.g===1&&b.version!==undefined&&b.version!==(item.version||''))fail('Hire terms changed. Refresh and review before booking.')
 delete item.photo
 const start=item.g===1||item.g>=4&&item.g!==11?date(b.start):'',end=item.g===1?date(b.end):''
 const qty=end?num((Date.parse(end)-Date.parse(start))/86400000,365):[3,11].includes(item.g)?num(b.qty,100):1
@@ -110,10 +111,16 @@ if(!result.meta.changes)fail('Unavailable or overlapping dates. Refresh and try 
 if(mailEvent){try{await notifyOrder(mailEvent)}catch{console.warn('Marketplace email notification failed')}}
 }
 const ratings=(await sql('SELECT * FROM feedback ORDER BY rowid DESC').all()).results
-const listings=(await sql('SELECT id,owner,json_remove(data,\'$.photo\') AS data FROM listings WHERE active=1 ORDER BY rowid DESC').all()).results.map(r=>({...JSON.parse(r.data),contact:undefined,mine:r.owner===uid,reviews:ratings.filter(v=>v.item===r.id).map(({stars,review})=>({stars,review}))}))
+const listings=(await sql('SELECT id,owner,json_remove(data,\'$.photo\') AS data FROM listings WHERE active=1 ORDER BY rowid DESC').all()).results.map(r=>{
+ const item=JSON.parse(r.data)
+ if(item.terms&&r.owner!==uid){
+  const {deposit,usage,handover,cancel}=item.terms
+  item.terms={deposit,usage,handover,cancel}
+ }
+ return {...item,contact:undefined,mine:r.owner===uid,reviews:ratings.filter(v=>v.item===r.id).map(({stars,review})=>({stars,review}))}})
 if(!uid)return json({guest:true,groups,items:[...listings,...samples],orders:[],fleet:[],history:[],busy:(await sql("SELECT DISTINCT item FROM orders WHERE state IN ('Confirmed','Paid') AND buyer<>seller AND start=''").all()).results})
 const orders=(await sql('SELECT * FROM orders WHERE buyer=? OR seller=? ORDER BY rowid DESC',uid,uid).all()).results.map(({buyer,seller,data,...o})=>({...o,...JSON.parse(data),reviewed:ratings.some(r=>r.id===o.id),selling:seller===uid,buying:buyer===uid}))
-for(const o of orders)if(!['Confirmed','Paid'].includes(o.state))delete o.item.contact
+for(const o of orders)if(!['Confirmed','Paid'].includes(o.state)){delete o.item.contact;delete o.item.terms}
 const busy=(await sql("SELECT item,start,end FROM orders WHERE state IN ('Confirmed','Paid') AND (buyer<>seller OR buyer=?)",uid).all()).results.map(b=>({...b,item:b.item.split(':').pop()}))
 const fleet=(await sql('SELECT id,plate,name FROM fleet WHERE owner=? ORDER BY rowid DESC',uid).all()).results
 const history=(await sql('SELECT m.* FROM maintenance m JOIN fleet f ON m.vehicle=f.id WHERE f.owner=? ORDER BY serviced DESC,m.rowid DESC',uid).all()).results

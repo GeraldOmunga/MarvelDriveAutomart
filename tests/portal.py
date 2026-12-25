@@ -44,9 +44,33 @@ try:
   act('remove')
   assert guest.request.get(url+'/photo/'+lid).status==404
   act('remove',enable=False)
+  terms=dict(action='hireTerms',id=lid,provider='Private provider',plate='TEST123',cover='Insured',deposit='500 within two days',usage='200 km',handover='Nairobi',cancel='24 hours',name='Toyota Prado',price=4500)
+  call(buyer,terms,400)
+  call(seller,terms)
+  assert 'plate' not in call(guest)['items'][0]['terms']
+  ownerpage=seller.new_page()
+  ownerpage.set_default_timeout(8000)
+  ownerpage.goto(url+'/marketplace#sell')
+  ownerpage.get_by_text('Edit hire details',exact=True).first.click()
+  ownerpage.fill('#inside input[name=price]','4700')
+  ownerpage.get_by_text('Save hire details',exact=True).click()
+  ownerpage.wait_for_selector('#modal',state='hidden')
+  ownerpage.get_by_text('Listing agreement',exact=True).first.click()
+  ownerpage.wait_for_selector('.agreement:has-text("TEST123")')
+  ownerpage.pdf(path='/tmp/md-listing.pdf',format='A4')
+  ownerpage.close()
   order=call(buyer,dict(action='order',id=lid,start='2090-01-04',end='2090-01-07',customer='Test',phone='test',notes='Pickup'))['orders'][0]['id']
   call(seller,dict(action='accept',id=order))
   call(seller,dict(action='payment',id=order,ref='EXAMPLE'))
+  call(seller,dict(terms,price=5000))
+  assert call(buyer)['orders'][0]['total']==14100
+  verify=dict(action='admin',command='driverCheck',enable=True,id=order,suffix='AB12',expiry='2091-01-01')
+  call(seller,verify,403)
+  call(admin,dict(verify,expiry='2089-01-01'),400,'/admin/api')
+  call(admin,verify,path='/admin/api')
+  assert call(buyer)['orders'][0]['driver']['suffix']=='AB12'
+  act('driverCheck',order,False)
+  assert 'driver' not in call(buyer)['orders'][0]
   booking=call(guest,dict(name='Test',email='buyer@example.test',phone='0712345678',payment='mpesa',kind='hire',id='v8',start='2090-01-04',end='2090-01-07'),201,'/api/landing/bookings')['reference']
   act('confirmBooking',booking)
   act('recordPayment',booking,ref='TEST')
@@ -75,6 +99,13 @@ try:
   page.set_viewport_size({'width':1440,'height':1150})
   page.locator('.console').screenshot(path='/workspace/Admin-desktop.png')
   page.set_viewport_size({'width':390,'height':850})
+  page.click('#sectionsToggle')
+  page.click('a[href="#admin/Orders"]')
+  page.get_by_text('Verify driver',exact=True).first.click()
+  page.fill('input[name=suffix]','AB12')
+  page.fill('input[name=expiry]','2091-01-01')
+  page.get_by_text('Confirm driver verified',exact=True).click()
+  page.wait_for_selector('#adminFeedback:text("Driver verified")')
   for tab in ['Accounts','Listings','Bookings','Email','Activity']:
    page.click('#sectionsToggle')
    page.click('a[href="#admin/'+tab+'"]')
@@ -117,6 +148,9 @@ try:
     page.goto(url+'/marketplace#doc/'+ref+kind)
     page.wait_for_function("label=>document.querySelector('.receipt h2')?.textContent.includes(label)",arg={'':'Invoice','/contract':'hire agreement','/paid':'receipt'}[kind])
     page.wait_for_function("()=>document.querySelector('.water')?.naturalWidth>0")
+    if kind=='/contract' and ref==order:
+     assert 'AB12' in page.inner_text('.agreement')
+     page.pdf(path='/tmp/md-rental.pdf',format='A4')
     if kind=='/contract':page.pdf(path='/tmp/contract.pdf',format='A4')
   act('block',uid)
   assert call(seller)['guest']

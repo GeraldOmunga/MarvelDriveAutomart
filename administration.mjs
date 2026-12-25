@@ -6,6 +6,7 @@ export function administration(db,adminEmail){
  const all=(s,...a)=>db.prepare(s).all(...a)
  const one=(s,...a)=>db.prepare(s).get(...a)
  db.exec(`
+ CREATE TABLE IF NOT EXISTS driver_checks(ref TEXT PRIMARY KEY,suffix TEXT,expiry TEXT,checked TEXT);
  CREATE TABLE IF NOT EXISTS profiles(uid TEXT PRIMARY KEY,role TEXT,verified INTEGER DEFAULT 0,blocked INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS moderation(id TEXT PRIMARY KEY,verified INTEGER DEFAULT 0,photos INTEGER DEFAULT 0,removed INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS audit(actor TEXT,action TEXT,target TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
@@ -48,7 +49,15 @@ export function administration(db,adminEmail){
   const id=b.id,on=Number(b.enable)
   db.exec('BEGIN IMMEDIATE')
   try{
-   if(['verifyAccount','block'].includes(b.command)){
+   if(b.command==='driverCheck'){
+    const hire=one("SELECT end FROM orders WHERE id=? AND buyer<>seller AND state IN ('Confirmed','Paid') AND json_extract(data,'$.item.g')=1",id)
+     ||one("SELECT json_extract(payload,'$.end') AS end FROM landing_requests WHERE reference=? AND kind='booking' AND json_extract(payload,'$.kind')='hire' AND json_extract(payload,'$.status') IN ('confirmed','paid')",id)
+    if(!hire)throw Error()
+    if(on){
+     if(typeof b.suffix!=='string'||!/^([A-Za-z0-9]{4})$/.test(b.suffix)||typeof b.expiry!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(b.expiry)||new Date(b.expiry).toISOString().slice(0,10)!==b.expiry||b.expiry<hire.end||b.expiry<new Date().toISOString().slice(0,10))throw Error()
+     run('INSERT OR REPLACE INTO driver_checks VALUES(?,?,?,?)',id,b.suffix,b.expiry,new Date().toISOString())
+    }else run('DELETE FROM driver_checks WHERE ref=?',id)
+   }else if(['verifyAccount','block'].includes(b.command)){
     const target=account(id)
     if(!target||target.admin&&b.command==='block')throw Error()
     run('UPDATE profiles SET '+(b.command==='block'?'blocked':'verified')+'=? WHERE uid=?',on,id)
@@ -105,10 +114,12 @@ export function administration(db,adminEmail){
   for(const r of requests.filter(r=>['confirmed','paid'].includes(r.status))){
    data.orders.push({id:r.reference,company:true,state:r.paid?'Paid':'Confirmed',paid:r.paid,ref:r.ref,created:r.created,customer:r.name,phone:r.phone,notes:r.notes,start:r.start,end:r.end,qty:r.duration||1,total:r.amount,item:{name:r.item+(r.kind==='sale'?' · Reservation deposit':''),contact:'MarvelDrive Automart · info@marveldriveautomart.com',g:r.kind==='hire'?1:r.kind==='sale'?0:7}})
   }
+  const check=id=>one('SELECT suffix,expiry,checked FROM driver_checks WHERE ref=?',id)
+  for(const o of data.orders)if(o.item.g===1&&['Paid','Confirmed'].includes(o.state))o.driver=check(o.id)
   if(user.admin)data.admin={self:user.id,
    users:all('SELECT id,email,role,verified,blocked FROM users JOIN profiles ON id=uid ORDER BY users.rowid DESC'),
    listings:all("SELECT l.id,l.active,u.email,json_remove(l.data,'$.photo') detail,m.verified,m.photos,m.removed FROM listings l JOIN users u ON u.id=l.owner LEFT JOIN moderation m ON m.id=l.id ORDER BY l.rowid DESC").map(({detail,...rest})=>({...JSON.parse(detail),...rest})),
-   orders:all("SELECT id,state,total,json_extract(data,'$.item.name') name FROM orders WHERE buyer<>seller ORDER BY rowid DESC"),
+   orders:all("SELECT id,state,total,json_extract(data,'$.item.name') name,json_extract(data,'$.item.g') g,json_extract(data,'$.customer') customer,json_extract(data,'$.phone') phone,end FROM orders WHERE buyer<>seller ORDER BY rowid DESC").map(o=>({...o,driver:o.g===1?check(o.id):undefined})),
    requests,audit:all('SELECT * FROM audit ORDER BY rowid DESC LIMIT 100'),
    mail:all("SELECT key,attempts,sent,json_extract(event,'$.id') id,json_extract(event,'$.action') action FROM deliveries ORDER BY sent, rowid DESC LIMIT 100")
   }
