@@ -167,7 +167,9 @@ export function views(x,href,detail=false){
  ${photos.length>1?'<div class="mdRail" '+(detail?'':'hidden')+'>'+photos.map((src,i)=>`<button type="button" aria-label="Photo ${i+1}" aria-pressed="${i===0}" data-view="${src}">${detail?'<img loading="lazy" alt="" src="'+src+'">':''}</button>`).join('')+'</div>':''}</div>`
 }
 export function selectView(){
- function enlarge(gallery){
+ function enlarge(gallery,thumbnail){
+  const review=thumbnail?Array.from(gallery.querySelectorAll('a img')):null
+  let index=review?.indexOf(thumbnail)
   const dialog=document.createElement('dialog')
   dialog.id='photoViewer'
   dialog.setAttribute('aria-label','Full photo viewer')
@@ -191,15 +193,16 @@ export function selectView(){
   }
   function zoom(value){scale=Math.max(1,Math.min(5,value));draw()}
   function show(delta){
-   if(delta)move(gallery,delta)
-   const current=gallery.querySelector('.mdCover img')
+   if(review)index=(index+delta+review.length)%review.length
+   else if(delta)move(gallery,delta)
+   const current=review?review[index]:gallery.querySelector('.mdCover img')
    img.alt=current.alt
    img.src=current.src
-   dialog.querySelector('span').textContent=gallery.querySelector('.mdCount')?.textContent||''
+   dialog.querySelector('span').textContent=review?(index+1)+' / '+review.length:gallery.querySelector('.mdCount')?.textContent||''
    x=y=0
    zoom(1)
   }
-  prev.hidden=next.hidden=!gallery.querySelector('.mdCount')
+  prev.hidden=next.hidden=review?review.length<2:!gallery.querySelector('.mdCount')
   prev.onclick=()=>show(-1)
   next.onclick=()=>show(1)
   minus.onclick=()=>zoom(scale/1.5)
@@ -269,6 +272,11 @@ export function selectView(){
   if(!rail.hidden)rail.scrollLeft=button.offsetLeft-(rail.clientWidth-button.offsetWidth)/2
  }
  document.addEventListener?.('click',event=>{
+  const thumb=event.target.closest('.inspect a')?.querySelector('img')
+  if(thumb&&!event.ctrlKey&&!event.metaKey){
+   event.preventDefault()
+   return enlarge(thumb.closest('.inspect'),thumb)
+  }
   const expand=event.target.closest('.expandPhoto,.mdCover[target]')
   if(expand&&!event.ctrlKey&&!event.metaKey){
    event.preventDefault()

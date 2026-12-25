@@ -9,9 +9,9 @@ try:
   client=t.context.new_cdp_session(t)
   def pinch(event,points):
    client.send('Input.dispatchTouchEvent',dict(type=event,touchPoints=[dict(x=x,y=380,id=i) for i,x in enumerate(points)]))
-  for route in ['car-hire','marketplace#listing/source-vezel']:
+  for route in ['car-hire','marketplace#listing/source-vezel','cars-for-sale','spare-parts','roadside','services','marketplace?services']:
    t.goto('http://localhost:4842/'+route)
-   g=t.locator('.mdStage').first
+   g=t.locator('.serviceGrid .mdStage' if route.endswith('?services') else '.mdStage').first
    g.locator('.expandPhoto').click()
    t.locator('#photoViewer img').evaluate('i=>i.decode()')
    pinch('touchStart',[145,245])
@@ -22,7 +22,7 @@ try:
    assert t.locator('#photoViewer [aria-label="Reset zoom"]').inner_text()=='100%'
    t.keyboard.press('Escape')
    t.wait_for_selector('#photoViewer',state='detached')
-   assert g.locator('.mdCount').inner_text().startswith('2 /')
+   if g.locator('.mdCount').count():assert g.locator('.mdCount').inner_text().startswith('2 /')
   b.close()
   print('Pinch zoom, slide change, reset and close passed')
 finally:server.terminate()
